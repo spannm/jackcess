@@ -16,6 +16,8 @@
   <a href="https://apidia.net/mvn/io.github.spannm/jackcess"><img src="https://apidia.net/mvn/io.github.spannm/jackcess/badge_flat_square.svg" alt="APIdia"></a>
 </div>
 
+<p style="height: 20px;">&nbsp;</p>
+
 **Jackcess** is an open-source Java library for reading from and writing to Microsoft Access databases (`.mdb` and `.accdb`).
 
 Unlike JDBC-based solutions, Jackcess provides a direct, low-level API to manipulate Access files without the overhead of a database engine. It is the library powering [UCanAccess](https://github.com/spannm/ucanaccess).
