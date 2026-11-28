@@ -1,23 +1,26 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner/banner-dark.svg">
+    <img src=".github/banner/banner.svg" width="440" alt="Jackcess">
+  </picture>
+</div>
+
+<p align="center">The Pure Java API for Microsoft Access Databases</p>
+
+<div align="center">
   <a href="https://central.sonatype.com/artifact/io.github.spannm/jackcess"><img src="https://img.shields.io/maven-central/v/io.github.spannm/jackcess?label=Maven%20Central&style=flat-square" alt="Maven Central Version"></a>
-  <img src="https://img.shields.io/maven-central/last-update/io.github.spannm/jackcess?label=Updated&style=flat-square&color=blue" alt="Maven Central Last Update">
   <a href="https://github.com/spannm/jackcess/stargazers"><img src="https://img.shields.io/github/stars/spannm/jackcess?logo=github&label=&logoColor=white&labelColor=555555&color=007ec6&style=flat-square" alt="GitHub Stars"></a>
-  <br>
   <a href="https://github.com/spannm/jackcess/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/spannm/jackcess/ci.yml?label=Build%20(Linux%2FWin%2C%20JDK%208%2F21)&style=flat-square" alt="GitHub Actions Workflow Status"></a>
+  <br>
   <a href="https://javadoc.io/doc/io.github.spannm/jackcess"><img src="https://javadoc.io/badge2/io.github.spannm/jackcess/javadoc.svg?style=flat-square" alt="Javadoc"></a>
   <a href="https://apidia.net/mvn/io.github.spannm/jackcess"><img src="https://apidia.net/mvn/io.github.spannm/jackcess/badge_flat_square.svg" alt="APIdia"></a>
 </div>
-
-<h1 align="center">Welcome to Jackcess</h1>
-<h3 align="center">The Pure Java API for Microsoft Access Databases</h3>
 
 **Jackcess** is an open-source Java library for reading from and writing to Microsoft Access databases (`.mdb` and `.accdb`).
 
 Unlike JDBC-based solutions, Jackcess provides a direct, low-level API to manipulate Access files without the overhead of a database engine. It is the library powering [UCanAccess](https://github.com/spannm/ucanaccess).
 
 Jackcess is not an application. There is no GUI. It's a library, intended for other developers to build Java applications.
-
-<div align="center"> ──────────────────── </div>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/list-check-dark.svg"><img src=".github/icons/list-check.svg" height="20" alt=""></picture> Key Features
 
@@ -107,8 +110,8 @@ A small [JMH](https://github.com/openjdk/jmh) benchmark suite (`src/jmh`) is inc
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/heart-dark.svg"><img src=".github/icons/heart.svg" height="20" alt=""></picture> Origin & Maintenance
 
-This project is a modern fork of the original [Jackcess project on SourceForge](https://sourceforge.net/projects/jackcess/), originally created and maintained by [James Ahlborn](https://sourceforge.net/u/jahlborn/profile/),
-specifically created to ensure compatibility with modern Java versions, minimize dependencies and to serve as the foundation for [UCanAccess](https://github.com/spannm/ucanaccess).
+This project is a modern fork of the original [Jackcess project on SourceForge](https://sourceforge.net/projects/jackcess/), created by James Ahlborn.
+The fork was created to ensure compatibility with modern Java versions, minimize dependencies and serve as the foundation for [UCanAccess](https://github.com/spannm/ucanaccess).
 
 Beyond tracking the upstream project, this fork also offers:
 
@@ -127,8 +130,10 @@ Jackcess is licensed under the **Apache License, Version 2.0**.
 <div align="center">
 <table style="border-collapse: collapse;">
   <tr>
-    <td style="padding: 40px; border: 2px solid #3a82c2;">
-      <strong>Enjoying Jackcess? Please leave a star to support the project!</strong>
+    <td align="center" style="padding: 40px; border: 2px solid #3a82c2;">
+      <picture><img src=".github/icons/star.svg" height="20" alt=""></picture> <picture><img src=".github/icons/star.svg" height="28" alt=""></picture> <picture><img src=".github/icons/star.svg" height="20" alt=""></picture><br><br>
+      <strong>Enjoying Jackcess? Please <a href="https://github.com/spannm/jackcess">leave a star</a> to support the project!</strong><br>
+      <small>Your stars help others discover the project and keep it maintained.</small>
     </td>
   </tr>
 </table>
