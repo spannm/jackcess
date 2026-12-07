@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>Jackcess</name>
-    <description>A pure Java library for reading from and writing to Microsoft Access databases (MDB and ACCDB), without requiring a database engine, JDBC/ODBC driver, or an MS Access installation.</description>
+    <description>A pure Java library for reading and writing Microsoft Access databases (.mdb and .accdb files), with no native code, ODBC driver or Microsoft Access installation required.</description>
     <url>${githubBaseUrl}${project.artifactId}</url>
     <inceptionYear>2005</inceptionYear>
 
