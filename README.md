@@ -8,12 +8,10 @@
 <p align="center">The Pure Java API for Microsoft Access Databases</p>
 
 <div align="center">
-  <a href="https://central.sonatype.com/artifact/io.github.spannm/jackcess"><img src="https://img.shields.io/maven-central/v/io.github.spannm/jackcess?label=Maven%20Central&style=flat-square" alt="Maven Central Version"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.spannm/jackcess"><img src="https://img.shields.io/maven-metadata/v.svg?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fio%2Fgithub%2Fspannm%2Fjackcess%2Fmaven-metadata.xml&label=Maven%20Central&style=flat-square" alt="Maven Central Version"></a>
   <a href="https://github.com/spannm/jackcess/stargazers"><img src="https://img.shields.io/github/stars/spannm/jackcess?logo=github&label=&logoColor=white&labelColor=555555&color=007ec6&style=flat-square" alt="GitHub Stars"></a>
   <a href="https://github.com/spannm/jackcess/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/spannm/jackcess/ci.yml?label=Build%20(Linux%2FWin%2C%20JDK%208%2F21)&style=flat-square" alt="GitHub Actions Workflow Status"></a>
-  <br>
   <a href="https://javadoc.io/doc/io.github.spannm/jackcess"><img src="https://javadoc.io/badge2/io.github.spannm/jackcess/javadoc.svg?style=flat-square" alt="Javadoc"></a>
-  <a href="https://apidia.net/mvn/io.github.spannm/jackcess"><img src="https://apidia.net/mvn/io.github.spannm/jackcess/badge_flat_square.svg" alt="APIdia"></a>
 </div>
 
 <p style="height: 20px;">&nbsp;</p>
@@ -34,8 +32,6 @@ Jackcess is not an application. There is no GUI. It's a library, intended for ot
 
 * **Schema Manipulation**: Programmatically create or modify table structures, indexes, and relationships.
 
-<p style="height: 20px;">&nbsp;</p>
-
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/stack-2-dark.svg"><img src=".github/icons/stack-2.svg" height="20" alt=""></picture> Tech Stack & Dependencies
 
 * **Java Version**: 8 or higher. As of 5.2.0 Jackcess runs on Java 8 again (versions 5.0.0 to 5.1.7 required Java 11). LTS versions like Java 17 and 21 are fully supported, the tests run on Java 8 and 21.
@@ -46,8 +42,6 @@ Jackcess is not an application. There is no GUI. It's a library, intended for ot
 * **Build Tool**: [Maven](https://maven.apache.org/)
 
 * **Code Quality**: Enforced via Checkstyle and PMD.
-
-<p style="height: 20px;">&nbsp;</p>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/package-dark.svg"><img src=".github/icons/package.svg" height="20" alt=""></picture> Installation
 
