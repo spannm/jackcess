@@ -364,7 +364,6 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
         /**
          * Decodes the raw attachment file data to get the _actual_ content.
          */
-        @SuppressWarnings("PMD.UseTryWithResources")
         private byte[] decodeData() throws IOException {
 
             if (encodedData.length < WRAPPER_HEADER_SIZE) {
@@ -377,18 +376,7 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
             int typeFlag = bb.getInt();
             int dataLen = bb.getInt();
 
-            DataInputStream contentStream = null; // NOPMD CloseResource - closed in the finally block below via ByteUtil.closeQuietly
-            try {
-                InputStream bin = new ByteArrayInputStream(encodedData, WRAPPER_HEADER_SIZE, encodedData.length - WRAPPER_HEADER_SIZE);
-
-                if (typeFlag == DATA_TYPE_COMPRESSED) {
-                    // actual content is deflate compressed
-                    bin = new InflaterInputStream(bin);
-                } else if (typeFlag != DATA_TYPE_RAW) {
-                    throw new IOException("Unknown encoded attachment data type " + typeFlag);
-                }
-
-                contentStream = new DataInputStream(bin);
+            try (DataInputStream contentStream = new DataInputStream(openContent(typeFlag))) {
 
                 // the content header is the header length, the CONTENT_HEADER_FLAG, the character count of the string
                 // which follows, and then the "file extension" of the data with a null terminator. The extension is
@@ -404,16 +392,28 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
                 contentStream.readFully(tmpBytes);
 
                 return tmpBytes;
+            }
+        }
 
-            } finally {
-                ByteUtil.closeQuietly(contentStream);
+        /**
+         * Opens a stream on the content which follows the wrapper header, inflating it if necessary.
+         */
+        private InputStream openContent(int typeFlag) throws IOException {
+            InputStream bin = new ByteArrayInputStream(encodedData, WRAPPER_HEADER_SIZE, encodedData.length - WRAPPER_HEADER_SIZE);
+            switch (typeFlag) {
+                case DATA_TYPE_RAW:
+                    return bin;
+                case DATA_TYPE_COMPRESSED:
+                    // actual content is deflate compressed
+                    return new InflaterInputStream(bin);
+                default:
+                    throw new IOException(String.format("Unknown encoded attachment data type %d", typeFlag));
             }
         }
 
         /**
          * Encodes the actual attachment file data to get the raw, stored format.
          */
-        @SuppressWarnings("PMD.UseTryWithResources")
         private byte[] encodeData() throws IOException {
 
             // possibly compress data based on file type
@@ -434,14 +434,8 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
             bb.putInt(dataLen + headerLen);
             dataStream.skip(WRAPPER_HEADER_SIZE);
 
-            OutputStream contentStream = dataStream; // NOPMD CloseResource - closed explicitly (or via closeQuietly in finally) below
-            Deflater deflater = null;
-            try {
-
-                if (shouldCompress) {
-                    deflater = new Deflater(3);
-                    contentStream = new DeflaterOutputStream(contentStream, deflater);
-                }
+            Deflater deflater = shouldCompress ? new Deflater(3) : null;
+            try (OutputStream contentStream = shouldCompress ? new DeflaterOutputStream(dataStream, deflater) : dataStream) {
 
                 // write the header w/ the file extension
                 byte[] tmpBytes = new byte[CONTENT_HEADER_SIZE];
@@ -454,17 +448,15 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
 
                 // write the _actual_ contents
                 contentStream.write(data);
-                contentStream.close();
-                contentStream = null;
-
-                return dataStream.toByteArray();
 
             } finally {
-                ByteUtil.closeQuietly(contentStream);
                 if (deflater != null) {
                     deflater.end();
                 }
             }
+
+            // only complete once the content stream has been closed
+            return dataStream.toByteArray();
         }
     }
 

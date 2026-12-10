@@ -106,7 +106,7 @@ public final class VersionHistoryColumnInfoImpl extends ComplexColumnInfoImpl<Ve
     }
 
     @Override
-    protected List<Version> toValues(ComplexValueForeignKey complexValueFk, List<Row> rawValues) throws IOException {
+    protected List<Version> toValues(ComplexValueForeignKey complexValueFk, List<Row> rawValues) {
         List<Version> versions = super.toValues(complexValueFk, rawValues);
 
         // order versions newest to oldest

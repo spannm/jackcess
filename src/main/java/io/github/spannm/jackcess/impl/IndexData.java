@@ -2236,7 +2236,7 @@ public final class IndexData {
         /**
          * Write this entry into a buffer
          */
-        protected void write(ByteBuffer buffer, byte[] prefix) throws IOException {
+        protected void write(ByteBuffer buffer, byte[] prefix) {
             if (prefix.length <= entryBytes.length) {
 
                 // write entry bytes, not including prefix
@@ -2384,7 +2384,7 @@ public final class IndexData {
         }
 
         @Override
-        protected void write(ByteBuffer buffer, byte[] prefix) throws IOException {
+        protected void write(ByteBuffer buffer, byte[] prefix) {
             super.write(buffer, prefix);
             ByteUtil.putInt(buffer, subPageNumber, ENTRY_BYTE_ORDER);
         }

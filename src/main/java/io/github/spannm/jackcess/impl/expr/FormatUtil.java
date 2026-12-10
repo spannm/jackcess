@@ -563,7 +563,8 @@ public final class FormatUtil {
         String[] fmtStrs = new String[NUM_NF_FMTS];
         int fmtIdx = 0;
 
-        BUF_LOOP: while (buf.hasNext()) {
+        boolean done = false;
+        while (!done && buf.hasNext()) {
             char c = buf.next();
             int fmtType = getFormatCodeType(c);
             if (fmtType == FCT_GENERAL) {
@@ -595,7 +596,8 @@ public final class FormatUtil {
                         // null. after that, ignore the rest
                         if (fmtIdx == NUM_NF_FMTS - 1) {
                             // last possible format, ignore remaining
-                            break BUF_LOOP;
+                            done = true;
+                            break;
                         }
                         addCustomGeneralFormat(fmtStrs, fmtIdx++, sb);
                         break;
@@ -628,7 +630,8 @@ public final class FormatUtil {
         boolean[] fmtState = {false, false};
         List<DateFormatBuilder> dfbs = new ArrayList<>();
 
-        BUF_LOOP: while (buf.hasNext()) {
+        boolean done = false;
+        while (!done && buf.hasNext()) {
             char c = buf.next();
             int fmtType = getFormatCodeType(c);
             switch (fmtType) {
@@ -657,7 +660,8 @@ public final class FormatUtil {
                         case CHOICE_SEP_CHAR:
                             // date/time doesn't use multiple pattern choices, but it does
                             // respect the char. ignore everything after the first choice
-                            break BUF_LOOP;
+                            done = true;
+                            break;
                         default:
                             dfbs.add(buildLiteralCharDFB(c));
                     }
@@ -782,7 +786,8 @@ public final class FormatUtil {
         boolean[] hasFmts = new boolean[NUM_NF_FMTS];
         boolean[] hasReqDigit = new boolean[NUM_NF_FMTS];
 
-        BUF_LOOP: while (buf.hasNext()) {
+        boolean done = false;
+        while (!done && buf.hasNext()) {
             char c = buf.next();
             int fmtType = getFormatCodeType(c);
             switch (fmtType) {
@@ -815,7 +820,8 @@ public final class FormatUtil {
                             // after that, ignore the rest
                             if (fmtIdx == NUM_NF_FMTS - 1) {
                                 // last possible format, ignore remaining
-                                break BUF_LOOP;
+                                done = true;
+                                break;
                             }
                             flushPendingNumberLiteral(pendingLiteral, sb);
                             addCustomNumberFormat(fmtStrs, expTypes, hasFmts, hasReqDigit, fmtIdx++, sb);
@@ -1012,7 +1018,8 @@ public final class FormatUtil {
         StringBuilder pendingLiteral = new StringBuilder();
         boolean hasFmtChars = false;
 
-        BUF_LOOP: while (buf.hasNext()) {
+        boolean done = false;
+        while (!done && buf.hasNext()) {
             char c = buf.next();
             hasFmtChars = true;
             int fmtType = getFormatCodeType(c);
@@ -1046,7 +1053,8 @@ public final class FormatUtil {
                             // after that, ignore the rest
                             if (fmt != null) {
                                 // ignore remaining format
-                                break BUF_LOOP;
+                                done = true;
+                                break;
                             }
                             flushPendingTextLiteral(pendingLiteral, subFmts);
                             fmt = new CharSourceFmt(subFmts, numPlaceholders, rightAligned, textCase);

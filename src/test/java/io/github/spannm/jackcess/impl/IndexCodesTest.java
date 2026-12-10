@@ -811,7 +811,7 @@ final class IndexCodesTest extends AbstractBaseTest {
         return builder.toString();
     }
 
-    public static String entryToString(Cursor.Position curPos) throws Exception, IllegalAccessException {
+    public static String entryToString(Cursor.Position curPos) throws Exception {
         Field eField = curPos.getClass().getDeclaredField("entry");
         eField.setAccessible(true);
         IndexData.Entry entry = (IndexData.Entry) eField.get(curPos);

@@ -160,7 +160,7 @@ public abstract class ComplexColumnInfoImpl<V extends ComplexValue> implements C
         return toValues(complexValueFk, rawValues);
     }
 
-    protected List<V> toValues(ComplexValueForeignKey complexValueFk, List<Row> rawValues) throws IOException {
+    protected List<V> toValues(ComplexValueForeignKey complexValueFk, List<Row> rawValues) {
         List<V> values = new ArrayList<>();
         for (Row rawValue : rawValues) {
             values.add(toValue(complexValueFk, rawValue));
