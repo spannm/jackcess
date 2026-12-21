@@ -2400,7 +2400,7 @@ public final class IndexData {
             if (isValid()) {
                 hashCode += Arrays.hashCode(getEntryBytes());
             } else {
-                hashCode += Objects.hash(getType());
+                hashCode += Objects.hashCode(getType());
             }
             hashCode += Objects.hash(getRowId(), getSubPageNumber());
             return hashCode;

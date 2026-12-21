@@ -304,7 +304,7 @@ public class ComplexValueForeignKeyImpl extends ComplexValueForeignKey {
 
     @Override
     public int hashCode() {
-        return super.hashCode() + Objects.hash(mcolumn);
+        return super.hashCode() + Objects.hashCode(mcolumn);
     }
 
     private Object now() {
