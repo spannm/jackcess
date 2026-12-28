@@ -28,11 +28,9 @@ import io.github.spannm.jackcess.impl.expr.RandomContext;
 import java.text.DecimalFormat;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-
-import javax.script.Bindings;
-import javax.script.SimpleBindings;
 
 public class DBEvalContext implements Expressionator.ParseContext, EvalConfig {
     private static final int               MAX_CACHE_SIZE = 10;
@@ -45,7 +43,7 @@ public class DBEvalContext implements Expressionator.ParseContext, EvalConfig {
     private TemporalConfig                 temporal       = TemporalConfig.US_TEMPORAL_CONFIG;
     private NumericConfig                  numeric        = NumericConfig.US_NUMERIC_CONFIG;
     private final RandomContext            rndCtx         = new RandomContext();
-    private Bindings                       bindings       = new SimpleBindings();
+    private Map<String, Object>            bindings       = new HashMap<>();
 
     public DBEvalContext(DatabaseImpl db) {
         this.db = db;
@@ -107,12 +105,12 @@ public class DBEvalContext implements Expressionator.ParseContext, EvalConfig {
     }
 
     @Override
-    public Bindings getBindings() {
+    public Map<String, Object> getBindings() {
         return bindings;
     }
 
     @Override
-    public void setBindings(Bindings bindings) {
+    public void setBindings(Map<String, Object> bindings) {
         this.bindings = bindings;
     }
 

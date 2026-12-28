@@ -39,11 +39,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-
-import javax.script.Bindings;
-import javax.script.SimpleBindings;
+import java.util.Map;
 
 final class PropertyExpressionTest extends AbstractBaseTest {
 
@@ -270,7 +269,7 @@ final class PropertyExpressionTest extends AbstractBaseTest {
             return DefaultFunctions.LOOKUP.getFunction(name);
         };
 
-        Bindings bindings = new SimpleBindings();
+        Map<String, Object> bindings = new HashMap<>();
         bindings.put("someKey", "someVal");
 
         try (Database db = createDbMem(fileFormat)) {

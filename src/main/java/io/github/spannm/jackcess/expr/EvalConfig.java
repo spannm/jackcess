@@ -19,8 +19,7 @@ package io.github.spannm.jackcess.expr;
 import io.github.spannm.jackcess.Database;
 
 import java.util.Locale;
-
-import javax.script.Bindings;
+import java.util.Map;
 
 /**
  * The EvalConfig allows for customization of the expression evaluation context for a given {@link Database} instance.
@@ -84,17 +83,18 @@ public interface EvalConfig {
     void setFunctionLookup(FunctionLookup lookup);
 
     /**
-     * Returns the currently configured Bindings.
+     * Returns the currently configured bindings.
      *
-     * @return the currently configured Bindings
+     * @return the currently configured bindings
      */
-    Bindings getBindings();
+    Map<String, Object> getBindings();
 
     /**
-     * Allows for passing custom information into expression evaluation. Currently, none of the default implementations
-     * make use of the Bindings. However, in the future, customization parameters could potentially be supported via
-     * custom Bindings. Additionally, custom Function instances could be passed external information via custom
-     * Bindings.
+     * Allows for passing custom information into expression evaluation, e.g. external information for custom Function
+     * instances. The map must be modifiable, because the default implementations use it to cache parsed custom
+     * formats.
+     *
+     * @param bindings the bindings to use, a modifiable map
      */
-    void setBindings(Bindings bindings);
+    void setBindings(Map<String, Object> bindings);
 }

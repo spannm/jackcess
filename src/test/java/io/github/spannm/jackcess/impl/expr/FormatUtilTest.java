@@ -26,10 +26,9 @@ import org.junit.jupiter.api.Test;
 import java.text.DecimalFormat;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
-
-import javax.script.Bindings;
-import javax.script.SimpleBindings;
+import java.util.Map;
 
 /**
  * Verifies that caching of custom (non-predefined) {@code Format()} patterns in {@link FormatUtil} does not return
@@ -42,7 +41,7 @@ final class FormatUtilTest extends AbstractBaseTest {
         MutableContext ctx = new MutableContext(NumericConfig.US_NUMERIC_CONFIG);
 
         // same custom format string, evaluated repeatedly under different numeric configs sharing the same
-        // Bindings (and therefore the same underlying format cache)
+        // bindings (and therefore the same underlying format cache)
         assertThat(fmt(ctx, "0.00", 1234.5)).isEqualTo("1234.50");
 
         ctx.numericConfig = new NumericConfig(2, true, false, true, 3, Locale.GERMANY);
@@ -57,9 +56,9 @@ final class FormatUtilTest extends AbstractBaseTest {
     }
 
     private static final class MutableContext implements EvalContext {
-        private final Bindings   bindings = new SimpleBindings();
-        private final RandomContext rndCtx = new RandomContext();
-        private NumericConfig    numericConfig;
+        private final Map<String, Object> bindings = new HashMap<>();
+        private final RandomContext       rndCtx   = new RandomContext();
+        private NumericConfig             numericConfig;
 
         private MutableContext(NumericConfig numericConfig) {
             this.numericConfig = numericConfig;
@@ -111,7 +110,7 @@ final class FormatUtilTest extends AbstractBaseTest {
         }
 
         @Override
-        public Bindings getBindings() {
+        public Map<String, Object> getBindings() {
             return bindings;
         }
 

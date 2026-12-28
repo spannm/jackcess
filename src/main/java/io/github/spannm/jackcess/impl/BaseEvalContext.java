@@ -41,8 +41,6 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 
-import javax.script.Bindings;
-
 public abstract class BaseEvalContext implements EvalContext {
     /** map of all non-string data types */
     private static final Map<DataType, Value.Type> TYPE_MAP = new EnumMap<>(DataType.class);
@@ -126,7 +124,7 @@ public abstract class BaseEvalContext implements EvalContext {
     }
 
     @Override
-    public Bindings getBindings() {
+    public Map<String, Object> getBindings() {
         return dbCtx.getBindings();
     }
 

@@ -424,7 +424,7 @@ public final class FormatUtil {
     }
 
     /**
-     * Key under which the custom format cache is stored in the current {@link EvalContext}'s {@code Bindings}. Namespaced to avoid colliding with bindings set by custom
+     * Key under which the custom format cache is stored in the current {@link EvalContext}'s bindings. Namespaced to avoid colliding with bindings set by custom
      * {@link Function} implementations.
      */
     private static final String CUSTOM_FMT_CACHE_KEY  = "io.github.spannm.jackcess.impl.expr.FormatUtil#customFmtCache";

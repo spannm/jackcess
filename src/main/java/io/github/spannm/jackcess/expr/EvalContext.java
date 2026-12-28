@@ -16,7 +16,7 @@
  */
 package io.github.spannm.jackcess.expr;
 
-import javax.script.Bindings;
+import java.util.Map;
 
 /**
  * EvalContext encapsulates all shared state for expression parsing and evaluation. It provides a bridge between the
@@ -57,21 +57,21 @@ public interface EvalContext extends LocaleContext {
     Value getIdentifierValue(Identifier identifier);
 
     /**
-     * Returns the currently configured Bindings (from the {@link EvalConfig}).
+     * Returns the currently configured bindings (from the {@link EvalConfig}).
      *
-     * @return the currently configured Bindings (from the {@link EvalConfig})
+     * @return the currently configured bindings (from the {@link EvalConfig})
      */
-    Bindings getBindings();
+    Map<String, Object> getBindings();
 
     /**
-     * Returns the value of the current key from the currently configured {@link Bindings}.
+     * Returns the value of the current key from the currently configured bindings.
      *
-     * @return the value of the current key from the currently configured {@link Bindings}
+     * @return the value of the current key from the currently configured bindings
      */
     Object get(String key);
 
     /**
-     * Sets the value of the given key to the given value in the currently configured {@link Bindings}.
+     * Sets the value of the given key to the given value in the currently configured bindings.
      */
     void put(String key, Object value);
 }

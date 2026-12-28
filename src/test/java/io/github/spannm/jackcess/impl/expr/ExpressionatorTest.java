@@ -44,11 +44,10 @@ import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-
-import javax.script.Bindings;
-import javax.script.SimpleBindings;
 
 final class ExpressionatorTest extends AbstractBaseTest {
 
@@ -608,10 +607,10 @@ final class ExpressionatorTest extends AbstractBaseTest {
     }
 
     static class TestContext implements Expressionator.ParseContext, EvalContext {
-        private final Value         thisVal;
-        private final Locale        locale;
-        private final RandomContext rndCtx   = new RandomContext();
-        private final Bindings      bindings = new SimpleBindings();
+        private final Value               thisVal;
+        private final Locale              locale;
+        private final RandomContext       rndCtx   = new RandomContext();
+        private final Map<String, Object> bindings = new HashMap<>();
 
         TestContext() {
             this((Value) null);
@@ -686,7 +685,7 @@ final class ExpressionatorTest extends AbstractBaseTest {
         }
 
         @Override
-        public Bindings getBindings() {
+        public Map<String, Object> getBindings() {
             return bindings;
         }
 
