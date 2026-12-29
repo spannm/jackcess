@@ -351,8 +351,8 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
             Object dataStr;
             try {
                 dataStr = ByteUtil.toHexString(getFileData());
-            } catch (IOException _ex) {
-                dataStr = _ex;
+            } catch (IOException ex) {
+                dataStr = ex;
             }
 
             return ToStringBuilder.valueBuilder(this)

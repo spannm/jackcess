@@ -33,10 +33,10 @@ public final class TestDb {
     private final FileFormat fileFormat;
     private final Charset    charset;
 
-    public TestDb(File _databaseFile, FileFormat _fileFormat, Charset _charset) {
-        databaseFile = _databaseFile;
-        fileFormat = _fileFormat;
-        charset = _charset;
+    public TestDb(File databaseFile, FileFormat fileFormat, Charset charset) {
+        this.databaseFile = databaseFile;
+        this.fileFormat = fileFormat;
+        this.charset = charset;
     }
 
     public File getFile() {

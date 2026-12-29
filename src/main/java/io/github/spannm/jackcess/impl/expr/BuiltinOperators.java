@@ -44,9 +44,9 @@ public final class BuiltinOperators {
         final boolean preferTemporal;
         final boolean allowCoerceStringToNum;
 
-        CoercionType(boolean _preferTemporal, boolean _allowCoerceStringToNum) {
-            preferTemporal = _preferTemporal;
-            allowCoerceStringToNum = _allowCoerceStringToNum;
+        CoercionType(boolean preferTemporal, boolean allowCoerceStringToNum) {
+            this.preferTemporal = preferTemporal;
+            this.allowCoerceStringToNum = allowCoerceStringToNum;
         }
     }
 

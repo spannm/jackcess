@@ -59,27 +59,27 @@ public class ToStringBuilder {
     private boolean                          useIdentityHashCode;
     private static final int                 MAX_BYTE_DETAIL_LEN = 20;
 
-    ToStringBuilder(Object _object, String _fieldSeparator, boolean _fieldSeparatorAtStart, String _fieldNameValueSeparator, String _contentEnd, boolean _useIdentityHashCode) {
+    ToStringBuilder(Object object, String fieldSeparator, boolean fieldSeparatorAtStart, String fieldNameValueSeparator, String contentEnd, boolean useIdentityHashCode) {
         buffer = new StringBuilder(512);
-        object = _object;
-        fieldSeparator = Optional.ofNullable(_fieldSeparator).orElse(",");
-        fieldSeparatorAtStart = _fieldSeparatorAtStart;
-        fieldNameValueSeparator = Optional.ofNullable(_fieldNameValueSeparator).orElse("=");
+        this.object = object;
+        this.fieldSeparator = Optional.ofNullable(fieldSeparator).orElse(",");
+        this.fieldSeparatorAtStart = fieldSeparatorAtStart;
+        this.fieldNameValueSeparator = Optional.ofNullable(fieldNameValueSeparator).orElse("=");
         contentStart = "[";
-        contentEnd = Optional.ofNullable(_contentEnd).orElse("]");
+        this.contentEnd = Optional.ofNullable(contentEnd).orElse("]");
         nullText = "<null>";
         implSuffix = "Impl";
-        useIdentityHashCode = _useIdentityHashCode;
+        this.useIdentityHashCode = useIdentityHashCode;
 
-        if (object != null) {
-            buffer.append(_object instanceof String ? _object : getShortClassName(_object.getClass(), implSuffix));
-            if (useIdentityHashCode) {
-                buffer.append('@').append(Integer.toHexString(System.identityHashCode(object)));
+        if (this.object != null) {
+            buffer.append(object instanceof String ? object : getShortClassName(object.getClass(), implSuffix));
+            if (this.useIdentityHashCode) {
+                buffer.append('@').append(Integer.toHexString(System.identityHashCode(this.object)));
             }
 
             buffer.append(contentStart);
-            if (fieldSeparatorAtStart) {
-                buffer.append(fieldSeparator);
+            if (this.fieldSeparatorAtStart) {
+                buffer.append(this.fieldSeparator);
             }
         }
     }
@@ -129,49 +129,49 @@ public class ToStringBuilder {
         return buffer.toString();
     }
 
-    void appendInternal(StringBuilder _buffer, String _fieldName, Object _value) {
-        boolean primitiveWrapper = _value instanceof Number || _value instanceof Boolean || _value instanceof Character;
+    void appendInternal(StringBuilder sb, String fieldName, Object value) {
+        boolean primitiveWrapper = value instanceof Number || value instanceof Boolean || value instanceof Character;
         Set<Object> registry = OBJ_REGISTRY.get();
-        if (registry.contains(_value) && !primitiveWrapper) {
-            _buffer.append(_value.getClass().getName()).append('@').append(Integer.toHexString(System.identityHashCode(_value)));
+        if (registry.contains(value) && !primitiveWrapper) {
+            sb.append(value.getClass().getName()).append('@').append(Integer.toHexString(System.identityHashCode(value)));
             return;
         }
 
-        registry.add(_value); // register object
+        registry.add(value); // register object
 
         try {
-            if (_value instanceof byte[]) {
-                ByteBuffer bb = PageChannel.wrap((byte[]) _value);
+            if (value instanceof byte[]) {
+                ByteBuffer bb = PageChannel.wrap((byte[]) value);
                 int len = bb.remaining();
-                _buffer.append('(').append(len).append(") ").append(ByteUtil.toHexString(bb, bb.position(), Math.min(len, MAX_BYTE_DETAIL_LEN)));
+                sb.append('(').append(len).append(") ").append(ByteUtil.toHexString(bb, bb.position(), Math.min(len, MAX_BYTE_DETAIL_LEN)));
                 if (len > MAX_BYTE_DETAIL_LEN) {
-                    _buffer.append("...");
+                    sb.append("...");
                 }
-            } else if (_value.getClass().isArray()) {
-                _buffer.append('{');
-                for (int i = 0; i < Array.getLength(_value); i++) {
-                    Object item = Array.get(_value, i);
+            } else if (value.getClass().isArray()) {
+                sb.append('{');
+                for (int i = 0; i < Array.getLength(value); i++) {
+                    Object item = Array.get(value, i);
                     if (i > 0) {
-                        _buffer.append(fieldSeparator);
+                        sb.append(fieldSeparator);
                     }
                     if (item == null) {
-                        _buffer.append(nullText);
+                        sb.append(nullText);
                     } else {
-                        appendInternal(_buffer, _fieldName, item); // recursive call
+                        appendInternal(sb, fieldName, item); // recursive call
                     }
                 }
-                _buffer.append('}');
-            } else if (_value instanceof Collection<?>) {
-                String str = ((Collection<?>) _value).stream().map(v -> v == null ? nullText : v.toString()).collect(Collectors.joining(","));
-                _buffer.append('[').append(str).append(']');
-            } else if (_value instanceof Map<?, ?>) {
-                String str = ((Map<?, ?>) _value).entrySet().stream().map(e -> e.getKey() + "=" + (e.getValue() == null ? nullText : e.getValue())).collect(Collectors.joining(","));
-                _buffer.append('{').append(str).append('}');
+                sb.append('}');
+            } else if (value instanceof Collection<?>) {
+                String str = ((Collection<?>) value).stream().map(v -> v == null ? nullText : v.toString()).collect(Collectors.joining(","));
+                sb.append('[').append(str).append(']');
+            } else if (value instanceof Map<?, ?>) {
+                String str = ((Map<?, ?>) value).entrySet().stream().map(e -> e.getKey() + "=" + (e.getValue() == null ? nullText : e.getValue())).collect(Collectors.joining(","));
+                sb.append('{').append(str).append('}');
             } else {
-                _buffer.append(_value);
+                sb.append(value);
             }
         } finally {
-            registry.remove(_value); // unregister object
+            registry.remove(value); // unregister object
             if (registry.isEmpty()) {
                 // avoid retaining an (empty) Set in this thread's ThreadLocal storage once unwound
                 OBJ_REGISTRY.remove();
@@ -179,24 +179,24 @@ public class ToStringBuilder {
         }
     }
 
-    static String getShortClassName(Class<?> clazz, String _implSuffix) {
+    static String getShortClassName(Class<?> clazz, String implSuffix) {
         String nm = clazz.getSimpleName();
-        if (nm.endsWith(_implSuffix)) {
-            nm = nm.substring(0, nm.length() - _implSuffix.length());
+        if (nm.endsWith(implSuffix)) {
+            nm = nm.substring(0, nm.length() - implSuffix.length());
         }
         return nm;
     }
 
-    static void removeLastFieldSeparator(StringBuilder _buffer, String _fieldSeparator) {
-        int len = _buffer.length();
-        int sepLen = _fieldSeparator.length();
+    static void removeLastFieldSeparator(StringBuilder buffer, String fieldSeparator) {
+        int len = buffer.length();
+        int sepLen = fieldSeparator.length();
         if (len > 0 && sepLen > 0 && len >= sepLen) {
             for (int i = 0; i < sepLen; i++) {
-                if (_buffer.charAt(len - 1 - i) != _fieldSeparator.charAt(sepLen - 1 - i)) {
+                if (buffer.charAt(len - 1 - i) != fieldSeparator.charAt(sepLen - 1 - i)) {
                     return;
                 }
             }
-            _buffer.setLength(len - sepLen);
+            buffer.setLength(len - sepLen);
         }
     }
 

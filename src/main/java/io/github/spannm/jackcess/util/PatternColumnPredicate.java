@@ -48,8 +48,8 @@ public class PatternColumnPredicate implements Predicate<Object> {
             CharSequence cs = ColumnImpl.toCharSequence(value);
 
             return pattern.matcher(cs).matches();
-        } catch (IOException _ex) {
-            throw new UncheckedIOException("Could not coerece column value to string", _ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Could not coerece column value to string", ex);
         }
     }
 

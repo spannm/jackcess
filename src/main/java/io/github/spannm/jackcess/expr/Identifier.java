@@ -28,14 +28,14 @@ public class Identifier {
     private final String objectName;
     private final String propertyName;
 
-    public Identifier(String _objectName) {
-        this(null, _objectName, null);
+    public Identifier(String objectName) {
+        this(null, objectName, null);
     }
 
-    public Identifier(String _collectionName, String _objectName, String _propertyName) {
-        collectionName = _collectionName;
-        objectName = _objectName;
-        propertyName = _propertyName;
+    public Identifier(String collectionName, String objectName, String propertyName) {
+        this.collectionName = collectionName;
+        this.objectName = objectName;
+        this.propertyName = propertyName;
     }
 
     public String getCollectionName() {

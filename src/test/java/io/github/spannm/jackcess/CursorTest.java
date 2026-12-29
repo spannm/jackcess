@@ -103,8 +103,8 @@ final class CursorTest extends AbstractBaseTest {
         return expectedRows;
     }
 
-    static Database createTestIndexTable(TestDb _testDb) throws IOException {
-        Database db = _testDb.openMem();
+    static Database createTestIndexTable(TestDb testDb) throws IOException {
+        Database db = testDb.openMem();
 
         Table table = db.getTable("test");
 
@@ -128,8 +128,8 @@ final class CursorTest extends AbstractBaseTest {
         return expectedRows;
     }
 
-    private Database createDupTestTable(FileFormat _fileFormat) throws IOException {
-        Database db = createDbMem(_fileFormat);
+    private Database createDupTestTable(FileFormat fileFormat) throws IOException {
+        Database db = createDbMem(fileFormat);
 
         Table table = DatabaseBuilder.newTable("test")
             .addColumn(DatabaseBuilder.newColumn("id", DataType.LONG))
@@ -143,8 +143,8 @@ final class CursorTest extends AbstractBaseTest {
         return db;
     }
 
-    static Database createDupeTestTable(TestDb _testDb) throws IOException {
-        Database db = _testDb.openMem();
+    static Database createDupeTestTable(TestDb testDb) throws IOException {
+        Database db = testDb.openMem();
 
         Table table = db.getTable("test");
 

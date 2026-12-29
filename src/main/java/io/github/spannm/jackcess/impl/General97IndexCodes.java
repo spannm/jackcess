@@ -199,8 +199,8 @@ public class General97IndexCodes extends GeneralLegacyIndexCodes {
                 values[fromCode - firstCharCode] = (short) toCode;
             }
 
-        } catch (IOException _ex) {
-            throw new UncheckedIOException("failed loading index mappings file " + mappingsFilePath, _ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException("failed loading index mappings file " + mappingsFilePath, ex);
         }
 
         return values;

@@ -551,23 +551,23 @@ public final class DefaultFunctions {
     // https://www.techonthenet.com/access/functions/
     // https://support.office.com/en-us/article/Access-Functions-by-category-b8b136c3-2716-4d39-94a2-658ce330ed83
 
-    static Function registerFunc(Function _func) {
-        return registerFunc(_func.getName(), _func);
+    static Function registerFunc(Function func) {
+        return registerFunc(func.getName(), func);
     }
 
-    private static Function registerFunc(String _fname, Function _func) {
-        Logger.getLogger(DefaultFunctions.class.getName()).log(Level.FINEST, "Registering function {0}", _fname);
-        String lookupFname = DatabaseImpl.toLookupName(_fname);
-        if (FUNCS.put(lookupFname, _func) != null) {
-            throw new IllegalStateException("Duplicate function " + _fname);
+    private static Function registerFunc(String fname, Function func) {
+        Logger.getLogger(DefaultFunctions.class.getName()).log(Level.FINEST, "Registering function {0}", fname);
+        String lookupFname = DatabaseImpl.toLookupName(fname);
+        if (FUNCS.put(lookupFname, func) != null) {
+            throw new IllegalStateException("Duplicate function " + fname);
         }
-        return _func;
+        return func;
     }
 
-    static Function registerStringFunc(Function _func) {
-        registerFunc(_func.getName(), _func);
-        registerFunc(new StringFuncWrapper(_func));
-        return _func;
+    static Function registerStringFunc(Function func) {
+        registerFunc(func.getName(), func);
+        registerFunc(new StringFuncWrapper(func));
+        return func;
     }
 
 }

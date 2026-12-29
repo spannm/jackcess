@@ -350,8 +350,8 @@ public abstract class JetFormat {
         throw new IOException(String.format("Unsupported version: %d", version));
     }
 
-    private JetFormat(String _name) {
-        name = _name;
+    private JetFormat(String name) {
+        this.name = name;
 
         READ_ONLY = defineReadOnly();
         INDEXES_SUPPORTED = defineIndexesSupported();

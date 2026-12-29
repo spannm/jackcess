@@ -62,8 +62,8 @@ public interface Query {
             return value;
         }
 
-        public static boolean isUnknown(Type _type) {
-            return _type == null || UNKNOWN == _type;
+        public static boolean isUnknown(Type type) {
+            return type == null || UNKNOWN == type;
         }
     }
 

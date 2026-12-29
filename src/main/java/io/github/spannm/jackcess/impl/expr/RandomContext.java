@@ -29,9 +29,9 @@ public class RandomContext {
     // default to the value access uses for "last val" when none has been returned yet
     private float                lastVal = 1.953125E-02f;
 
-    public float getRandom(Integer _seed) {
+    public float getRandom(Integer seed) {
 
-        if (_seed == null) {
+        if (seed == null) {
             if (defRnd == null) {
                 defRnd = new SimpleSource(createRandom(System.currentTimeMillis()));
             }
@@ -44,10 +44,10 @@ public class RandomContext {
             rnds = new HashMap<>();
         }
 
-        Source rnd = rnds.get(_seed);
+        Source rnd = rnds.get(seed);
         if (rnd == null) {
 
-            int seedInt = _seed;
+            int seedInt = seed;
             if (seedInt > 0) {
                 // normal random with a user specified seed
                 rnd = new SimpleSource(createRandom(seedInt));
@@ -59,7 +59,7 @@ public class RandomContext {
                 rnd = new LastValSource();
             }
 
-            rnds.put(_seed, rnd);
+            rnds.put(seed, rnd);
         }
         return rnd.get();
     }
@@ -76,17 +76,17 @@ public class RandomContext {
 
         protected abstract float getImpl();
 
-        private float withLast(float _lastVal) {
-            lastVal = _lastVal;
-            return _lastVal;
+        private float withLast(float value) {
+            lastVal = value;
+            return value;
         }
     }
 
     private final class SimpleSource extends Source {
         private final Random mrnd;
 
-        private SimpleSource(Random _rnd) {
-            mrnd = _rnd;
+        private SimpleSource(Random rnd) {
+            mrnd = rnd;
         }
 
         @Override
@@ -98,8 +98,8 @@ public class RandomContext {
     private final class ResetSource extends Source {
         private final float mval;
 
-        private ResetSource(Random _rnd) {
-            mval = _rnd.nextFloat();
+        private ResetSource(Random rnd) {
+            mval = rnd.nextFloat();
         }
 
         @Override

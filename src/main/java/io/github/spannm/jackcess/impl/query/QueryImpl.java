@@ -393,8 +393,8 @@ public abstract class QueryImpl implements Query {
                     // unknown querytype
                     throw new IllegalStateException(withErrorContext("unknown query object flag " + objTypeFlag, name));
             }
-        } catch (IllegalStateException _ex) {
-            LOGGER.log(Level.WARNING, "Failed parsing query: " + _ex.getMessage());
+        } catch (IllegalStateException ex) {
+            LOGGER.log(Level.WARNING, "Failed parsing query: " + ex.getMessage());
         }
 
         // return unknown query

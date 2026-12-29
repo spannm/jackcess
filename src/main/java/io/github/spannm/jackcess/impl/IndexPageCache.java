@@ -889,8 +889,8 @@ public class IndexPageCache {
                     collectPages(pages, childMain);
                 }
             }
-        } catch (IOException _ex) {
-            pages.add("DataPage[" + dpMain.pageNumber + "]: <" + _ex + ">");
+        } catch (IOException ex) {
+            pages.add("DataPage[" + dpMain.pageNumber + "]: <" + ex + ">");
         }
         return pages;
     }

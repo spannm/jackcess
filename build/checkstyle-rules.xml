@@ -44,7 +44,7 @@
         <module name="AvoidNestedBlocks"/>
         <module name="AvoidStarImport"/>
         <module name="CatchParameterName">
-            <property name="format" value="^_(ex[a-zA-Z0-9]*)|([a-z][a-zA-Z0-9]*Exception|ignored)$"/>
+            <property name="format" value="^(ex[a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*Exception|ignored)$"/>
         </module>
         <module name="ConstantName"/>
         <!--module name="DeclarationOrder"/-->

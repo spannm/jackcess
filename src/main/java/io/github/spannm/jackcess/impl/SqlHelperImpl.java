@@ -38,8 +38,8 @@ public class SqlHelperImpl extends SqlHelper {
             Blob b = (Blob) value;
             // note, start pos is 1-based
             return b.getBytes(1L, (int) b.length());
-        } catch (SQLException _ex) {
-            throw new IOException(_ex.getMessage(), _ex);
+        } catch (SQLException ex) {
+            throw new IOException(ex.getMessage(), ex);
         }
     }
 
@@ -54,8 +54,8 @@ public class SqlHelperImpl extends SqlHelper {
             Clob c = (Clob) value;
             // note, start pos is 1-based
             return c.getSubString(1L, (int) c.length());
-        } catch (SQLException _ex) {
-            throw new IOException(_ex.getMessage(), _ex);
+        } catch (SQLException ex) {
+            throw new IOException(ex.getMessage(), ex);
         }
     }
 }

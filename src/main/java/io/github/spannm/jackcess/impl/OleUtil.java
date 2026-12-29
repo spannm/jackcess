@@ -782,8 +782,8 @@ public final class OleUtil {
 
             try {
                 return new CompoundOleUtil();
-            } catch (LinkageError _ex) {
-                LOGGER.log(Level.WARNING, _ex, () -> "Compound OLE data is read as plain content, the POI support could not be loaded");
+            } catch (LinkageError ex) {
+                LOGGER.log(Level.WARNING, ex, () -> "Compound OLE data is read as plain content, the POI support could not be loaded");
                 return null;
             }
         }

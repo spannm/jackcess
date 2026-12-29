@@ -1060,10 +1060,10 @@ public class DatabaseImpl implements Database, DateTimeContext {
      * @return a (possibly cached) page ByteBuffer for internal use. the returned buffer should be released using {@link #releaseSharedBuffer} when no longer in use
      */
     private ByteBuffer takeSharedBuffer() {
-        // we try to re-use a single shared _buffer, but occassionally, it may be
+        // we try to re-use a single shared buffer, but occassionally, it may be
         // needed by multiple operations at the same time (e.g. loading a
         // secondary table while loading a primary table). this method ensures
-        // that we don't corrupt the _buffer, but instead force the second caller
+        // that we don't corrupt the buffer, but instead force the second caller
         // to use a new buffer.
         if (mbuffer != null) {
             ByteBuffer curBuffer = mbuffer;
@@ -1195,7 +1195,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
                         .withIndexByColumnNames(CAT_COL_PARENT_ID, CAT_COL_NAME)
                         .withColumnMatcher(CaseInsensitiveColumnMatcher.INSTANCE)
                         .toIndexCursor());
-            } catch (IllegalArgumentException _ex) {
+            } catch (IllegalArgumentException ex) {
                 LOGGER.log(Level.FINE, () -> withErrorContext("Could not find expected index on table " + msystemCatalog.getName()));
                 forceScan = true;
             }
@@ -1275,16 +1275,16 @@ public class DatabaseImpl implements Database, DateTimeContext {
     public Iterator<Table> iterator() {
         try {
             return new TableIterator(getTableNames());
-        } catch (IOException _ex) {
-            throw new UncheckedIOException(_ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
         }
     }
 
     public Iterator<Table> iterator(TableIterableBuilder builder) {
         try {
             return new TableIterator(getTableNames(builder.isIncludeNormalTables(), builder.isIncludeSystemTables(), builder.isIncludeLinkedTables()));
-        } catch (IOException _ex) {
-            throw new UncheckedIOException(_ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
         }
     }
 
@@ -1298,8 +1298,8 @@ public class DatabaseImpl implements Database, DateTimeContext {
         return () -> {
             try {
                 return mtableFinder.iterateTableMetaData();
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         };
     }
@@ -1983,7 +1983,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
     private Cursor createCursorWithOptionalIndex(TableImpl table, String colName, Object colValue) throws IOException {
         try {
             return table.newCursor().withIndexByColumnNames(colName).withSpecificEntry(colValue).toCursor();
-        } catch (IllegalArgumentException _ex) {
+        } catch (IllegalArgumentException ex) {
             LOGGER.log(Level.FINE, () -> withErrorContext("Could not find expected index on table " + table.getName()));
         }
         // use table scan instead
@@ -2488,8 +2488,8 @@ public class DatabaseImpl implements Database, DateTimeContext {
             }
             try {
                 return getTable(tableNameIter.next(), true);
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
     }

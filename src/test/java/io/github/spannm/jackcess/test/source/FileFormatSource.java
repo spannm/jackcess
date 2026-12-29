@@ -65,8 +65,8 @@ public @interface FileFormatSource {
             .collect(Collectors.toList());
 
         @Override
-        public Stream<Arguments> provideArguments(ParameterDeclarations _parameters, ExtensionContext _context) {
-            FileFormatSource src = _context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, FileFormatSource.class).get()).orElse(null);
+        public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {
+            FileFormatSource src = context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, FileFormatSource.class).get()).orElse(null);
             List<FileFormat> include = Arrays.stream(src.include()).map(FileFormat::valueOf).collect(Collectors.toList());
             if (include.isEmpty()) {
                 include.addAll(FILE_FORMATS_WRITE);

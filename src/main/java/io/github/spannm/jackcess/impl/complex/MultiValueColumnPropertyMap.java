@@ -38,9 +38,9 @@ public class MultiValueColumnPropertyMap implements PropertyMap {
     /** properties from the complex column */
     private final PropertyMap complex;
 
-    public MultiValueColumnPropertyMap(PropertyMap _primary, PropertyMap _complex) {
-        primary = _primary;
-        complex = _complex;
+    public MultiValueColumnPropertyMap(PropertyMap primary, PropertyMap complex) {
+        this.primary = primary;
+        this.complex = complex;
     }
 
     @Override

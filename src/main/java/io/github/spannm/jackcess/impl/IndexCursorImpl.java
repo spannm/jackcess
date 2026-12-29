@@ -52,11 +52,11 @@ public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
     /** column names for the index entry columns */
     private Set<String>                 mindexEntryPattern;
 
-    private IndexCursorImpl(TableImpl _table, IndexImpl _index, IndexData.EntryCursor _entryCursor) throws IOException {
-        super(new IdImpl(_table, _index), _table, new IndexPosition(_entryCursor.getFirstEntry()), new IndexPosition(_entryCursor.getLastEntry()));
-        mindex = _index;
+    private IndexCursorImpl(TableImpl table, IndexImpl index, IndexData.EntryCursor entryCursor) throws IOException {
+        super(new IdImpl(table, index), table, new IndexPosition(entryCursor.getFirstEntry()), new IndexPosition(entryCursor.getLastEntry()));
+        mindex = index;
         mindex.initialize();
-        mentryCursor = _entryCursor;
+        mentryCursor = entryCursor;
     }
 
     /**
@@ -65,21 +65,21 @@ public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
      * Note, index based table traversal may not include all rows, as certain types of indexes do not include all
      * entries (namely, some indexes ignore null entries, see {@link Index#shouldIgnoreNulls}).
      *
-     * @param _table the table over which this cursor will traverse
-     * @param _index index for the table which will define traversal order as well as enhance certain lookups
-     * @param _startRow the first row of data for the cursor, or {@code null} for the first entry
-     * @param _startInclusive whether or not startRow is inclusive or exclusive
-     * @param _endRow the last row of data for the cursor, or {@code null} for the last entry
-     * @param _endInclusive whether or not endRow is inclusive or exclusive
+     * @param table the table over which this cursor will traverse
+     * @param index index for the table which will define traversal order as well as enhance certain lookups
+     * @param startRow the first row of data for the cursor, or {@code null} for the first entry
+     * @param startInclusive whether or not startRow is inclusive or exclusive
+     * @param endRow the last row of data for the cursor, or {@code null} for the last entry
+     * @param endInclusive whether or not endRow is inclusive or exclusive
      */
-    public static IndexCursorImpl createCursor(TableImpl _table, IndexImpl _index, Object[] _startRow, boolean _startInclusive, Object[] _endRow, boolean _endInclusive) throws IOException {
-        if (_table != _index.getTable()) { // NOPMD CompareObjectsWithEquals - intentional identity check, must be the exact owning Table instance
-            throw new IllegalArgumentException("Given index is not for given table: " + _index + ", " + _table);
+    public static IndexCursorImpl createCursor(TableImpl table, IndexImpl index, Object[] startRow, boolean startInclusive, Object[] endRow, boolean endInclusive) throws IOException {
+        if (table != index.getTable()) { // NOPMD CompareObjectsWithEquals - intentional identity check, must be the exact owning Table instance
+            throw new IllegalArgumentException("Given index is not for given table: " + index + ", " + table);
         }
-        if (!_index.getIndexData().isValid()) {
-            throw new IllegalArgumentException("Given index " + _index + " is not usable for indexed lookups due to " + _index.getIndexData().getUnsupportedReason());
+        if (!index.getIndexData().isValid()) {
+            throw new IllegalArgumentException("Given index " + index + " is not usable for indexed lookups due to " + index.getIndexData().getUnsupportedReason());
         }
-        IndexCursorImpl cursor = new IndexCursorImpl(_table, _index, _index.cursor(_startRow, _startInclusive, _endRow, _endInclusive));
+        IndexCursorImpl cursor = new IndexCursorImpl(table, index, index.cursor(startRow, startInclusive, endRow, endInclusive));
         // init the column matcher appropriately for the index type
         cursor.setColumnMatcher(null);
         return cursor;
@@ -121,8 +121,8 @@ public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
             if (!found) {
                 try {
                     restorePosition(curPos, prevPos);
-                } catch (IOException _ex) {
-                    LOGGER.log(Level.SEVERE, "Failed to restore position", _ex);
+                } catch (IOException ex) {
+                    LOGGER.log(Level.SEVERE, "Failed to restore position", ex);
                 }
             }
         }
@@ -140,8 +140,8 @@ public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
             if (!found) {
                 try {
                     restorePosition(curPos, prevPos);
-                } catch (IOException _ex) {
-                    LOGGER.log(Level.SEVERE, "Failed to restore position", _ex);
+                } catch (IOException ex) {
+                    LOGGER.log(Level.SEVERE, "Failed to restore position", ex);
                 }
             }
         }
@@ -441,14 +441,14 @@ public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
     private final class EntryIterator extends BaseIterator {
         private final Object[] mrowValues;
 
-        private EntryIterator(Collection<String> _columnNames, Object[] _rowValues, ColumnMatcher columnMatcher) {
-            super(_columnNames, false, MOVE_FORWARD, columnMatcher);
-            mrowValues = _rowValues;
+        private EntryIterator(Collection<String> columnNames, Object[] rowValues, ColumnMatcher columnMatcher) {
+            super(columnNames, false, MOVE_FORWARD, columnMatcher);
+            mrowValues = rowValues;
             try {
-                cachedHasNext = findFirstRowByEntryImpl(_rowValues, true, mcolumnMatcher);
+                cachedHasNext = findFirstRowByEntryImpl(rowValues, true, mcolumnMatcher);
                 validRow = cachedHasNext;
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
 

@@ -92,8 +92,8 @@ public @interface TestDbSource {
                         if (dbFileFormat != fileFormat) {
                             throw new JackcessRuntimeException("Expected " + fileFormat + " was " + dbFileFormat);
                         }
-                    } catch (IOException _ex) {
-                        throw new UncheckedIOException(_ex);
+                    } catch (IOException ex) {
+                        throw new UncheckedIOException(ex);
                     }
 
                     Charset charset = fileFormat == FileFormat.V1997 ? ACC97_CHARSET : null;
@@ -105,17 +105,17 @@ public @interface TestDbSource {
             return map;
         }
 
-        static List<TestDb> getDbs(Basename[] _basenames, FileFormat[] _fileFormats) {
-            Basename[] basenames = _basenames.length == 0 ? Basename.values() : _basenames;
-            return Arrays.stream(basenames)
-                .flatMap(bn -> Arrays.stream(_fileFormats).map(ff -> TESTDBS_MAP.get(bn).get(ff)))
+        static List<TestDb> getDbs(Basename[] basenames, FileFormat[] fileFormats) {
+            Basename[] names = basenames.length == 0 ? Basename.values() : basenames;
+            return Arrays.stream(names)
+                .flatMap(bn -> Arrays.stream(fileFormats).map(ff -> TESTDBS_MAP.get(bn).get(ff)))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         }
 
         @Override
-        public Stream<Arguments> provideArguments(ParameterDeclarations _parameters, ExtensionContext _context) {
-            TestDbSource src = _context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, TestDbSource.class).get()).orElse(null);
+        public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {
+            TestDbSource src = context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, TestDbSource.class).get()).orElse(null);
             return src == null ? Stream.empty() : getDbs(src.value(), FILE_FORMATS_WRITE).stream().map(Arguments::of);
         }
 

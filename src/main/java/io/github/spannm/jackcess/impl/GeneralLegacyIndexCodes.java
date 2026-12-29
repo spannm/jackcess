@@ -157,7 +157,7 @@ public class GeneralLegacyIndexCodes {
         },
         SURROGATE("Q") {
             @Override
-            public CharHandler parseCodes(String[] _codeStrings) {
+            public CharHandler parseCodes(String[] codeStrings) {
                 // these are not parsed from the codes files
                 throw new UnsupportedOperationException();
             }
@@ -493,10 +493,10 @@ public class GeneralLegacyIndexCodes {
             return extraBytes;
         }
 
-        protected static byte[] toInlineBytes(int _idxC) {
+        protected static byte[] toInlineBytes(int idxC) {
             byte[] bytes = SURROGATE_CHAR_BUF.get();
-            bytes[0] = (byte) ((_idxC >>> 8) & 0xFF);
-            bytes[1] = (byte) (_idxC & 0xFF);
+            bytes[0] = (byte) ((idxC >>> 8) & 0xFF);
+            bytes[1] = (byte) (idxC & 0xFF);
             return bytes;
         }
     }
@@ -580,8 +580,8 @@ public class GeneralLegacyIndexCodes {
                 values[i - start] = ch;
             }
 
-        } catch (IOException _ex) {
-            throw new UncheckedIOException("failed loading index codes file " + codesFilePath, _ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException("failed loading index codes file " + codesFilePath, ex);
         }
 
         return values;

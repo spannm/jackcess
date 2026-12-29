@@ -23,8 +23,8 @@ import java.math.BigDecimal;
 public class BigDecimalValue extends BaseNumericValue {
     private final BigDecimal val;
 
-    public BigDecimalValue(BigDecimal _val) {
-        val = _val;
+    public BigDecimalValue(BigDecimal val) {
+        this.val = val;
     }
 
     @Override

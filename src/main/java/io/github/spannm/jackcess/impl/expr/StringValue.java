@@ -29,8 +29,8 @@ public class StringValue extends BaseValue {
     private final String        val;
     private Object              num;
 
-    public StringValue(String _val) {
-        val = _val;
+    public StringValue(String val) {
+        this.val = val;
     }
 
     @Override

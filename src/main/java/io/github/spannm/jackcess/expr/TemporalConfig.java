@@ -154,28 +154,28 @@ public class TemporalConfig {
      * created by concatenating the relevant date and time formats, separated by a single space, e.g. "&lt;date&gt;
      * &lt;time&gt;".
      *
-     * @param _dateFormat the date (no time) format
-     * @param _timeFormat12 the 12 hour time format
-     * @param _timeFormat24 the 24 hour time format
-     * @param _dateSeparator the primary separator used to separate elements in the date format. this is used to identify
+     * @param dateFormat the date (no time) format
+     * @param timeFormat12 the 12 hour time format
+     * @param timeFormat24 the 24 hour time format
+     * @param dateSeparator the primary separator used to separate elements in the date format. this is used to identify
      *            the components of date/time string.
-     * @param _timeSeparator the primary separator used to separate elements in the time format (both 12 hour and 24
+     * @param timeSeparator the primary separator used to separate elements in the time format (both 12 hour and 24
      *            hour). this is used to identify the components of a date/time string. This value should differ from
      *            the dateSeparator.
      */
-    public TemporalConfig(String _dateFormat, String _longDateFormat, String _timeFormat12, String _timeFormat24, char _dateSeparator, char _timeSeparator, Locale _locale) {
-        mlocale = _locale;
-        mdateFormat = _dateFormat;
-        mlongDateFormat = _longDateFormat;
-        mtimeFormat12 = _timeFormat12;
-        mtimeFormat24 = _timeFormat24;
-        mdateSeparator = _dateSeparator;
-        mtimeSeparator = _timeSeparator;
+    public TemporalConfig(String dateFormat, String longDateFormat, String timeFormat12, String timeFormat24, char dateSeparator, char timeSeparator, Locale locale) {
+        mlocale = locale;
+        mdateFormat = dateFormat;
+        mlongDateFormat = longDateFormat;
+        mtimeFormat12 = timeFormat12;
+        mtimeFormat24 = timeFormat24;
+        mdateSeparator = dateSeparator;
+        mtimeSeparator = timeSeparator;
         mdateTimeFormat12 = toDateTimeFormat(mdateFormat, mtimeFormat12);
         mdateTimeFormat24 = toDateTimeFormat(mdateFormat, mtimeFormat24);
         // there doesn't seem to be a good/easy way to get this in new jave.time
         // api, so just use old api
-        mamPmStrings = DateFormatSymbols.getInstance(_locale).getAmPmStrings();
+        mamPmStrings = DateFormatSymbols.getInstance(locale).getAmPmStrings();
     }
 
     public Locale getLocale() {

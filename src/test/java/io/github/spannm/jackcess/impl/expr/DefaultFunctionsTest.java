@@ -164,8 +164,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "FormatDateTime(#1/1/1973 1:37:25 PM#,3); 1:37:25 PM",
         "FormatDateTime(#1/1/1973 1:37:25 PM#,4); 13:37"
     })
-    void funcsString(String _exprStr, String _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void funcsString(String exprStr, String expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @Test
@@ -266,8 +266,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "StrComp('bar', 'FOO', 0); 1",
         "StrComp('FOO', 'foo', 0); -1"
     })
-    void funcsInt(String _exprStr, int _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void funcsInt(String exprStr, int expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
@@ -278,8 +278,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Choose(-1,'foo','bar','blah')",
         "Switch(False,'foo', False, 'bar', False, 'blah')"
     })
-    void funcsNull(String _exprStr) {
-        assertThat(eval(_exprStr)).isNull();
+    void funcsNull(String exprStr) {
+        assertThat(eval(exprStr)).isNull();
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -295,8 +295,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Val('  whatever123 '); 0d",
         "Val(''); 0d"
     })
-    void funcsDouble(String _exprStr, double _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void funcsDouble(String exprStr, double expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -304,16 +304,16 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "CCur(\"57.12346\"); 57.1235",
         "CDec(\"57.123456789\"); 57.123456789"
     })
-    void funcsBigDecimal(String _exprStr, BigDecimal _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void funcsBigDecimal(String exprStr, BigDecimal expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
     @CsvSource(delimiter = ';', value = {
         "CSng(\"57.12345\"); 57.12345"
     })
-    void funcsFloat(String _exprStr, String _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(Float.valueOf(_expected).doubleValue());
+    void funcsFloat(String exprStr, String expected) {
+        assertThat(eval(exprStr)).isEqualTo(Float.valueOf(expected).doubleValue());
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -322,8 +322,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "2003, 1, 2, 7, 0; CDate('01/02/2003 7:00:00 AM')",
         "1908, 3, 31, 10, 48; CDate(3013.45)"
     })
-    void funcsLocalDateTime(@ConvertWith(CsvToLocalDateTime.class) LocalDateTime _expected, String _exprStr) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void funcsLocalDateTime(@ConvertWith(CsvToLocalDateTime.class) LocalDateTime expected, String exprStr) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -332,9 +332,9 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "StrReverse('blah', 1); Invalid function call",
         "StrReverse(); Invalid function call"
     })
-    void funcsException(String _exprStr, String _message) {
-        EvalException ex = catchThrowableOfType(EvalException.class, () -> eval(_exprStr));
-        assertThat(ex.getMessage()).contains(_message);
+    void funcsException(String exprStr, String message) {
+        EvalException ex = catchThrowableOfType(EvalException.class, () -> eval(exprStr));
+        assertThat(ex.getMessage()).contains(message);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -400,8 +400,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Format(#01/02/2003 7:00:00 AM#, 'Short Time'); 07:00",
         "Format(#01/02/2003 7:00:00 PM#, 'Short Time'); 19:00"
     })
-    void format(String _exprStr, String _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void format(String exprStr, String expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -421,8 +421,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Format(3.9, 'ttttt')| 9:36:00 PM",
         "Format('foo', 'dddd, yy mmm mm d, hh:nn:ss AMPM')| foo"
     })
-    void customFormat1(String _exprStr, String _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void customFormat1(String exprStr, String expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] Format({0}, {1}) --> {2}")
@@ -618,8 +618,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "xfooba y", "'fooba'",
         "xbarbazy", "'foobarbaz'"
     })
-    void customFormat2(String value, String fmtStr, String _expected) {
-        assertThat(eval("Format(" + value + ", " + fmtStr + ")")).isEqualTo(_expected);
+    void customFormat2(String value, String fmtStr, String expected) {
+        assertThat(eval("Format(" + value + ", " + fmtStr + ")")).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -628,9 +628,9 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Abs(-1)  ; 1",
         "Abs(-1.1); 1.1"
     })
-    void numberFuncsInt(String _exprStr, double _expected) {
-        Number result = (Number) eval(_exprStr);
-        assertThat(result.doubleValue()).isEqualTo(_expected);
+    void numberFuncsInt(String exprStr, double expected) {
+        Number result = (Number) eval(exprStr);
+        assertThat(result.doubleValue()).isEqualTo(expected);
     }
 
     static Stream<Arguments> getMathTrigFuncsData() {
@@ -647,8 +647,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
     @MethodSource("getMathTrigFuncsData")
-    void mathTrigFuncs(String _exprStr, Object _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void mathTrigFuncs(String exprStr, Object expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -668,8 +668,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Int(-3.5); -4",
         "Int(-4)  ; -4 "
     })
-    void numberFuncsInt2(String _exprStr, int _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void numberFuncsInt2(String exprStr, int expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -684,8 +684,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Round(-3.7345, 2); -3.73; true",
         "Round(-4, 2)     ;    -4; false"
     })
-    void numberFuncsRound(String _exprStr, BigDecimal _expected, boolean isBigDecimal) {
-        assertThat(eval(_exprStr)).isEqualTo(isBigDecimal ? _expected : _expected.intValue());
+    void numberFuncsRound(String exprStr, BigDecimal expected, boolean isBigDecimal) {
+        assertThat(eval(exprStr)).isEqualTo(isBigDecimal ? expected : expected.intValue());
     }
 
     static Stream<Arguments> getDateFuncsData() {
@@ -849,16 +849,16 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
     /**
      * Shortcut to create an {@link Arguments} instance consisting of a String and a {@link Supplier}.
      */
-    private static Arguments args(String _str, Supplier<?> _supplier) {
-        return Arguments.of(_str, _supplier);
+    private static Arguments args(String str, Supplier<?> supplier) {
+        return Arguments.of(str, supplier);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
     @MethodSource("getDateFuncsData")
-    void dateFuncs(String _exprStr, Object _expected) {
-        Object actual = eval(_exprStr);
-        Object expected = _expected instanceof Supplier ? ((Supplier<?>) _expected).get() : _expected;
-        assertThat(actual).isEqualTo(expected);
+    void dateFuncs(String exprStr, Object expected) {
+        Object actual = eval(exprStr);
+        Object expectedValue = expected instanceof Supplier ? ((Supplier<?>) expected).get() : expected;
+        assertThat(actual).isEqualTo(expectedValue);
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
@@ -937,19 +937,19 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
         "Format(CStr(Rate(4*12,-200,8000)), '#.############E+00'); 7.701472488202E-03",
         "CStr(Rate(60,93.22,5000,0.1)); -1.09802980531205"
     })
-    void financialFuncs(String _exprStr, String _expected) {
-        assertThat(eval(_exprStr)).isEqualTo(_expected);
+    void financialFuncs(String exprStr, String expected) {
+        assertThat(eval(exprStr)).isEqualTo(expected);
     }
 
-    static Object eval(String _expr) {
+    static Object eval(String exprStr) {
         TestContext tc = new TestContext();
-        Expression expr = Expressionator.parse(Expressionator.Type.DEFAULT_VALUE, _expr, null, tc);
+        Expression expr = Expressionator.parse(Expressionator.Type.DEFAULT_VALUE, exprStr, null, tc);
         return expr.eval(tc);
     }
 
-    static Object eval(String _expr, Locale _locale) {
-        TestContext tc = new TestContext(_locale);
-        Expression expr = Expressionator.parse(Expressionator.Type.DEFAULT_VALUE, _expr, null, tc);
+    static Object eval(String exprStr, Locale locale) {
+        TestContext tc = new TestContext(locale);
+        Expression expr = Expressionator.parse(Expressionator.Type.DEFAULT_VALUE, exprStr, null, tc);
         return expr.eval(tc);
     }
 
@@ -964,8 +964,8 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
 
         class CustomFormatArgumentsProvider implements ArgumentsProvider {
             @Override
-            public Stream<Arguments> provideArguments(ParameterDeclarations _parameters, ExtensionContext _context) {
-                return _context.getElement().map(elem -> AnnotationSupport.findRepeatableAnnotations(elem, CustomFormatSource.class)).orElse(Collections.emptyList()).stream()
+            public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {
+                return context.getElement().map(elem -> AnnotationSupport.findRepeatableAnnotations(elem, CustomFormatSource.class)).orElse(Collections.emptyList()).stream()
                     .flatMap(src -> IntStream.range(0, src.testValues().length).filter(i -> i % 2 == 0).mapToObj(i -> {
                         String expected = src.testValues()[i];
                         String val = src.testValues()[i + 1];

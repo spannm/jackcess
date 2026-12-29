@@ -379,8 +379,8 @@ final class CalculatedColumnUtil {
                 buffer.put(signum < 0 ? NUMERIC_NEGATIVE_BYTE : 0);
                 buffer.put(intValBytes);
 
-            } catch (ArithmeticException _ex) {
-                throw new IOException(withErrorContext("Numeric value '" + inValue + "' out of range"), _ex);
+            } catch (ArithmeticException ex) {
+                throw new IOException(withErrorContext("Numeric value '" + inValue + "' out of range"), ex);
             }
         }
 

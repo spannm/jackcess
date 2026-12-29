@@ -798,14 +798,14 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // but binary data shouldn't be indexed anyway.
             return rowState.withRowCacheValue(column.getColumnIndex(), column.read(columnData));
 
-        } catch (Exception _ex) {
+        } catch (Exception ex) {
 
             // cache "raw" row value. see note about caching above
             rowState.withRowCacheValue(column.getColumnIndex(), ColumnImpl.rawDataWrapper(columnData));
 
-            Exception rowError = _ex;
-            if (_ex instanceof IndexOutOfBoundsException || _ex instanceof NegativeArraySizeException
-                || _ex instanceof BufferUnderflowException || _ex instanceof BufferOverflowException) {
+            Exception rowError = ex;
+            if (ex instanceof IndexOutOfBoundsException || ex instanceof NegativeArraySizeException
+                || ex instanceof BufferUnderflowException || ex instanceof BufferOverflowException) {
                 // these particular runtime exceptions typically indicate corrupted or
                 // inconsistent table metadata (e.g. bad column offsets) rather than a
                 // normal, expected read failure. wrap them in a proper (checked)
@@ -814,7 +814,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 // anticipate an arbitrary unchecked exception escaping
                 rowError = new JackcessException(
                     "Likely data corruption encountered reading column " + column.getName()
-                        + " of table " + column.getTable().getName(), _ex);
+                        + " of table " + column.getTable().getName(), ex);
             }
 
             return rowState.handleRowError(column, columnData, rowError);
@@ -1868,12 +1868,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         try {
             colOwnedPages = UsageMap.read(getDatabase(), tableBuffer);
             colFreeSpacePages = UsageMap.read(getDatabase(), tableBuffer);
-        } catch (IllegalStateException _ex) {
+        } catch (IllegalStateException ex) {
             // ignore invalid usage map info
             colOwnedPages = null;
             colFreeSpacePages = null;
             tableBuffer.position(pos + 8);
-            LOGGER.log(Level.WARNING, withErrorContext("Invalid column " + umapColNum + " usage map definition: " + _ex));
+            LOGGER.log(Level.WARNING, withErrorContext("Invalid column " + umapColNum + " usage map definition: " + ex));
         }
 
         for (ColumnImpl col : columns) {
@@ -2097,9 +2097,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                             // complete index updates
                             IndexData.commitAll(idxChange);
 
-                        } catch (ConstraintViolationException _ex) {
+                        } catch (ConstraintViolationException ex) {
                             IndexData.rollbackAll(idxChange);
-                            throw _ex;
+                            throw ex;
                         }
                     }
 
@@ -2120,9 +2120,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 // Update tdef page
                 updateTableDefinition(rows.size());
 
-            } catch (Exception _ex2) {
+            } catch (Exception ex2) {
 
-                boolean isWriteFailure = isWriteFailure(_ex2);
+                boolean isWriteFailure = isWriteFailure(ex2);
 
                 if (!isWriteFailure && autoNumAssignCount > updateCount) {
                     // we assigned some autonumbers which won't get written. attempt to
@@ -2132,10 +2132,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
                 if (!isBatchWrite) {
                     // just re-throw the original exception
-                    if (_ex2 instanceof IOException) {
-                        throw (IOException) _ex2;
+                    if (ex2 instanceof IOException) {
+                        throw (IOException) ex2;
                     }
-                    throw (RuntimeException) _ex2;
+                    throw (RuntimeException) ex2;
                 }
 
                 // attempt to resolve a partial batch write
@@ -2155,18 +2155,18 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                         // Update tdef page
                         updateTableDefinition(updateCount);
 
-                    } catch (Exception _ex) {
+                    } catch (Exception ex) {
                         // the flush failure is "worse" as it implies possible database
                         // corruption (failed write vs. a row failure which was not a
                         // write failure). we don't know the status of any rows at this
                         // point (and the original failure is probably irrelevant)
-                        LOGGER.log(Level.WARNING, withErrorContext("Secondary row failure which preceded the write failure"), _ex2);
+                        LOGGER.log(Level.WARNING, withErrorContext("Secondary row failure which preceded the write failure"), ex2);
                         updateCount = 0;
-                        _ex2 = _ex;
+                        ex2 = ex;
                     }
                 }
 
-                throw new BatchUpdateException(updateCount, withErrorContext("Failed adding rows"), _ex2);
+                throw new BatchUpdateException(updateCount, withErrorContext("Failed adding rows"), ex2);
             }
 
         } finally {
@@ -2334,9 +2334,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                     // complete index updates
                     IndexData.commitAll(idxChange);
 
-                } catch (ConstraintViolationException _ex) {
+                } catch (ConstraintViolationException ex) {
                     IndexData.rollbackAll(idxChange);
-                    throw _ex;
+                    throw ex;
                 }
             }
 
@@ -2655,7 +2655,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                     }
                     try {
                         buffer.put(varDataBuf);
-                    } catch (BufferOverflowException _ex) {
+                    } catch (BufferOverflowException ex) {
                         // if the data is too big for the buffer, then we have gone over
                         // the max row size
                         throw new InvalidValueException(withErrorContext(String.format("Row size %s is too large", buffer.limit())));
@@ -2688,7 +2688,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                     buffer.putShort(varColumnOffsets[i]);
                 }
                 buffer.putShort(maxVarColumnCount); // Number of var length columns
-            } catch (BufferOverflowException _ex) {
+            } catch (BufferOverflowException ex) {
                 // if the data is too big for the buffer, then we have gone over the max row size
                 throw new InvalidValueException(withErrorContext(String.format("Row size %s is too large", buffer.limit())));
             }

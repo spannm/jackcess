@@ -108,9 +108,9 @@ public class CompoundOleUtil implements CompoundPackageFactory {
     private static String decodeEntryName(String name) {
         try {
             return URLDecoder.decode(name, ENTRY_NAME_CHARSET.name());
-        } catch (UnsupportedEncodingException _ex) {
+        } catch (UnsupportedEncodingException ex) {
             // ENTRY_NAME_CHARSET is UTF-8, always supported
-            throw new AssertionError(_ex);
+            throw new AssertionError(ex);
         }
     }
 
@@ -137,8 +137,8 @@ public class CompoundOleUtil implements CompoundPackageFactory {
         public Iterator<Entry> iterator() {
             try {
                 return getEntries(new ArrayList<>(), getFileSystem().getRoot(), ENTRY_SEPARATOR).iterator();
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
 
@@ -176,9 +176,9 @@ public class CompoundOleUtil implements CompoundPackageFactory {
         private static String encodeEntryName(String name) {
             try {
                 return URLEncoder.encode(name, ENTRY_NAME_CHARSET.name());
-            } catch (UnsupportedEncodingException _ex) {
+            } catch (UnsupportedEncodingException ex) {
                 // ENTRY_NAME_CHARSET is UTF-8, always supported
-                throw new AssertionError(_ex);
+                throw new AssertionError(ex);
             }
         }
 
@@ -195,8 +195,8 @@ public class CompoundOleUtil implements CompoundPackageFactory {
 
             try {
                 sb.append("hasContentsEntry", hasContentsEntry()).append("entries", getEntries(new ArrayList<>(), getFileSystem().getRoot(), ENTRY_SEPARATOR));
-            } catch (IOException _ex) {
-                sb.append("entries", "<" + _ex + ">");
+            } catch (IOException ex) {
+                sb.append("entries", "<" + ex + ">");
             }
 
             return sb.toString();
@@ -206,9 +206,9 @@ public class CompoundOleUtil implements CompoundPackageFactory {
             private final String        mname;
             private final DocumentEntry mdocEntry;
 
-            private EntryImpl(String _name, DocumentEntry _docEntry) {
-                mname = _name;
-                mdocEntry = _docEntry;
+            private EntryImpl(String name, DocumentEntry docEntry) {
+                mname = name;
+                mdocEntry = docEntry;
             }
 
             @Override

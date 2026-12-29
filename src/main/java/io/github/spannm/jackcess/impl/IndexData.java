@@ -741,10 +741,10 @@ public final class IndexData {
         try {
             prepareAddRow(newRow, rowId, change);
             return change;
-        } catch (ConstraintViolationException _ex) {
+        } catch (ConstraintViolationException ex) {
             // need to undo the deletion before bailing
             change.rollback();
-            throw _ex;
+            throw ex;
         }
     }
 
@@ -1050,8 +1050,8 @@ public final class IndexData {
         if (initialized) {
             try {
                 sb.append("entryCount", getEntryCount());
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
         return sb.append("pageCache", pageCache).toString();

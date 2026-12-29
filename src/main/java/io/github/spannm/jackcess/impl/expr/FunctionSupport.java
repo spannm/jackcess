@@ -88,8 +88,8 @@ public final class FunctionSupport {
             try {
                 validateNumParams(params);
                 return eval0(ctx);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -106,8 +106,8 @@ public final class FunctionSupport {
             try {
                 validateNumParams(params);
                 return eval1(ctx, params[0]);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -128,8 +128,8 @@ public final class FunctionSupport {
                     return param1;
                 }
                 return eval1(ctx, param1);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -146,8 +146,8 @@ public final class FunctionSupport {
             try {
                 validateNumParams(params);
                 return eval2(ctx, params[0], params[1]);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -164,8 +164,8 @@ public final class FunctionSupport {
             try {
                 validateNumParams(params);
                 return eval3(ctx, params[0], params[1], params[2]);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -186,8 +186,8 @@ public final class FunctionSupport {
             try {
                 validateNumParams(params);
                 return evalVar(ctx, params);
-            } catch (Exception _ex) {
-                throw invalidFunctionCall(_ex, params);
+            } catch (Exception ex) {
+                throw invalidFunctionCall(ex, params);
             }
         }
 
@@ -198,8 +198,8 @@ public final class FunctionSupport {
         private final String   mname;
         private final Function mdelegate;
 
-        public StringFuncWrapper(Function _delegate) {
-            mdelegate = _delegate;
+        public StringFuncWrapper(Function delegate) {
+            mdelegate = delegate;
             mname = mdelegate.getName() + NON_VAR_SUFFIX;
         }
 

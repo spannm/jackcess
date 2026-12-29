@@ -338,8 +338,8 @@ final class IndexTest extends AbstractBaseTest {
             try {
                 ((IndexImpl) index).getIndexData().prepareAddRow(
                     row, new RowIdImpl(400 + i, 0), null).commit();
-            } catch (IOException _ex) {
-                failure = _ex;
+            } catch (IOException ex) {
+                failure = ex;
             }
             if (expectedSuccess) {
                 assertThat(failure).isNull();

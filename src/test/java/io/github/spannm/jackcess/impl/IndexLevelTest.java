@@ -90,7 +90,7 @@ final class IndexLevelTest extends AbstractBaseTest {
         try {
             db.getPageChannel().readPage(buffer, pageNumber);
             return true;
-        } catch (IOException | RuntimeException _ex) {
+        } catch (IOException | RuntimeException ex) {
             return false;
         }
     }

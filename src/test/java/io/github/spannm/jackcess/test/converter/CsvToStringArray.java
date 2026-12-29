@@ -24,7 +24,7 @@ public class CsvToStringArray extends TypedArgumentConverter<String, String[]> {
     }
 
     @Override
-    public String[] convert(String _source) {
-        return StringUtil.isBlank(_source) ? new String[0] : _source.split("\\s*,\\s*", -1);
+    public String[] convert(String source) {
+        return StringUtil.isBlank(source) ? new String[0] : source.split("\\s*,\\s*", -1);
     }
 }

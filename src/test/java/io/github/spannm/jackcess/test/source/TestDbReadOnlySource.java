@@ -48,8 +48,8 @@ public @interface TestDbReadOnlySource {
 
     class TestDbReadOnlyArgumentsProvider implements ArgumentsProvider {
         @Override
-        public Stream<Arguments> provideArguments(ParameterDeclarations _parameters, ExtensionContext _context) {
-            TestDbReadOnlySource src = _context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, TestDbReadOnlySource.class).get()).orElse(null);
+        public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {
+            TestDbReadOnlySource src = context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, TestDbReadOnlySource.class).get()).orElse(null);
             return src == null ? Stream.empty() : TestDbArgumentsProvider.getDbs(src.value(), FileFormat.values()).stream().map(Arguments::of);
         }
     }

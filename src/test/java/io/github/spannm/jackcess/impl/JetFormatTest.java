@@ -66,8 +66,8 @@ final class JetFormatTest extends AbstractBaseTest {
                 props.save();
             }
 
-        } catch (Exception _ex) {
-            failure = _ex;
+        } catch (Exception ex) {
+            failure = ex;
         }
 
         if (!testDb.getExpectedJetFormat().READ_ONLY) {

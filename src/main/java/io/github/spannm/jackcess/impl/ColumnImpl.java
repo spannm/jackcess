@@ -282,29 +282,29 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     /** length of the column in units, lazily computed */
     private int                          lengthInUnits                   = INVALID_LENGTH;
 
-    protected ColumnImpl(TableImpl _table, String _name, DataType _type, int _colNumber, int _fixedOffset, int _varLenIndex) {
-        mtable = _table;
-        mname = _name;
-        mtype = _type;
+    protected ColumnImpl(TableImpl table, String name, DataType type, int colNumber, int fixedOffset, int varLenIndex) {
+        mtable = table;
+        mname = name;
+        mtype = type;
 
         if (!mtype.isVariableLength()) {
-            mcolumnLength = (short) _type.getFixedSize();
+            mcolumnLength = (short) type.getFixedSize();
         } else {
-            mcolumnLength = (short) _type.getMaxSize();
+            mcolumnLength = (short) type.getMaxSize();
         }
-        mvariableLength = _type.isVariableLength();
+        mvariableLength = type.isVariableLength();
         mautoNumber = false;
         mcalculated = false;
         mcomplexValueForeignKey = false;
         mhidden = false;
         msecurityIdentifier = false;
         mautoNumberGenerator = null;
-        mcolumnNumber = (short) _colNumber;
-        mcolumnId = (short) _colNumber;
-        mcolumnIndex = _colNumber;
-        mdisplayIndex = _colNumber;
-        mfixedDataOffset = _fixedOffset;
-        mvarLenTableIndex = _varLenIndex;
+        mcolumnNumber = (short) colNumber;
+        mcolumnId = (short) colNumber;
+        mcolumnIndex = colNumber;
+        mdisplayIndex = colNumber;
+        mfixedDataOffset = fixedOffset;
+        mvarLenTableIndex = varLenIndex;
     }
 
     /**
@@ -356,7 +356,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
 
         try {
             args.type = DataType.fromByte(colType);
-        } catch (IOException _ex) {
+        } catch (IOException ex) {
             LOGGER.log(Level.WARNING, withErrorContext("Unsupported column type " + colType, table.getDatabase(), table.getName(), name));
             boolean variableLength = (args.flags & FIXED_LEN_FLAG_MASK) == 0;
             args.type = variableLength ? DataType.UNSUPPORTED_VARLEN : DataType.UNSUPPORTED_FIXEDLEN;
@@ -879,8 +879,8 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
             // now, remove scale and convert to long (this will throw if the value is
             // too big)
             buffer.putLong(decVal.movePointRight(4).longValueExact());
-        } catch (ArithmeticException _ex) {
-            throw new IOException(withErrorContext("Currency value '" + inValue + "' out of range"), _ex);
+        } catch (ArithmeticException ex) {
+            throw new IOException(withErrorContext("Currency value '" + inValue + "' out of range"), ex);
         }
     }
 
@@ -983,8 +983,8 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
                 fixNumericByteOrder(intValBytes);
             }
             buffer.put(intValBytes);
-        } catch (ArithmeticException _ex) {
-            throw new IOException(withErrorContext("Numeric value '" + inValue + "' out of range"), _ex);
+        } catch (ArithmeticException ex) {
+            throw new IOException(withErrorContext("Numeric value '" + inValue + "' out of range"), ex);
         }
     }
 
@@ -1152,8 +1152,8 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     public double toDateDouble(Object value) throws InvalidValueException {
         try {
             return toDateDouble(value, this);
-        } catch (IllegalArgumentException _ex) {
-            throw new InvalidValueException(withErrorContext(_ex.getMessage()), _ex);
+        } catch (IllegalArgumentException ex) {
+            throw new InvalidValueException(withErrorContext(ex.getMessage()), ex);
         }
     }
 
@@ -1220,8 +1220,8 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
 
             return LocalDateTime.of(ld, lt);
 
-        } catch (DateTimeException | ArithmeticException _ex) {
-            throw new IllegalArgumentException("Unsupported temporal type " + value.getClass(), _ex);
+        } catch (DateTimeException | ArithmeticException ex) {
+            throw new IllegalArgumentException("Unsupported temporal type " + value.getClass(), ex);
         }
     }
 
@@ -2529,13 +2529,13 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
         private final short mvalue;
         private final short mversion;
 
-        public SortOrder(short _value, int _version) {
-            this(_value, (short) _version);
+        public SortOrder(short value, int version) {
+            this(value, (short) version);
         }
 
-        public SortOrder(short _value, short _version) {
-            mvalue = _value;
-            mversion = _version;
+        public SortOrder(short value, short version) {
+            mvalue = value;
+            mversion = version;
         }
 
         public short getValue() {
@@ -2583,16 +2583,16 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
         DataType         type;
 
         @SuppressWarnings("checkstyle:HiddenFieldCheck")
-        InitArgs(TableImpl _table, ByteBuffer _buffer, int _offset, String _name, int _displayIndex) {
-            table = _table;
-            buffer = _buffer;
-            offset = _offset;
-            name = _name;
-            displayIndex = _displayIndex;
+        InitArgs(TableImpl table, ByteBuffer buffer, int offset, String name, int displayIndex) {
+            this.table = table;
+            this.buffer = buffer;
+            this.offset = offset;
+            this.name = name;
+            this.displayIndex = displayIndex;
 
-            colType = _buffer.get(_offset + _table.getFormat().OFFSET_COLUMN_TYPE);
-            flags = _buffer.get(_offset + _table.getFormat().OFFSET_COLUMN_FLAGS);
-            extFlags = readExtraFlags(_buffer, _offset, _table.getFormat());
+            colType = buffer.get(offset + table.getFormat().OFFSET_COLUMN_TYPE);
+            flags = buffer.get(offset + table.getFormat().OFFSET_COLUMN_FLAGS);
+            extFlags = readExtraFlags(buffer, offset, table.getFormat());
         }
     }
 

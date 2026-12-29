@@ -500,8 +500,8 @@ public interface Database extends Iterable<Table>, Closeable, Flushable {
 
         private final String ext;
 
-        FileFormat(String _ext) {
-            ext = _ext;
+        FileFormat(String ext) {
+            this.ext = ext;
         }
 
         /**
@@ -519,10 +519,10 @@ public interface Database extends Iterable<Table>, Closeable, Flushable {
         }
 
         @SuppressWarnings("PMD.UnnecessaryFullyQualifiedName")
-        public static FileFormat parse(String _str) {
+        public static FileFormat parse(String str) {
             return Arrays.stream(FileFormat.values())
-                    .filter(e -> _str != null)
-                    .filter(e -> e.name().equalsIgnoreCase(_str))
+                    .filter(e -> str != null)
+                    .filter(e -> e.name().equalsIgnoreCase(str))
                     .findFirst().orElse(null);
         }
 

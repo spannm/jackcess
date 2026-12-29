@@ -27,12 +27,12 @@ public class DateTimeValue extends BaseValue {
     private final Type          type;
     private final LocalDateTime val;
 
-    public DateTimeValue(Type _type, LocalDateTime _val) {
-        if (!_type.isTemporal()) {
+    public DateTimeValue(Type type, LocalDateTime val) {
+        if (!type.isTemporal()) {
             throw new IllegalArgumentException("invalid date/time type");
         }
-        type = _type;
-        val = _val;
+        this.type = type;
+        this.val = val;
     }
 
     @Override

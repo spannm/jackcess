@@ -121,7 +121,7 @@ public class ColumnFormatter {
         public String format(Object val) {
             try {
                 return fmt.format(toValue(val)).getAsString(this);
-            } catch (EvalException _ex) {
+            } catch (EvalException ex) {
                 // invalid values for a given format result in returning the value as is
                 return val.toString();
             }

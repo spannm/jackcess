@@ -61,8 +61,8 @@ public @interface IntMatrixSource {
     class IntMatrixArgumentsProvider implements ArgumentsProvider {
 
         @Override
-        public Stream<Arguments> provideArguments(ParameterDeclarations _parameters, ExtensionContext _context) {
-            Optional<IntMatrixSource> optSrc = _context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, IntMatrixSource.class).get());
+        public Stream<Arguments> provideArguments(ParameterDeclarations parameters, ExtensionContext context) {
+            Optional<IntMatrixSource> optSrc = context.getElement().map(elem -> AnnotationSupport.findAnnotation(elem, IntMatrixSource.class).get());
             return optSrc.map(cfg -> {
                 int end = cfg.end() + (cfg.endInclusive() ? 1 : 0);
                 return IntStream.range(cfg.start(), end).boxed()

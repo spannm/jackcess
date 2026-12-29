@@ -507,7 +507,7 @@ final class ExpressionatorTest extends AbstractBaseTest {
         "DEFAULT_VALUE; TEXT; '+P-E'",
         "FIELD_VALIDATOR; TEXT; Is Not Null"
     })
-    void parseSomeExprs(Expressionator.Type _type, DataType _dType, String _exprStr) {
+    void parseSomeExprs(Expressionator.Type type, DataType dType, String exprStr) {
         TestContext tc = new TestContext() {
             @Override
             public Value getThisColumnValue() {
@@ -520,9 +520,9 @@ final class ExpressionatorTest extends AbstractBaseTest {
             }
         };
 
-        Value.Type resultType = Optional.ofNullable(_dType).map(BaseEvalContext::toValueType).orElse(null);
+        Value.Type resultType = Optional.ofNullable(dType).map(BaseEvalContext::toValueType).orElse(null);
 
-        Expression expr = Expressionator.parse(_type, _exprStr, resultType, tc);
+        Expression expr = Expressionator.parse(type, exprStr, resultType, tc);
         assertThat(expr).isNotNull();
 
         assertThatCode(() -> expr.eval(tc)).doesNotThrowAnyException();
@@ -616,14 +616,14 @@ final class ExpressionatorTest extends AbstractBaseTest {
             this((Value) null);
         }
 
-        TestContext(Value _thisVal) {
-            thisVal = _thisVal;
+        TestContext(Value thisVal) {
+            this.thisVal = thisVal;
             locale = Locale.US;
         }
 
-        TestContext(Locale _locale) {
+        TestContext(Locale locale) {
             thisVal = null;
-            locale = _locale;
+            this.locale = locale;
         }
 
         @Override
@@ -642,8 +642,8 @@ final class ExpressionatorTest extends AbstractBaseTest {
         }
 
         @Override
-        public DateTimeFormatter createDateFormatter(String _formatStr) {
-            return DateTimeFormatter.ofPattern(_formatStr, TemporalConfig.US_TEMPORAL_CONFIG.getLocale());
+        public DateTimeFormatter createDateFormatter(String formatStr) {
+            return DateTimeFormatter.ofPattern(formatStr, TemporalConfig.US_TEMPORAL_CONFIG.getLocale());
         }
 
         @Override
@@ -657,8 +657,8 @@ final class ExpressionatorTest extends AbstractBaseTest {
         }
 
         @Override
-        public DecimalFormat createDecimalFormat(String _formatStr) {
-            return new DecimalFormat(_formatStr, NumericConfig.US_NUMERIC_CONFIG.getDecimalFormatSymbols());
+        public DecimalFormat createDecimalFormat(String formatStr) {
+            return new DecimalFormat(formatStr, NumericConfig.US_NUMERIC_CONFIG.getDecimalFormatSymbols());
         }
 
         @Override
@@ -675,13 +675,13 @@ final class ExpressionatorTest extends AbstractBaseTest {
         }
 
         @Override
-        public Value getIdentifierValue(Identifier _identifier) {
+        public Value getIdentifierValue(Identifier identifier) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public float getRandom(Integer _seed) {
-            return rndCtx.getRandom(_seed);
+        public float getRandom(Integer seed) {
+            return rndCtx.getRandom(seed);
         }
 
         @Override
@@ -690,13 +690,13 @@ final class ExpressionatorTest extends AbstractBaseTest {
         }
 
         @Override
-        public Object get(String _key) {
-            return bindings.get(_key);
+        public Object get(String key) {
+            return bindings.get(key);
         }
 
         @Override
-        public void put(String _key, Object _value) {
-            bindings.put(_key, _value);
+        public void put(String key, Object value) {
+            bindings.put(key, value);
         }
     }
 

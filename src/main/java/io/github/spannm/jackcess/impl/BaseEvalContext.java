@@ -141,9 +141,9 @@ public abstract class BaseEvalContext implements EvalContext {
     public Object eval() throws IOException {
         try {
             return expr.eval(this);
-        } catch (Exception _ex) {
-            String msg = withErrorContext(_ex.getMessage());
-            throw new JackcessException(msg, _ex);
+        } catch (Exception ex) {
+            String msg = withErrorContext(ex.getMessage());
+            throw new JackcessException(msg, ex);
         }
     }
 
@@ -185,8 +185,8 @@ public abstract class BaseEvalContext implements EvalContext {
                 default:
                     throw new JackcessRuntimeException("Unexpected type " + vType);
             }
-        } catch (IOException _ex) {
-            throw new EvalException("Failed converting value to type " + dType, _ex);
+        } catch (IOException ex) {
+            throw new EvalException("Failed converting value to type " + dType, ex);
         }
     }
 

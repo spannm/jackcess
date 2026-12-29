@@ -57,8 +57,8 @@ final class NumberFormatterTest extends AbstractBaseTest {
     }
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getDoubleFormatData")
-    void doubleFormat(String _expected, Double _input) {
-        assertThat(numFmt.format(_input)).isEqualTo(_expected);
+    void doubleFormat(String expected, Double input) {
+        assertThat(numFmt.format(input)).isEqualTo(expected);
     }
 
     static Stream<Arguments> getFloatFormatData() {
@@ -90,8 +90,8 @@ final class NumberFormatterTest extends AbstractBaseTest {
     }
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getFloatFormatData")
-    void floatFormat(String _expected, Float _input) {
-        assertThat(numFmt.format(_input)).isEqualTo(_expected);
+    void floatFormat(String expected, Float input) {
+        assertThat(numFmt.format(input)).isEqualTo(expected);
     }
 
     static Stream<Arguments> getBigDecimalFormatData() {
@@ -113,8 +113,8 @@ final class NumberFormatterTest extends AbstractBaseTest {
     }
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getBigDecimalFormatData")
-    void decimalFormat(String _expected, String _input) {
-        assertThat(numFmt.format(new BigDecimal(_input))).isEqualTo(_expected);
+    void decimalFormat(String expected, String input) {
+        assertThat(numFmt.format(new BigDecimal(input))).isEqualTo(expected);
     }
 
 }

@@ -300,8 +300,8 @@ final class ExpressionTokenizer {
             }
 
             return new Token(TokenType.LITERAL, LocalDateTime.of(ld, lt), dateStr, type.getValueType());
-        } catch (DateTimeException _ex) {
-            throw new ParseException("Invalid date/time literal " + dateStr + " " + buf, _ex);
+        } catch (DateTimeException ex) {
+            throw new ParseException("Invalid date/time literal " + dateStr + " " + buf, ex);
         }
     }
 
@@ -403,8 +403,8 @@ final class ExpressionTokenizer {
 
                 foundNum = true;
                 return new Token(TokenType.LITERAL, num, numStr, numType);
-            } catch (NumberFormatException _ex) {
-                throw new ParseException("Invalid number literal " + numStr + " " + buf, _ex);
+            } catch (NumberFormatException ex) {
+                throw new ParseException("Invalid number literal " + numStr + " " + buf, ex);
             }
 
         } finally {

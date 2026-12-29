@@ -87,12 +87,12 @@ public abstract class AbstractBaseTest extends Assertions {
     }
 
     @BeforeEach // NOSONAR S8745 - final base hook; subclasses add their own @BeforeEach, JUnit5 runs superclass hooks first
-    public final void beforeEachTest(TestInfo _testInfo) {
-        lastTestInfo = _testInfo;
-        if (!_testInfo.getTestMethod().isPresent() || _testInfo.getDisplayName().startsWith(_testInfo.getTestMethod().get().getName())) {
-            getLogger().log(Level.FINE, ">>>> TEST: {0} <<<<", _testInfo.getDisplayName());
+    public final void beforeEachTest(TestInfo testInfo) {
+        lastTestInfo = testInfo;
+        if (!testInfo.getTestMethod().isPresent() || testInfo.getDisplayName().startsWith(testInfo.getTestMethod().get().getName())) {
+            getLogger().log(Level.FINE, ">>>> TEST: {0} <<<<", testInfo.getDisplayName());
         } else {
-            getLogger().log(Level.FINE, ">>>> TEST: {0} ({1}) <<<<", new Object[] {_testInfo.getTestMethod().get().getName(), _testInfo.getDisplayName()});
+            getLogger().log(Level.FINE, ">>>> TEST: {0} ({1}) <<<<", new Object[] {testInfo.getTestMethod().get().getName(), testInfo.getDisplayName()});
         }
     }
 
@@ -157,8 +157,8 @@ public abstract class AbstractBaseTest extends Assertions {
     /**
      * Shortcut to create an {@link Arguments} instance.
      */
-    public static Arguments args(Object... _arguments) {
-        return Arguments.of(_arguments);
+    public static Arguments args(Object... arguments) {
+        return Arguments.of(arguments);
     }
 
 }

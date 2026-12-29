@@ -547,8 +547,8 @@ final class ComplexColumnTest extends AbstractBaseTest {
     private static byte[] getAsciiBytes(String str) {
         try {
             return str.getBytes(StandardCharsets.US_ASCII);
-        } catch (Exception _ex) {
-            throw new JackcessRuntimeException(_ex);
+        } catch (Exception ex) {
+            throw new JackcessRuntimeException(ex);
         }
     }
 

@@ -376,13 +376,13 @@ public final class TestUtil {
 
     /**
      * Creates a subdirectory of the system's temp file directory.
-     * @param _subdirs subdirectory names
+     * @param subdirs subdirectory names
      * @return temp directory
      * @throws UncheckedIOException If the subdirectory could not be created
      */
-    public static File createTempDir(String... _subdirs) {
+    public static File createTempDir(String... subdirs) {
         File tempDir = new File(System.getProperty("java.io.tmpdir"));
-        for (String dir : _subdirs) {
+        for (String dir : subdirs) {
             tempDir = new File(tempDir, dir);
         }
         if (!tempDir.exists() && !tempDir.mkdirs()) {
@@ -394,20 +394,20 @@ public final class TestUtil {
     /**
      * Creates a unique temporary file name using the given prefix and suffix and creates the file.
      *
-     * @param _prefix file name prefix
-     * @param _suffix file name suffix
-     * @param _keep keep temporary file at jvm exit
+     * @param prefix file name prefix
+     * @param suffix file name suffix
+     * @param keep keep temporary file at jvm exit
      * @return temporary file object
      */
-    public static File createTempFile(String _prefix, String _suffix, boolean _keep) {
-        File tempFile = createTempFileName(_prefix, _suffix);
+    public static File createTempFile(String prefix, String suffix, boolean keep) {
+        File tempFile = createTempFileName(prefix, suffix);
         try {
             tempFile.createNewFile();
-        } catch (IOException _ex) {
-            throw new UncheckedIOException(_ex);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
         }
         getLogger().log(Level.INFO, "Created temp file {0}", tempFile);
-        if (!_keep) {
+        if (!keep) {
             tempFile.deleteOnExit();
         }
         return tempFile;
@@ -416,26 +416,26 @@ public final class TestUtil {
     /**
      * Creates a unique temporary file name using the given prefix and suffix, but does not create the file.
      *
-     * @param _prefix file name prefix
-     * @param _suffix file name suffix
+     * @param prefix file name prefix
+     * @param suffix file name suffix
      * @return temporary file object
      */
-    static File createTempFileName(String _prefix, String _suffix) {
-        String name = Optional.ofNullable(_prefix).map(p -> p.replace(File.separatorChar, '_')).orElse("");
+    static File createTempFileName(String prefix, String suffix) {
+        String name = Optional.ofNullable(prefix).map(p -> p.replace(File.separatorChar, '_')).orElse("");
         if (!StringUtil.isBlank(name) && !name.endsWith("-")) {
             name += "-";
         }
-        String suffix = _suffix;
-        if (StringUtil.isBlank(suffix)) {
-            int idxLastDot = _prefix.lastIndexOf('.');
+        String fileSuffix = suffix;
+        if (StringUtil.isBlank(fileSuffix)) {
+            int idxLastDot = prefix.lastIndexOf('.');
             if (idxLastDot > -1) {
-                suffix = _prefix.substring(idxLastDot);
+                fileSuffix = prefix.substring(idxLastDot);
             }
-            if (suffix.isEmpty() || suffix.length() > 6) {
-                suffix = ".tmp";
+            if (fileSuffix.isEmpty() || fileSuffix.length() > 6) {
+                fileSuffix = ".tmp";
             }
         }
-        name += new TempFileNameString() + suffix;
+        name += new TempFileNameString() + fileSuffix;
         return new File(getTestTempDir(), name);
     }
 

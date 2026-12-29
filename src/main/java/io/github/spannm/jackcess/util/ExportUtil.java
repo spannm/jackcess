@@ -344,56 +344,56 @@ public final class ExportUtil {
         private ExportFilter mfilter = SimpleExportFilter.INSTANCE;
         private boolean      mheader;
 
-        public Builder(Database _db) {
-            this(_db, null);
+        public Builder(Database db) {
+            this(db, null);
         }
 
-        public Builder(Database _db, String _tableName) {
-            mdb = _db;
-            mtableName = _tableName;
+        public Builder(Database db, String tableName) {
+            mdb = db;
+            mtableName = tableName;
         }
 
-        public Builder(Cursor _cursor) {
-            mcursor = _cursor;
+        public Builder(Cursor cursor) {
+            mcursor = cursor;
         }
 
-        public Builder withDatabase(Database _db) {
-            mdb = _db;
+        public Builder withDatabase(Database db) {
+            mdb = db;
             return this;
         }
 
-        public Builder withTableName(String _tableName) {
-            mtableName = _tableName;
+        public Builder withTableName(String tableName) {
+            mtableName = tableName;
             return this;
         }
 
-        public Builder withCursor(Cursor _cursor) {
-            mcursor = _cursor;
+        public Builder withCursor(Cursor cursor) {
+            mcursor = cursor;
             return this;
         }
 
-        public Builder withDelimiter(String _delim) {
-            mdelim = _delim;
+        public Builder withDelimiter(String delim) {
+            mdelim = delim;
             return this;
         }
 
-        public Builder withQuote(char _quote) {
-            mquote = _quote;
+        public Builder withQuote(char quote) {
+            mquote = quote;
             return this;
         }
 
-        public Builder withFilter(ExportFilter _filter) {
-            mfilter = _filter;
+        public Builder withFilter(ExportFilter filter) {
+            mfilter = filter;
             return this;
         }
 
-        public Builder withHeader(boolean _header) {
-            mheader = _header;
+        public Builder withHeader(boolean header) {
+            mheader = header;
             return this;
         }
 
-        public Builder withFileNameExtension(String _ext) {
-            mext = _ext;
+        public Builder withFileNameExtension(String ext) {
+            mext = ext;
             return this;
         }
 

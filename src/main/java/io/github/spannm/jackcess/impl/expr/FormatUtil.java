@@ -384,7 +384,7 @@ public final class FormatUtil {
             Value origExpr = expr;
             try {
                 return fmt.format(this);
-            } catch (EvalException _ex) {
+            } catch (EvalException ex) {
                 // values which cannot be formatted as the target type are just
                 // returned "as is"
                 return origExpr;
@@ -402,19 +402,19 @@ public final class FormatUtil {
         private final Fmt  mfmt;
         private final Args margs;
 
-        private StandaloneFormatter(Fmt _fmt, Args _args) {
-            mfmt = _fmt;
-            margs = _args;
+        private StandaloneFormatter(Fmt fmt, Args args) {
+            mfmt = fmt;
+            margs = args;
         }
 
-        public Value format(Value _expr) {
-            return margs.withExpr(_expr).format(mfmt);
+        public Value format(Value expr) {
+            return margs.withExpr(expr).format(mfmt);
         }
     }
 
-    public static Value format(EvalContext _ctx, Value _expr, String _fmtStr, int _firstDay, int _firstWeekType) {
-        Args args = new Args(_ctx, _expr, _firstDay, _firstWeekType);
-        return args.format(createFormat(args, _fmtStr));
+    public static Value format(EvalContext ctx, Value expr, String fmtStr, int firstDay, int firstWeekType) {
+        Args args = new Args(ctx, expr, firstDay, firstWeekType);
+        return args.format(createFormat(args, fmtStr));
     }
 
     public static StandaloneFormatter createStandaloneFormatter(EvalContext ctx, String fmtStr, int firstDay, int firstWeekType) {
@@ -1320,9 +1320,9 @@ public final class FormatUtil {
         private final String      am;
         private final String      pm;
 
-        private AmPmDFB(String _am, String _pm) {
-            am = _am;
-            pm = _pm;
+        private AmPmDFB(String am, String pm) {
+            this.am = am;
+            this.pm = pm;
         }
 
         @Override

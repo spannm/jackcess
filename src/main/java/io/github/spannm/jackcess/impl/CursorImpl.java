@@ -400,8 +400,8 @@ public abstract class CursorImpl implements Cursor {
             if (!found) {
                 try {
                     restorePosition(curPos, prevPos);
-                } catch (IOException _ex) {
-                    LOGGER.log(Level.SEVERE, "Failed restoring position", _ex);
+                } catch (IOException ex) {
+                    LOGGER.log(Level.SEVERE, "Failed restoring position", ex);
                 }
             }
         }
@@ -449,8 +449,8 @@ public abstract class CursorImpl implements Cursor {
             if (!found) {
                 try {
                     restorePosition(curPos, prevPos);
-                } catch (IOException _ex) {
-                    LOGGER.log(Level.SEVERE, "Failed restoring position", _ex);
+                } catch (IOException ex) {
+                    LOGGER.log(Level.SEVERE, "Failed restoring position", ex);
                 }
             }
         }
@@ -470,8 +470,8 @@ public abstract class CursorImpl implements Cursor {
             if (!found) {
                 try {
                     restorePosition(curPos, prevPos);
-                } catch (IOException _ex) {
-                    LOGGER.log(Level.SEVERE, "Failed restoring position", _ex);
+                } catch (IOException ex) {
+                    LOGGER.log(Level.SEVERE, "Failed restoring position", ex);
                 }
             }
         }
@@ -702,8 +702,8 @@ public abstract class CursorImpl implements Cursor {
                     validRow = true;
                     cachedHasNext = true;
                 }
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
 
@@ -713,8 +713,8 @@ public abstract class CursorImpl implements Cursor {
                 try {
                     cachedHasNext = findNext();
                     validRow = cachedHasNext;
-                } catch (IOException _ex) {
-                    throw new UncheckedIOException(_ex);
+                } catch (IOException ex) {
+                    throw new UncheckedIOException(ex);
                 }
             }
             return cachedHasNext;
@@ -729,8 +729,8 @@ public abstract class CursorImpl implements Cursor {
                 Row rtn = getCurrentRow(columnNames);
                 cachedHasNext = null;
                 return rtn;
-            } catch (IOException _ex) {
-                throw new UncheckedIOException(_ex);
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
             }
         }
 
@@ -740,8 +740,8 @@ public abstract class CursorImpl implements Cursor {
                 try {
                     deleteCurrentRow();
                     validRow = false;
-                } catch (IOException _ex) {
-                    throw new UncheckedIOException(_ex);
+                } catch (IOException ex) {
+                    throw new UncheckedIOException(ex);
                 }
             } else {
                 throw new IllegalStateException("Not at valid row");
