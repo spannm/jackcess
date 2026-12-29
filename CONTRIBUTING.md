@@ -28,6 +28,12 @@ For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) instead o
 
 This runs the build, unit tests, and static analysis (Checkstyle, PMD). Please make sure it passes locally before opening a pull request. The same checks run in CI.
 
+Commits that only rename or reformat code are listed in `.git-blame-ignore-revs`. GitHub skips them in its blame view; to do the same locally, run this once per clone:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/icons/code-dark.svg"><img src=".github/icons/code.svg" height="20" alt=""></picture> Making Changes
 
 - Keep pull requests focused on a single change; unrelated cleanups make review harder.
