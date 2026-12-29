@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.sql.Blob;
 import java.sql.Clob;
 import java.sql.SQLException;
-import java.sql.Types;
 
 /**
  * Implementation of SqlHelperImpl which works with the java.sql modules classes. This class is used if the java.sql
@@ -58,11 +57,5 @@ public class SqlHelperImpl extends SqlHelper {
         } catch (SQLException _ex) {
             throw new IOException(_ex.getMessage(), _ex);
         }
-    }
-
-    @Override
-    public Integer getNewSqlType(String typeName) throws Exception {
-        java.lang.reflect.Field sqlTypeField = Types.class.getField(typeName);
-        return (Integer) sqlTypeField.get(null);
     }
 }

@@ -19,7 +19,6 @@ package io.github.spannm.jackcess;
 import io.github.spannm.jackcess.Database.FileFormat;
 import io.github.spannm.jackcess.impl.DatabaseImpl;
 import io.github.spannm.jackcess.impl.JetFormat;
-import io.github.spannm.jackcess.impl.SqlHelper;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -181,13 +180,14 @@ public enum DataType {
         ALT_SQL_TYPES.put(Types.VARBINARY, OLE);
         ALT_SQL_TYPES.put(Types.BINARY, OLE);
 
-        // add newer sql types if available in this jvm
-        addNewSqlType("NCHAR", TEXT, null);
-        addNewSqlType("NVARCHAR", TEXT, MEMO);
-        addNewSqlType("LONGNVARCHAR", MEMO, null);
-        addNewSqlType("NCLOB", MEMO, null);
-        addNewSqlType("TIME_WITH_TIMEZONE", SHORT_DATE_TIME, null);
-        addNewSqlType("TIMESTAMP_WITH_TIMEZONE", SHORT_DATE_TIME, null);
+        // national character and time zone types
+        SQL_TYPES.put(Types.NCHAR, new DataType[] {TEXT});
+        SQL_TYPES.put(Types.NVARCHAR, new DataType[] {TEXT});
+        SQL_TYPES.put(Types.LONGNVARCHAR, new DataType[] {MEMO});
+        SQL_TYPES.put(Types.NCLOB, new DataType[] {MEMO});
+        SQL_TYPES.put(Types.TIME_WITH_TIMEZONE, new DataType[] {SHORT_DATE_TIME});
+        SQL_TYPES.put(Types.TIMESTAMP_WITH_TIMEZONE, new DataType[] {SHORT_DATE_TIME});
+        ALT_SQL_TYPES.put(Types.NVARCHAR, MEMO);
     }
 
     private static final Map<Byte, DataType> DATA_TYPES_BY_VALUE =
@@ -478,22 +478,6 @@ public enum DataType {
         }
 
         return rtn;
-    }
-
-    /**
-     * Adds mappings for a sql type which was added after jdk 1.5 (using reflection).
-     */
-    private static void addNewSqlType(String typeName, DataType type,
-        DataType altType) {
-        try {
-            Integer value = SqlHelper.INSTANCE.getNewSqlType(typeName);
-            SQL_TYPES.put(value, new DataType[] {type});
-            if (altType != null) {
-                ALT_SQL_TYPES.put(value, altType);
-            }
-        } catch (Exception ignored) {
-            // must not be available
-        }
     }
 
 }

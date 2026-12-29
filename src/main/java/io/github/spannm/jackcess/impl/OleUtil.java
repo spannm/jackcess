@@ -88,7 +88,6 @@ public final class OleUtil {
 
     private static final String                 POI_COORDINATES            = "org.apache.poi:poi";
     private static final String                 POI_PROBE_CLASS            = "org.apache.poi.poifs.filesystem.POIFSFileSystem";
-    private static final String                 COMPOUND_OLE_UTIL_CLASS    = "io.github.spannm.jackcess.impl.CompoundOleUtil";
 
     private OleUtil() {
     }
@@ -782,10 +781,9 @@ public final class OleUtil {
             }
 
             try {
-                return Class.forName(COMPOUND_OLE_UTIL_CLASS).asSubclass(CompoundPackageFactory.class).getDeclaredConstructor().newInstance();
-            } catch (ReflectiveOperationException | LinkageError _ex) {
-                LOGGER.log(Level.WARNING, _ex, () -> String.format(
-                    "Compound OLE data is read as plain content, %s could not be loaded", COMPOUND_OLE_UTIL_CLASS));
+                return new CompoundOleUtil();
+            } catch (LinkageError _ex) {
+                LOGGER.log(Level.WARNING, _ex, () -> "Compound OLE data is read as plain content, the POI support could not be loaded");
                 return null;
             }
         }

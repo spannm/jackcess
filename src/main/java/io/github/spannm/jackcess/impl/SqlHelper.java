@@ -46,17 +46,16 @@ public class SqlHelper {
         throw new UnsupportedOperationException();
     }
 
-    public Integer getNewSqlType(String typeName) throws Exception {
-        throw new UnsupportedOperationException();
-    }
-
+    /**
+     * Creates the implementation which works with {@code java.sql} classes, or this fallback if they are not available.
+     *
+     * @return the helper instance
+     */
     private static SqlHelper loadInstance() {
-        // attempt to load the implementation of this class which works with
-        // java.sql classes. if that fails, use this fallback instance instead.
+        // linking the implementation fails if the java.sql module is missing
         try {
-            return Class.forName("io.github.spannm.jackcess.impl.SqlHelperImpl").asSubclass(SqlHelper.class)
-                .getDeclaredConstructor().newInstance();
-        } catch (Throwable ignored) {
+            return new SqlHelperImpl();
+        } catch (LinkageError ignored) {
             return new SqlHelper();
         }
     }
