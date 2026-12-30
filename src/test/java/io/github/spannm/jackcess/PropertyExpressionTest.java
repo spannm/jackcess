@@ -255,6 +255,48 @@ final class PropertyExpressionTest extends AbstractBaseTest {
 
     @ParameterizedTest(name = "[{index}] {0}")
     @FileFormatSource
+    void booleanValidationRules(FileFormat fileFormat) throws Exception {
+        try (Database db = createDbMem(fileFormat)) {
+            db.setEvaluateExpressions(true);
+
+            Table colTable = newTable("col_test")
+                .addColumn(newColumn("id", DataType.LONG).withAutoNumber(true))
+                .addColumn(newColumn("flag", DataType.BOOLEAN)
+                    .withProperty(PropertyMap.VALIDATION_RULE_PROP, "=True"))
+                .toTable(db);
+
+            colTable.addRow(Column.AUTO_NUMBER, true);
+            assertThatThrownBy(() -> colTable.addRow(Column.AUTO_NUMBER, false))
+                .isInstanceOf(InvalidValueException.class);
+
+            assertTable(
+                createExpectedTable(
+                    createExpectedRow(
+                        "id", 1,
+                        "flag", true)),
+                colTable);
+
+            Table rowTable = newTable("row_test")
+                .addColumn(newColumn("id", DataType.LONG).withAutoNumber(true))
+                .addColumn(newColumn("flag", DataType.BOOLEAN))
+                .putProperty(PropertyMap.VALIDATION_RULE_PROP, "[flag]=True")
+                .toTable(db);
+
+            rowTable.addRow(Column.AUTO_NUMBER, true);
+            assertThatThrownBy(() -> rowTable.addRow(Column.AUTO_NUMBER, false))
+                .isInstanceOf(InvalidValueException.class);
+
+            assertTable(
+                createExpectedTable(
+                    createExpectedRow(
+                        "id", 1,
+                        "flag", true)),
+                rowTable);
+        }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @FileFormatSource
     void customEvalConfig(FileFormat fileFormat) throws Exception {
         TemporalConfig tempConf = new TemporalConfig("[uuuu/]M/d",
             "uuuu-MMM-d",

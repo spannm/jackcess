@@ -174,6 +174,9 @@ public abstract class BaseEvalContext implements EvalContext {
                 case DATE_TIME:
                     return ValueSupport.toValue(vType, (LocalDateTime) val);
                 case LONG:
+                    if (val instanceof Boolean) {
+                        return ValueSupport.toValue(((Boolean) val).booleanValue());
+                    }
                     Integer i = val instanceof Integer ? (Integer) val : ((Number) val).intValue();
                     return ValueSupport.toValue(i);
                 case DOUBLE:
