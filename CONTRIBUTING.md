@@ -28,6 +28,8 @@ For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) instead o
 
 This runs the build, unit tests, and static analysis (Checkstyle, PMD). Please make sure it passes locally before opening a pull request. The same checks run in CI.
 
+The build also checks the source layout against `build/eclipse-formatter.xml`. If it complains, run `./mvnw formatter:format`. Eclipse can import the profile directly.
+
 Commits that only rename or reformat code are listed in `.git-blame-ignore-revs`. GitHub skips them in its blame view; to do the same locally, run this once per clone:
 
 ```bash
