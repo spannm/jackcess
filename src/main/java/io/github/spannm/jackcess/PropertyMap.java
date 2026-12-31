@@ -24,10 +24,10 @@ import java.util.stream.StreamSupport;
  * Map of properties for a database object.
  */
 public interface PropertyMap extends Iterable<PropertyMap.Property> {
-    String ACCESS_VERSION_PROP    = "AccessVersion";
-    String TITLE_PROP             = "Title";
-    String AUTHOR_PROP            = "Author";
-    String COMPANY_PROP           = "Company";
+    String ACCESS_VERSION_PROP = "AccessVersion";
+    String TITLE_PROP          = "Title";
+    String AUTHOR_PROP         = "Author";
+    String COMPANY_PROP        = "Company";
 
     String DEFAULT_VALUE_PROP     = "DefaultValue";
     String REQUIRED_PROP          = "Required";

@@ -90,61 +90,61 @@ import java.util.logging.Logger;
  */
 public final class IndexData {
 
-    static final Logger  LOGGER                    = Logger.getLogger(Index.class.getName());
+    static final Logger LOGGER = Logger.getLogger(Index.class.getName());
 
     /** special entry which is less than any other entry */
-    public static final Entry      FIRST_ENTRY               = createSpecialEntry(RowIdImpl.FIRST_ROW_ID);
+    public static final Entry FIRST_ENTRY = createSpecialEntry(RowIdImpl.FIRST_ROW_ID);
 
     /** special entry which is greater than any other entry */
-    public static final Entry      LAST_ENTRY                = createSpecialEntry(RowIdImpl.LAST_ROW_ID);
+    public static final Entry LAST_ENTRY = createSpecialEntry(RowIdImpl.LAST_ROW_ID);
 
     /**
      * special object which will always be greater than any other value, when searching for an index entry range in a multi-value index
      */
-    public static final Object     MAX_VALUE                 = new Object();
+    public static final Object MAX_VALUE = new Object();
 
     /**
      * special object which will always be greater than any other value, when searching for an index entry range in a multi-value index
      */
-    public static final Object     MIN_VALUE                 = new Object();
+    public static final Object MIN_VALUE = new Object();
 
-    private static final DataPage  NEW_ROOT_DATA_PAGE        = new RootDataPage();
+    private static final DataPage NEW_ROOT_DATA_PAGE = new RootDataPage();
 
-    static final int     INVALID_INDEX_PAGE_NUMBER = 0;
+    static final int INVALID_INDEX_PAGE_NUMBER = 0;
 
     /** Max number of columns in an index */
-    public static final int        MAX_COLUMNS               = 10;
+    public static final int MAX_COLUMNS = 10;
 
-    static final byte[]  EMPTY_PREFIX              = new byte[0];
+    static final byte[] EMPTY_PREFIX = new byte[0];
 
-    private static final byte[]    ASC_EXT_DATE_TRAILER      = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02};
-    private static final byte[]    DESC_EXT_DATE_TRAILER     = flipBytes(ByteUtil.copyOf(ASC_EXT_DATE_TRAILER, ASC_EXT_DATE_TRAILER.length));
+    private static final byte[] ASC_EXT_DATE_TRAILER  = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02};
+    private static final byte[] DESC_EXT_DATE_TRAILER = flipBytes(ByteUtil.copyOf(ASC_EXT_DATE_TRAILER, ASC_EXT_DATE_TRAILER.length));
 
-    static final short             COLUMN_UNUSED             = -1;
+    static final short COLUMN_UNUSED = -1;
 
-    public static final byte       ASCENDING_COLUMN_FLAG     = (byte) 0x01;
+    public static final byte ASCENDING_COLUMN_FLAG = (byte) 0x01;
 
-    public static final byte       UNIQUE_INDEX_FLAG         = (byte) 0x01;
-    public static final byte       IGNORE_NULLS_INDEX_FLAG   = (byte) 0x02;
-    public static final byte       REQUIRED_INDEX_FLAG       = (byte) 0x08;
-    public static final byte       UNKNOWN_INDEX_FLAG        = (byte) 0x80;                                                                  // always seems to be set on indexes in access 2000+
+    public static final byte UNIQUE_INDEX_FLAG       = (byte) 0x01;
+    public static final byte IGNORE_NULLS_INDEX_FLAG = (byte) 0x02;
+    public static final byte REQUIRED_INDEX_FLAG     = (byte) 0x08;
+    public static final byte UNKNOWN_INDEX_FLAG      = (byte) 0x80;                                                                  // always seems to be set on indexes in access 2000+
 
     /** the byte after the index flags, for an index over a complex column. Every other index has 0 there */
-    private static final byte      COMPLEX_INDEX_MARKER      = (byte) 0x02;
+    private static final byte COMPLEX_INDEX_MARKER = (byte) 0x02;
 
-    private static final int       MAGIC_INDEX_NUMBER        = 1923;
+    private static final int MAGIC_INDEX_NUMBER = 1923;
 
-    private static final ByteOrder ENTRY_BYTE_ORDER          = ByteOrder.BIG_ENDIAN;
+    private static final ByteOrder ENTRY_BYTE_ORDER = ByteOrder.BIG_ENDIAN;
 
     /** maximum length of the key portion of an index entry. a longer key is truncated, and the bytes truncation discards are replaced with a KEY_DIGEST_LENGTH digest of them */
-    private static final int       MAX_KEY_LENGTH            = 510;
+    private static final int   MAX_KEY_LENGTH    = 510;
     /** length of the digest which ends a truncated key */
-    private static final int       KEY_DIGEST_LENGTH         = 2;
+    private static final int   KEY_DIGEST_LENGTH = 2;
     /** number of leading key bytes a truncated key keeps verbatim */
-    private static final int       KEPT_KEY_LENGTH           = MAX_KEY_LENGTH - KEY_DIGEST_LENGTH;
+    private static final int   KEPT_KEY_LENGTH   = MAX_KEY_LENGTH - KEY_DIGEST_LENGTH;
     /** polynomial behind KEY_DIGEST_TABLE, the CRC-16/ARC polynomial in its MSB-first form */
-    private static final int       KEY_DIGEST_POLY           = 0x8005;
-    private static final int[]     KEY_DIGEST_TABLE          = createKeyDigestTable();
+    private static final int   KEY_DIGEST_POLY   = 0x8005;
+    private static final int[] KEY_DIGEST_TABLE  = createKeyDigestTable();
 
     /** type attributes for Entries which simplify comparisons */
     public enum EntryType {
@@ -181,69 +181,69 @@ public final class IndexData {
     }
 
     public static final Comparator<byte[]> BYTE_CODE_COMPARATOR = (left, right) -> {
-                                                                    if (left == right) { // NOPMD CompareObjectsWithEquals - fast-path identity check, byte[] has no meaningful equals()
-                                                                        return 0;
-                                                                    } else if (left == null) {
-                                                                        return -1;
-                                                                    } else if (right == null) {
-                                                                        return 1;
-                                                                    }
+        if (left == right) { // NOPMD CompareObjectsWithEquals - fast-path identity check, byte[] has no meaningful equals()
+            return 0;
+        } else if (left == null) {
+            return -1;
+        } else if (right == null) {
+            return 1;
+        }
 
-                                                                    int len = Math.min(left.length, right.length);
-                                                                    int pos = 0;
-                                                                    while (pos < len && left[pos] == right[pos]) {
-                                                                        pos++;
-                                                                    }
-                                                                    if (pos < len) {
-                                                                        return ByteUtil.asUnsignedByte(left[pos]) < ByteUtil.asUnsignedByte(right[pos]) ? -1 : 1;
-                                                                    }
-                                                                    return Integer.compare(left.length, right.length);
-                                                                };
+        int len = Math.min(left.length, right.length);
+        int pos = 0;
+        while (pos < len && left[pos] == right[pos]) {
+            pos++;
+        }
+        if (pos < len) {
+            return ByteUtil.asUnsignedByte(left[pos]) < ByteUtil.asUnsignedByte(right[pos]) ? -1 : 1;
+        }
+        return Integer.compare(left.length, right.length);
+    };
 
     /** name, generated on demand */
-    private String                         name;
+    private String                       name;
     /** owning table */
-    private final TableImpl                table;
+    private final TableImpl              table;
     /** 0-based index data number */
-    private final int                      number;
+    private final int                    number;
     /** Page number of the root index data */
-    private int                            rootPageNumber;
+    private int                          rootPageNumber;
     /**
      * offset within the tableDefinition buffer of the uniqueEntryCount for this index
      */
-    private final int                      uniqueEntryCountOffset;
+    private final int                    uniqueEntryCountOffset;
     /**
      * The number of unique entries which have been added to this index. note, however, that it is never decremented, only incremented (as observed in Access).
      */
-    private int                            uniqueEntryCount;
+    private int                          uniqueEntryCount;
     /** List of columns and flags */
-    private final List<ColumnDescriptor>   columns             = new ArrayList<>();
+    private final List<ColumnDescriptor> columns      = new ArrayList<>();
     /** the logical indexes which this index data backs */
-    private final List<Index>              indexes             = new ArrayList<>();
+    private final List<Index>            indexes      = new ArrayList<>();
     /** flags for this index */
-    private byte                           indexFlags;
+    private byte                         indexFlags;
     /** Usage map of pages that this index owns */
-    private UsageMap                       ownedPages;
+    private UsageMap                     ownedPages;
     /**
      * {@code true} if the index entries have been initialized, {@code false} otherwise
      */
-    private boolean                        initialized;
+    private boolean                      initialized;
     /** modification count for the table, keeps cursors up-to-date */
-    private int                            modCount;
+    private int                          modCount;
     /** temp buffer used to read/write the index pages */
-    private final TempBufferHolder         indexBufferH        = TempBufferHolder.newHolder(TempBufferHolder.Type.SOFT, true);
+    private final TempBufferHolder       indexBufferH = TempBufferHolder.newHolder(TempBufferHolder.Type.SOFT, true);
     /** temp buffer used to create index entries */
-    private ByteStream                     entryBuffer;
+    private ByteStream                   entryBuffer;
     /** max size for all the entries written to a given index data page */
-    private final int                      maxPageEntrySize;
+    private final int                    maxPageEntrySize;
     /** whether or not this index data is backing a primary key logical index */
-    private boolean                        primaryKey;
+    private boolean                      primaryKey;
     /** current support status of this index */
-    private IndexStatus                    status              = IndexStatus.VALID;
+    private IndexStatus                  status       = IndexStatus.VALID;
     /** if non-null, the reason why this index has a non-{@link IndexStatus#VALID} status */
-    private String                         unsupportedReason;
+    private String                       unsupportedReason;
     /** Cache which manages the index pages */
-    private final IndexPageCache           pageCache;
+    private final IndexPageCache         pageCache;
 
     IndexData(TableImpl table, int number, int uniqueEntryCount, int uniqueEntryCountOffset) {
         this.table = table;

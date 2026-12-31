@@ -236,7 +236,8 @@ final class TableUpdaterTest extends AbstractBaseTest {
             assertThatCode(
                 () -> newRelationship(t3, t1).addColumns("id", "id")
                     .withReferentialIntegrity()
-                    .toRelationship(db)).doesNotThrowAnyException();
+                    .toRelationship(db))
+                .doesNotThrowAnyException();
         }
     }
 
@@ -259,7 +260,8 @@ final class TableUpdaterTest extends AbstractBaseTest {
             assertThatCode(
                 () -> newRelationship(t1, t1).addColumns("id", "parentId")
                     .withReferentialIntegrity()
-                    .toRelationship(db)).doesNotThrowAnyException();
+                    .toRelationship(db))
+                .doesNotThrowAnyException();
         }
     }
 

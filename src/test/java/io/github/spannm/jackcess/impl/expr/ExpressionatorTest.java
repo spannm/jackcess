@@ -106,19 +106,19 @@ final class ExpressionatorTest extends AbstractBaseTest {
     @CsvSource(delimiter = ';',
         quoteCharacter = '§',
         value = {
-        "[Field1]; <EObjValue>{[Field1]};",
-        "[Table2].[Field3]; <EObjValue>{[Table2].[Field3]};",
-        "Not \"A\"; <EUnaryOp>{Not <ELiteralValue>{\"A\"}};",
-        "-[Field1]; <EUnaryOp>{- <EObjValue>{[Field1]}};",
-        "\"A\" Is Null; <ENullOp>{<ELiteralValue>{\"A\"} Is Null};",
-        "\"A\" In (1,2,3); <EInOp>{<ELiteralValue>{\"A\"} In (<ELiteralValue>{1},<ELiteralValue>{2},<ELiteralValue>{3})};",
-        "\"A\" Not Between 3 And 7; <EBetweenOp>{<ELiteralValue>{\"A\"} Not Between <ELiteralValue>{3} And <ELiteralValue>{7}};",
-        "(\"A\" Or \"B\"); <EParen>{(<ELogicalOp>{<ELiteralValue>{\"A\"} Or <ELiteralValue>{\"B\"}})};",
-        "IIf(\"A\",42,False); <EFunc>{IIf(<ELiteralValue>{\"A\"},<ELiteralValue>{42},<EConstValue>{False})};",
-        "\"A\" Like \"a*b\"; <ELikeOp>{<ELiteralValue>{\"A\"} Like \"a*b\"(a.*b)};",
-        "' \"A\" '; <ELiteralValue>{\" \"\"A\"\" \"}; \" \"\"A\"\" \"",
-        "<=1 And >=0; <ELogicalOp>{<ECompOp>{<EThisValue>{<THIS_COL>} <= <ELiteralValue>{1}} And <ECompOp>{<EThisValue>{<THIS_COL>} >= <ELiteralValue>{0}}}; <= 1 And >= 0",
-    })
+            "[Field1]; <EObjValue>{[Field1]};",
+            "[Table2].[Field3]; <EObjValue>{[Table2].[Field3]};",
+            "Not \"A\"; <EUnaryOp>{Not <ELiteralValue>{\"A\"}};",
+            "-[Field1]; <EUnaryOp>{- <EObjValue>{[Field1]}};",
+            "\"A\" Is Null; <ENullOp>{<ELiteralValue>{\"A\"} Is Null};",
+            "\"A\" In (1,2,3); <EInOp>{<ELiteralValue>{\"A\"} In (<ELiteralValue>{1},<ELiteralValue>{2},<ELiteralValue>{3})};",
+            "\"A\" Not Between 3 And 7; <EBetweenOp>{<ELiteralValue>{\"A\"} Not Between <ELiteralValue>{3} And <ELiteralValue>{7}};",
+            "(\"A\" Or \"B\"); <EParen>{(<ELogicalOp>{<ELiteralValue>{\"A\"} Or <ELiteralValue>{\"B\"}})};",
+            "IIf(\"A\",42,False); <EFunc>{IIf(<ELiteralValue>{\"A\"},<ELiteralValue>{42},<EConstValue>{False})};",
+            "\"A\" Like \"a*b\"; <ELikeOp>{<ELiteralValue>{\"A\"} Like \"a*b\"(a.*b)};",
+            "' \"A\" '; <ELiteralValue>{\" \"\"A\"\" \"}; \" \"\"A\"\" \"",
+            "<=1 And >=0; <ELogicalOp>{<ECompOp>{<EThisValue>{<THIS_COL>} <= <ELiteralValue>{1}} And <ECompOp>{<EThisValue>{<THIS_COL>} >= <ELiteralValue>{0}}}; <= 1 And >= 0",
+        })
     void parseSimpleExpr2(String exprStr, String debugStr, String cleanStr) {
         validateExpr(exprStr, debugStr, cleanStr != null ? cleanStr : exprStr);
     }

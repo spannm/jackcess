@@ -48,13 +48,13 @@ public abstract class ComplexColumnInfoImpl<V extends ComplexValue> implements C
     public static final ComplexValue.Id        INVALID_ID       = new ComplexValueIdImpl(INVALID_ID_VALUE, null);
     public static final ComplexValueForeignKey INVALID_FK       = new ComplexValueForeignKeyImpl(null, INVALID_ID_VALUE);
 
-    private final Column                       mcolumn;
-    private final int                          mcomplexTypeId;
-    private final Table                        mflatTable;
-    private final List<Column>                 mtypeCols;
-    private final Column                       mpkCol;
-    private final Column                       mcomplexValFkCol;
-    private IndexCursor                        momplexValIdCursor;
+    private final Column       mcolumn;
+    private final int          mcomplexTypeId;
+    private final Table        mflatTable;
+    private final List<Column> mtypeCols;
+    private final Column       mpkCol;
+    private final Column       mcomplexValFkCol;
+    private IndexCursor        momplexValIdCursor;
 
     protected ComplexColumnInfoImpl(Column column, int complexTypeId, Table typeObjTable, Table flatTable) throws IOException {
         mcolumn = column;
@@ -362,8 +362,8 @@ public abstract class ComplexColumnInfoImpl<V extends ComplexValue> implements C
     private static final class ComplexValueIdImpl extends ComplexValue.Id {
         private static final long serialVersionUID = 20130318L;
 
-        private final int         value;
-        private final RowId       rowId;
+        private final int   value;
+        private final RowId rowId;
 
         ComplexValueIdImpl(int value, RowId rowId) {
             this.value = value;

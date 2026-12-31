@@ -156,7 +156,7 @@ public abstract class TableMutator extends DBMutator {
         private byte umapOwnedRowNumber;
         private byte umapFreeRowNumber;
         // we always put both usage maps on the same page
-        private int  umapPageNumber;
+        private int umapPageNumber;
 
         public byte getUmapOwnedRowNumber() {
             return umapOwnedRowNumber;

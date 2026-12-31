@@ -21,13 +21,13 @@ package io.github.spannm.jackcess.impl;
  */
 public final class IndexCodes {
 
-    static final byte ASC_START_FLAG     = (byte) 0x7F;
-    static final byte ASC_NULL_FLAG      = (byte) 0x00;
-    static final byte DESC_START_FLAG    = (byte) 0x80;
-    static final byte DESC_NULL_FLAG     = (byte) 0xFF;
+    static final byte ASC_START_FLAG  = (byte) 0x7F;
+    static final byte ASC_NULL_FLAG   = (byte) 0x00;
+    static final byte DESC_START_FLAG = (byte) 0x80;
+    static final byte DESC_NULL_FLAG  = (byte) 0xFF;
 
-    static final byte ASC_BOOLEAN_TRUE   = (byte) 0x00;
-    static final byte ASC_BOOLEAN_FALSE  = (byte) 0xFF;
+    static final byte ASC_BOOLEAN_TRUE  = (byte) 0x00;
+    static final byte ASC_BOOLEAN_FALSE = (byte) 0xFF;
 
     static final byte DESC_BOOLEAN_TRUE  = ASC_BOOLEAN_FALSE;
     static final byte DESC_BOOLEAN_FALSE = ASC_BOOLEAN_TRUE;

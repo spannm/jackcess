@@ -51,29 +51,29 @@ import java.util.logging.Logger;
  * Is not thread-safe.
  */
 public abstract class CursorImpl implements Cursor {
-    private static final Logger LOGGER         = Logger.getLogger(CursorImpl.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(CursorImpl.class.getName());
 
     /** boolean value indicating forward movement */
-    public static final boolean MOVE_FORWARD   = true;
+    public static final boolean MOVE_FORWARD = true;
     /** boolean value indicating reverse movement */
-    public static final boolean MOVE_REVERSE   = false;
+    public static final boolean MOVE_REVERSE = false;
 
     /** identifier for this cursor */
-    private final IdImpl        mid;
+    private final IdImpl       mid;
     /** owning table */
-    private final TableImpl     mtable;
+    private final TableImpl    mtable;
     /** State used for reading the table rows */
-    private final RowState      mrowState;
+    private final RowState     mrowState;
     /** the first (exclusive) row id for this cursor */
-    private final PositionImpl  mfirstPos;
+    private final PositionImpl mfirstPos;
     /** the last (exclusive) row id for this cursor */
-    private final PositionImpl  mlastPos;
+    private final PositionImpl mlastPos;
     /** the previous row */
-    protected PositionImpl      mprevPos;
+    protected PositionImpl     mprevPos;
     /** the current row */
-    protected PositionImpl      mcurPos;
+    protected PositionImpl     mcurPos;
     /** ColumnMatcher to be used when matching column values */
-    protected ColumnMatcher     mcolumnMatcher = SimpleColumnMatcher.INSTANCE;
+    protected ColumnMatcher    mcolumnMatcher = SimpleColumnMatcher.INSTANCE;
 
     protected CursorImpl(IdImpl id, TableImpl table, PositionImpl firstPos, PositionImpl lastPos) {
         mid = id;

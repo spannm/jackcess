@@ -36,7 +36,7 @@ public class SimpleColumnMatcher implements ColumnMatcher {
 
     @Override
     public boolean matches(Table table, String columnName, Object value1,
-        Object value2) {
+            Object value2) {
         if (equals(value1, value2)) {
             return true;
         }

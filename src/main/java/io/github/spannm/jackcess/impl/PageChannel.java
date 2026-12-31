@@ -30,53 +30,53 @@ import java.nio.channels.FileChannel;
  */
 public class PageChannel implements Channel, Flushable {
 
-    static final int              INVALID_PAGE_NUMBER      = -1;
+    static final int INVALID_PAGE_NUMBER = -1;
 
     /** default byte order of access mdb files */
-    public static final ByteOrder DEFAULT_BYTE_ORDER       = ByteOrder.LITTLE_ENDIAN;
+    public static final ByteOrder DEFAULT_BYTE_ORDER = ByteOrder.LITTLE_ENDIAN;
 
     /**
      * invalid page header, used when deallocating old pages. data pages generally have 4 interesting bytes at the beginning which we want to reset.
      */
-    private static final byte[]   INVALID_PAGE_BYTE_HEADER = {
+    private static final byte[] INVALID_PAGE_BYTE_HEADER = {
         PageTypes.INVALID,
         (byte) 0,
         (byte) 0,
         (byte) 0};
 
     /** Global usage map always lives on page 1 */
-    static final int              PAGE_GLOBAL_USAGE_MAP    = 1;
+    static final int PAGE_GLOBAL_USAGE_MAP = 1;
     /** Global usage map always lives at row 0 */
-    static final int              ROW_GLOBAL_USAGE_MAP     = 0;
+    static final int ROW_GLOBAL_USAGE_MAP  = 0;
 
     /** Channel containing the database */
-    private final FileChannel     channel;
+    private final FileChannel channel;
     /** whether or not the channel should be closed by this class */
-    private final boolean         closeChannel;
+    private final boolean     closeChannel;
     /** Format of the database in the channel */
-    private final JetFormat       format;
+    private final JetFormat   format;
     /** whether or not to force all writes to disk immediately */
-    private final boolean         autoSync;
+    private final boolean     autoSync;
     /**
      * buffer used when deallocating old pages. data pages generally have 4 interesting bytes at the beginning which we want to reset.
      */
-    private final ByteBuffer      invalidPageBytes        = ByteBuffer.wrap(INVALID_PAGE_BYTE_HEADER);
+    private final ByteBuffer  invalidPageBytes = ByteBuffer.wrap(INVALID_PAGE_BYTE_HEADER);
     /** dummy buffer used when allocating new pages */
-    private final ByteBuffer      forceBytes              = ByteBuffer.allocate(1);
+    private final ByteBuffer  forceBytes       = ByteBuffer.allocate(1);
     /** Tracks free pages in the database. */
-    private UsageMap              globalUsageMap;
+    private UsageMap          globalUsageMap;
     /** handler for the current database encoding type */
-    private CodecHandler          codecHandler            = DefaultCodecProvider.DUMMY_HANDLER;
+    private CodecHandler      codecHandler     = DefaultCodecProvider.DUMMY_HANDLER;
     /** temp page buffer used when pages cannot be partially encoded */
-    private TempPageHolder        fullPageEncodeBufferH;
-    private TempBufferHolder      tempDecodeBufferH;
-    private int                   writeCount;
+    private TempPageHolder    fullPageEncodeBufferH;
+    private TempBufferHolder  tempDecodeBufferH;
+    private int               writeCount;
     /**
      * Cached size of the channel, in bytes. The file only ever grows, and only via {@link #allocateNewPage}, so this
      * is tracked locally to avoid an OS-level size query (e.g. {@code fstat}) on every single page read/write.
      * Negative until lazily initialized.
      */
-    private long                  knownFileSize            = -1L;
+    private long              knownFileSize    = -1L;
 
     /**
      * Only used by unit tests

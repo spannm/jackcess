@@ -55,7 +55,7 @@ final class OleBlobTest extends AbstractBaseTest {
         File sampleFile = new File(DIR_TEST_DATA, "sample-input.tab");
         String sampleFilePath = sampleFile.getAbsolutePath();
         String sampleFileName = sampleFile.getName();
-        byte[] sampleFileBytes =  Files.readAllBytes(sampleFile.toPath());
+        byte[] sampleFileBytes = Files.readAllBytes(sampleFile.toPath());
 
         try (Database db = createDbMem(fileFormat)) {
             Table t = new TableBuilder("TestOle")
@@ -72,11 +72,11 @@ final class OleBlobTest extends AbstractBaseTest {
             }
 
             try (OleBlob blob = t.newBlob()
-                    .withPackagePrettyName("Text File")
-                    .withPackageClassName("Text.File")
-                    .withPackageTypeName("TextFile")
-                    .withOtherBytes(sampleFileBytes)
-                    .toBlob()) {
+                .withPackagePrettyName("Text File")
+                .withPackageClassName("Text.File")
+                .withPackageTypeName("TextFile")
+                .withOtherBytes(sampleFileBytes)
+                .toBlob()) {
                 t.addRow(3, blob);
             }
 

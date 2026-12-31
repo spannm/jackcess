@@ -42,17 +42,17 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
 
     // the weight table gives the high surrogates four runs, and gives the 768 of them from U+D880 to U+DB7F no weight
     // at all
-    private static final char   HIGH_SURROGATE_PLANE2_START       = (char) 0xD840;
-    private static final char   HIGH_SURROGATE_UNWEIGHTED_START   = (char) 0xD880;
-    private static final char   HIGH_SURROGATE_HIGH_PLANES_START  = (char) 0xDB80;
-    private static final int    HIGH_SURROGATE_PLANE1_OFFSET      = -10238;
-    private static final int    HIGH_SURROGATE_PLANE2_OFFSET      = 9666;
-    private static final int    HIGH_SURROGATE_HIGH_PLANES_OFFSET = 9090;
-    private static final byte   SURROGATE_EXTRA_BYTE              = (byte) 0x3f;
-    private static final byte   HIGH_SURROGATE_EXTRA_BYTE         = (byte) 0x3e;
+    private static final char HIGH_SURROGATE_PLANE2_START       = (char) 0xD840;
+    private static final char HIGH_SURROGATE_UNWEIGHTED_START   = (char) 0xD880;
+    private static final char HIGH_SURROGATE_HIGH_PLANES_START  = (char) 0xDB80;
+    private static final int  HIGH_SURROGATE_PLANE1_OFFSET      = -10238;
+    private static final int  HIGH_SURROGATE_PLANE2_OFFSET      = 9666;
+    private static final int  HIGH_SURROGATE_HIGH_PLANES_OFFSET = 9090;
+    private static final byte SURROGATE_EXTRA_BYTE              = (byte) 0x3f;
+    private static final byte HIGH_SURROGATE_EXTRA_BYTE         = (byte) 0x3e;
 
     /** handler for a high surrogate in the first run, U+D800 to U+D83F */
-    private static final CharHandler HIGH_SURROGATE_PLANE1_CHAR_HANDLER      = new SurrogateCharHandler(SURROGATE_EXTRA_BYTE) {
+    private static final CharHandler HIGH_SURROGATE_PLANE1_CHAR_HANDLER = new SurrogateCharHandler(SURROGATE_EXTRA_BYTE) {
         @Override
         public byte[] getInlineBytes(char c) {
             return toInlineBytes(asUnsignedChar(c) + HIGH_SURROGATE_PLANE1_OFFSET);
@@ -60,7 +60,7 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
     };
 
     /** handler for a high surrogate in the second run, U+D840 to U+D87F */
-    private static final CharHandler HIGH_SURROGATE_PLANE2_CHAR_HANDLER      = new SurrogateCharHandler(HIGH_SURROGATE_EXTRA_BYTE) {
+    private static final CharHandler HIGH_SURROGATE_PLANE2_CHAR_HANDLER = new SurrogateCharHandler(HIGH_SURROGATE_EXTRA_BYTE) {
         @Override
         public byte[] getInlineBytes(char c) {
             return toInlineBytes(asUnsignedChar(c) + HIGH_SURROGATE_PLANE2_OFFSET);
@@ -76,7 +76,7 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
     };
 
     /** handler for a low surrogate, whose weight is piecewise over its position in the 1024 char block */
-    private static final CharHandler LOW_SURROGATE_CHAR_HANDLER              = new SurrogateCharHandler(SURROGATE_EXTRA_BYTE) {
+    private static final CharHandler LOW_SURROGATE_CHAR_HANDLER = new SurrogateCharHandler(SURROGATE_EXTRA_BYTE) {
         @Override
         public byte[] getInlineBytes(char c) {
             int charOffset = (asUnsignedChar(c) - 0xdc00) % 1024;

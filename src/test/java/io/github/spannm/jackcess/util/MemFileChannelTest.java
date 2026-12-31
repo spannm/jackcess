@@ -66,7 +66,7 @@ final class MemFileChannelTest extends AbstractBaseTest {
         }
 
         try (MemFileChannel ch2 = MemFileChannel.newChannel(testDb.getFile(), "r");
-            MemFileChannel ch3 = MemFileChannel.newChannel()) {
+             MemFileChannel ch3 = MemFileChannel.newChannel()) {
 
             assertThat(ch2.size()).isEqualTo(testDb.getFile().length());
             assertThat(ch2.position()).isZero();

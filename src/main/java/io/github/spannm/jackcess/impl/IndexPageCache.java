@@ -56,7 +56,7 @@ public class IndexPageCache {
     /**
      * max number of pages to cache (unless a write operation is in progress)
      */
-    private static final int                 MAX_CACHE_SIZE = 25;
+    private static final int MAX_CACHE_SIZE = 25;
 
     /** the index whose pages this cache is managing */
     private final IndexData                  indexData;
@@ -64,22 +64,22 @@ public class IndexPageCache {
     private DataPageMain                     rootPage;
     /** the currently loaded pages for this index, pageNumber -> page */
     private final Map<Integer, DataPageMain> dataPages     = new LinkedHashMap<Integer, DataPageMain>(16, 0.75f, true) {
-        private static final long serialVersionUID = 0L;
+                                                               private static final long serialVersionUID = 0L;
 
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<Integer, DataPageMain> e) {
-            // only purge when the size is too big and a
-            // logical write operation is
-            // not in progress (while an update is
-            // happening, the pages can be in
-            // flux and removing pages from the cache can
-            // cause problems)
-            if (size() > MAX_CACHE_SIZE && !getPageChannel().isWriting()) {
-                purgeOldPages();
-            }
-            return false;
-        }
-    };
+                                                               @Override
+                                                               protected boolean removeEldestEntry(Map.Entry<Integer, DataPageMain> e) {
+                                                                   // only purge when the size is too big and a
+                                                                   // logical write operation is
+                                                                   // not in progress (while an update is
+                                                                   // happening, the pages can be in
+                                                                   // flux and removing pages from the cache can
+                                                                   // cause problems)
+                                                                   if (size() > MAX_CACHE_SIZE && !getPageChannel().isWriting()) {
+                                                                       purgeOldPages();
+                                                                   }
+                                                                   return false;
+                                                               }
+                                                           };
     /** the currently modified index pages */
     private final List<CacheDataPage>        modifiedPages = new ArrayList<>();
 

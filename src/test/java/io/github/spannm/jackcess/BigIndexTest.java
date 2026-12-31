@@ -38,7 +38,7 @@ final class BigIndexTest extends AbstractBaseTest {
     @TestDbReadOnlySource(COMP_INDEX)
     void complexIndex(TestDb testDb) throws Exception {
         try (// this file has an index with "compressed" entries and node pages
-        Database db = testDb.openMem()) {
+             Database db = testDb.openMem()) {
             TableImpl t = (TableImpl) db.getTable("Table1");
             IndexImpl index = t.getIndex("CD_AGENTE");
             assertThat(index.isInitialized()).isFalse();

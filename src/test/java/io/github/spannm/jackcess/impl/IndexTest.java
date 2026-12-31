@@ -190,7 +190,7 @@ final class IndexTest extends AbstractBaseTest {
     @TestDbSource(COMP_INDEX)
     void complexIndex(TestDb testDb) throws Exception {
         try (// this file has an index with "compressed" entries and node pages
-        Database db1 = testDb.open()) {
+             Database db1 = testDb.open()) {
             TableImpl t1 = (TableImpl) db1.getTable("Table1");
             IndexImpl idx1 = t1.getIndexes().get(0);
             assertThat(idx1.isInitialized()).isFalse();
@@ -199,7 +199,7 @@ final class IndexTest extends AbstractBaseTest {
         }
 
         try (// copy to temp file and attempt to edit
-        Database db2 = testDb.openCopy()) {
+             Database db2 = testDb.openCopy()) {
             TableImpl t2 = (TableImpl) db2.getTable("Table1");
             t2.addRow(99, "abc", "def");
         }
@@ -564,10 +564,10 @@ final class IndexTest extends AbstractBaseTest {
             assertThat(t.getRowCount()).isEqualTo(5);
 
             List<Row> expectedRows = TestUtil.createExpectedTable(TestUtil.createExpectedRow("id", 0, "data", "row0"),
-                    TestUtil.createExpectedRow("id", 1, "data", "row1"),
-                    TestUtil.createExpectedRow("id", 2, "data", "row2"),
-                    TestUtil.createExpectedRow("id", 3, "data", "row3"),
-                    TestUtil.createExpectedRow("id", 4, "data", "row4"));
+                TestUtil.createExpectedRow("id", 1, "data", "row1"),
+                TestUtil.createExpectedRow("id", 2, "data", "row2"),
+                TestUtil.createExpectedRow("id", 3, "data", "row3"),
+                TestUtil.createExpectedRow("id", 4, "data", "row4"));
 
             TestUtil.assertTable(expectedRows, t);
 
@@ -634,9 +634,9 @@ final class IndexTest extends AbstractBaseTest {
             assertThat(t.getRowCount()).isEqualTo(3);
 
             List<Row> expectedRows = TestUtil.createExpectedTable(
-                    TestUtil.createExpectedRow("id", 1, "data", "row1"),
-                    TestUtil.createExpectedRow("id", 2, "data", "row2"),
-                    TestUtil.createExpectedRow("id", 3, "data", "row3"));
+                TestUtil.createExpectedRow("id", 1, "data", "row1"),
+                TestUtil.createExpectedRow("id", 2, "data", "row2"),
+                TestUtil.createExpectedRow("id", 3, "data", "row3"));
 
             TestUtil.assertTable(expectedRows, t);
 

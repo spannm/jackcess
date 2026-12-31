@@ -57,25 +57,25 @@ public final class AttachmentColumnInfoImpl extends ComplexColumnInfoImpl<Attach
      * the file formats which Access stores raw. It deflates everything else, including formats which are compressed
      * already, such as gz and mp3
      */
-    private static final Set<String> COMPRESSED_FORMATS   = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("jpg", "jpeg", "gif", "png", "zip", "cab", "docx", "xlsx", "xlsb", "pptx")));
+    private static final Set<String> COMPRESSED_FORMATS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("jpg", "jpeg", "gif", "png", "zip", "cab", "docx", "xlsx", "xlsb", "pptx")));
 
-    private static final String      FILE_NAME_COL_NAME   = "FileName";
-    private static final String      FILE_TYPE_COL_NAME   = "FileType";
+    private static final String FILE_NAME_COL_NAME = "FileName";
+    private static final String FILE_TYPE_COL_NAME = "FileType";
 
-    private static final int         DATA_TYPE_RAW        = 0;
-    private static final int         DATA_TYPE_COMPRESSED = 1;
+    private static final int DATA_TYPE_RAW        = 0;
+    private static final int DATA_TYPE_COMPRESSED = 1;
 
     /** the second int of the content header. Access always writes a 1 */
-    private static final int         CONTENT_HEADER_FLAG  = 1;
-    private static final int         WRAPPER_HEADER_SIZE  = 8;
-    private static final int         CONTENT_HEADER_SIZE  = 12;
+    private static final int CONTENT_HEADER_FLAG = 1;
+    private static final int WRAPPER_HEADER_SIZE = 8;
+    private static final int CONTENT_HEADER_SIZE = 12;
 
-    private final Column             fileUrlCol;
-    private final Column             fileNameCol;
-    private final Column             fileTypeCol;
-    private final Column             fileDataCol;
-    private final Column             fileTimeStampCol;
-    private final Column             fileFlagsCol;
+    private final Column fileUrlCol;
+    private final Column fileNameCol;
+    private final Column fileTypeCol;
+    private final Column fileDataCol;
+    private final Column fileTimeStampCol;
+    private final Column fileFlagsCol;
 
     public AttachmentColumnInfoImpl(Column column, int complexId, Table typeObjTable, Table flatTable) throws IOException {
         super(column, complexId, typeObjTable, flatTable);

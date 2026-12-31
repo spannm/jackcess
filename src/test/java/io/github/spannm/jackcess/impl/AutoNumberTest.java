@@ -284,18 +284,15 @@ final class AutoNumberTest extends AbstractBaseTest {
 
             assertThat(((TableImpl) t1).getLastComplexTypeAutoNumber()).isEqualTo(13);
 
-            assertThatThrownBy(() ->
-                t1.addRow("nope", "not a number")).isInstanceOf(NumberFormatException.class);
+            assertThatThrownBy(() -> t1.addRow("nope", "not a number")).isInstanceOf(NumberFormatException.class);
 
             assertThat(((TableImpl) t1).getLastComplexTypeAutoNumber()).isEqualTo(13);
 
-            assertThatThrownBy(() ->
-                t1.addRow("uh-uh", -10)).isInstanceOf(IOException.class);
+            assertThatThrownBy(() -> t1.addRow("uh-uh", -10)).isInstanceOf(IOException.class);
 
             assertThat(((TableImpl) t1).getLastComplexTypeAutoNumber()).isEqualTo(13);
 
-            assertThatThrownBy(() ->
-                t1.addRow("wut", 6, null, null, 40, 42)).isInstanceOf(IOException.class);
+            assertThatThrownBy(() -> t1.addRow("wut", 6, null, null, 40, 42)).isInstanceOf(IOException.class);
 
             row = t1.addRow("morerows");
             checkAllComplexAutoNums(14, row);

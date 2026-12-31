@@ -69,22 +69,22 @@ public class NumberFormatter {
         }
     }
 
-    private static final int        FLT_SIG_DIGITS   = 7;
-    private static final int        DBL_SIG_DIGITS   = 15;
-    private static final int        DEC_SIG_DIGITS   = 28;
+    private static final int FLT_SIG_DIGITS = 7;
+    private static final int DBL_SIG_DIGITS = 15;
+    private static final int DEC_SIG_DIGITS = 28;
 
     public static final MathContext FLT_MATH_CONTEXT = new MathContext(FLT_SIG_DIGITS, ROUND_MODE);
     public static final MathContext DBL_MATH_CONTEXT = new MathContext(DBL_SIG_DIGITS, ROUND_MODE);
     public static final MathContext DEC_MATH_CONTEXT = new MathContext(DEC_SIG_DIGITS, ROUND_MODE);
 
     // note, java doesn't distinguish between pos/neg NaN
-    private static final String     NAN_STR          = "1.#QNAN";
-    private static final String     POS_INF_STR      = "1.#INF";
-    private static final String     NEG_INF_STR      = "-1.#INF";
+    private static final String NAN_STR     = "1.#QNAN";
+    private static final String POS_INF_STR = "1.#INF";
+    private static final String NEG_INF_STR = "-1.#INF";
 
-    private final TypeFormatter     fltFmt;
-    private final TypeFormatter     dblFmt;
-    private final TypeFormatter     decFmt;
+    private final TypeFormatter fltFmt;
+    private final TypeFormatter dblFmt;
+    private final TypeFormatter decFmt;
 
     public NumberFormatter(DecimalFormatSymbols syms) {
         fltFmt = new TypeFormatter(FLT_SIG_DIGITS, syms);
@@ -161,7 +161,7 @@ public class NumberFormatter {
     }
 
     public static class ScientificFormat extends NumberFormat {
-        private static final long  serialVersionUID = 0L;
+        private static final long serialVersionUID = 0L;
 
         private final NumberFormat df;
         private final NotationType type;

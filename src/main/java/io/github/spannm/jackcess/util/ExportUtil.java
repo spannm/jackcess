@@ -79,7 +79,7 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportAll(Database db, File dir,
-        String ext) throws IOException {
+            String ext) throws IOException {
         for (String tableName : db.getTableNames()) {
             exportFile(db, tableName, new File(dir, tableName + "." + ext), false,
                 DEFAULT_DELIMITER, DEFAULT_QUOTE_CHAR, SimpleExportFilter.INSTANCE);
@@ -100,7 +100,7 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportAll(Database db, File dir,
-        String ext, boolean header) throws IOException {
+            String ext, boolean header) throws IOException {
         for (String tableName : db.getTableNames()) {
             exportFile(db, tableName, new File(dir, tableName + "." + ext), header,
                 DEFAULT_DELIMITER, DEFAULT_QUOTE_CHAR, SimpleExportFilter.INSTANCE);
@@ -124,8 +124,8 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportAll(Database db, File dir,
-        String ext, boolean header, String delim,
-        char quote, ExportFilter filter) throws IOException {
+            String ext, boolean header, String delim,
+            char quote, ExportFilter filter) throws IOException {
         for (String tableName : db.getTableNames()) {
             exportFile(db, tableName, new File(dir, tableName + "." + ext), header,
                 delim, quote, filter);
@@ -145,7 +145,7 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportFile(Database db, String tableName,
-        File f) throws IOException {
+            File f) throws IOException {
         exportFile(db, tableName, f, false, DEFAULT_DELIMITER, DEFAULT_QUOTE_CHAR,
             SimpleExportFilter.INSTANCE);
     }
@@ -187,7 +187,7 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportWriter(Database db, String tableName,
-        BufferedWriter out) throws IOException {
+            BufferedWriter out) throws IOException {
         exportWriter(db, tableName, out, false, DEFAULT_DELIMITER,
             DEFAULT_QUOTE_CHAR, SimpleExportFilter.INSTANCE);
     }
@@ -209,7 +209,7 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportWriter(Database db, String tableName, BufferedWriter out, boolean header, String delim,
-        char quote, ExportFilter filter) throws IOException {
+            char quote, ExportFilter filter) throws IOException {
         exportWriter(CursorBuilder.createCursor(db.getTable(tableName)), out, header,
             delim, quote, filter);
     }
@@ -227,8 +227,8 @@ public final class ExportUtil {
      * @see Builder
      */
     public static void exportWriter(Cursor cursor,
-        BufferedWriter out, boolean header, String delim,
-        char quote, ExportFilter filter) throws IOException {
+            BufferedWriter out, boolean header, String delim,
+            char quote, ExportFilter filter) throws IOException {
         String delimiter = delim == null ? DEFAULT_DELIMITER : delim;
 
         // create pattern which will indicate whether or not a value needs to be
@@ -310,7 +310,7 @@ public final class ExportUtil {
     }
 
     private static void writeValue(BufferedWriter out, String value, char quote,
-        Pattern needsQuotePattern) throws IOException {
+            Pattern needsQuotePattern) throws IOException {
         if (!needsQuotePattern.matcher(value).find()) {
 
             // no quotes necessary

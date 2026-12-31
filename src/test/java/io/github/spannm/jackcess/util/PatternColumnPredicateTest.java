@@ -63,7 +63,7 @@ final class PatternColumnPredicateTest extends AbstractBaseTest {
     }
 
     private static List<String> findRowsByPattern(
-        Table t, Predicate<Object> pred) {
+            Table t, Predicate<Object> pred) {
         return t.getDefaultCursor().newIterable()
             .withMatchPattern("data", pred)
             .stream()

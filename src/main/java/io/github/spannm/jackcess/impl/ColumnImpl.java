@@ -78,7 +78,7 @@ import java.util.regex.Pattern;
  */
 public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeContext {
 
-    protected static final Logger        LOGGER                           = Logger.getLogger(ColumnImpl.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(ColumnImpl.class.getName());
 
     /**
      * Placeholder object for adding rows which indicates that the caller wants the RowId of the new row. Must be added
@@ -86,109 +86,109 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      *
      * @see TableImpl#asRowWithRowId
      */
-    public static final Object           RETURN_ROW_ID                    = "<RETURN_ROW_ID>";
+    public static final Object RETURN_ROW_ID = "<RETURN_ROW_ID>";
 
     /**
      * Access stores numeric dates in days. Java stores them in milliseconds.
      */
-    private static final long            MILLISECONDS_PER_DAY             = 24L * 60L * 60L * 1000L;
-    private static final long            SECONDS_PER_DAY                  = 24L * 60L * 60L;
-    private static final long            NANOS_PER_SECOND                 = 1_000_000_000L;
-    private static final long            NANOS_PER_MILLI                  = 1_000_000L;
-    private static final long            MILLIS_PER_SECOND                = 1000L;
+    private static final long MILLISECONDS_PER_DAY = 24L * 60L * 60L * 1000L;
+    private static final long SECONDS_PER_DAY      = 24L * 60L * 60L;
+    private static final long NANOS_PER_SECOND     = 1_000_000_000L;
+    private static final long NANOS_PER_MILLI      = 1_000_000L;
+    private static final long MILLIS_PER_SECOND    = 1000L;
 
     /**
      * Access starts counting dates at Dec 30, 1899 (note, this strange date seems to be caused by MS compatibility with
      * Lotus-1-2-3 and incorrect leap years). Java starts counting at Jan 1, 1970. This is the # of millis between them
      * for conversion.
      */
-    static final long                    MILLIS_BETWEEN_EPOCH_AND_1900    = 25569L * MILLISECONDS_PER_DAY;
+    static final long MILLIS_BETWEEN_EPOCH_AND_1900 = 25569L * MILLISECONDS_PER_DAY;
 
-    public static final LocalDate        BASE_LD                          = LocalDate.of(1899, 12, 30);
-    public static final LocalTime        BASE_LT                          = LocalTime.of(0, 0);
-    public static final LocalDateTime    BASE_LDT                         = LocalDateTime.of(BASE_LD, BASE_LT);
+    public static final LocalDate     BASE_LD  = LocalDate.of(1899, 12, 30);
+    public static final LocalTime     BASE_LT  = LocalTime.of(0, 0);
+    public static final LocalDateTime BASE_LDT = LocalDateTime.of(BASE_LD, BASE_LT);
 
-    private static final LocalDate       BASE_EXT_LD                      = LocalDate.of(1, 1, 1);
-    private static final LocalTime       BASE_EXT_LT                      = LocalTime.of(0, 0);
-    private static final LocalDateTime   BASE_EXT_LDT                     = LocalDateTime.of(BASE_EXT_LD, BASE_EXT_LT);
-    private static final byte[]          EXT_LDT_TRAILER                  = {':', '7', 0x00};
+    private static final LocalDate     BASE_EXT_LD     = LocalDate.of(1, 1, 1);
+    private static final LocalTime     BASE_EXT_LT     = LocalTime.of(0, 0);
+    private static final LocalDateTime BASE_EXT_LDT    = LocalDateTime.of(BASE_EXT_LD, BASE_EXT_LT);
+    private static final byte[]        EXT_LDT_TRAILER = {':', '7', 0x00};
 
-    private static final DateTimeFactory DEF_DATE_TIME_FACTORY            = new DefaultDateTimeFactory();
+    private static final DateTimeFactory DEF_DATE_TIME_FACTORY = new DefaultDateTimeFactory();
 
-    static final DateTimeFactory         LDT_DATE_TIME_FACTORY            = new LDTDateTimeFactory();
+    static final DateTimeFactory LDT_DATE_TIME_FACTORY = new LDTDateTimeFactory();
 
     /**
      * mask for the fixed len bit
      */
-    public static final byte             FIXED_LEN_FLAG_MASK              = (byte) 0x01;
+    public static final byte FIXED_LEN_FLAG_MASK = (byte) 0x01;
 
     /**
      * mask for the auto number bit
      */
-    public static final byte             AUTO_NUMBER_FLAG_MASK            = (byte) 0x04;
+    public static final byte AUTO_NUMBER_FLAG_MASK = (byte) 0x04;
 
     /**
      * mask for the auto number guid bit
      */
-    public static final byte             AUTO_NUMBER_GUID_FLAG_MASK       = (byte) 0x40;
+    public static final byte AUTO_NUMBER_GUID_FLAG_MASK = (byte) 0x40;
 
     /**
      * mask for the hyperlink bit (on memo types)
      */
-    public static final byte             HYPERLINK_FLAG_MASK              = (byte) 0x80;
+    public static final byte HYPERLINK_FLAG_MASK = (byte) 0x80;
 
     /**
      * mask for the "is updatable" field bit
      */
-    public static final byte             UPDATABLE_FLAG_MASK              = (byte) 0x02;
+    public static final byte UPDATABLE_FLAG_MASK = (byte) 0x02;
 
     /**
      * mask for the bit which marks a column the engine maintains and Access hides. The system catalog columns,
      * {@code MSysComplexColumns} included, and the replication columns carry it, and nothing else does.
      */
-    public static final byte             HIDDEN_FLAG_MASK                 = (byte) 0x10;
+    public static final byte HIDDEN_FLAG_MASK = (byte) 0x10;
 
     /**
      * mask for the bit which marks a column holding a Windows security identifier. Only {@code MSysObjects.Owner} and
      * {@code MSysACEs.SID} carry it.
      */
-    public static final byte             SECURITY_IDENTIFIER_FLAG_MASK    = (byte) 0x20;
+    public static final byte SECURITY_IDENTIFIER_FLAG_MASK = (byte) 0x20;
 
     // flag bit 0x08 occurs in no known database
 
-    protected static final byte          COMPRESSED_UNICODE_EXT_FLAG_MASK = (byte) 0x01;
-    private static final byte            CALCULATED_EXT_FLAG_MASK         = (byte) 0xC0;
+    protected static final byte COMPRESSED_UNICODE_EXT_FLAG_MASK = (byte) 0x01;
+    private static final byte   CALCULATED_EXT_FLAG_MASK         = (byte) 0xC0;
     /**
      * mask for the ext flag which marks the complex value foreign key column of a complex column's flat table. Access
      * refuses to open a table whose flat table does not carry this bit, so it can be relied upon.
      */
-    public static final byte             COMPLEX_FK_EXT_FLAG_MASK         = (byte) 0x08;
+    public static final byte    COMPLEX_FK_EXT_FLAG_MASK         = (byte) 0x08;
 
-    static final byte                    NUMERIC_NEGATIVE_BYTE            = (byte) 0x80;
+    static final byte NUMERIC_NEGATIVE_BYTE = (byte) 0x80;
 
     /** Windows LCID for the "General" English/default sort order used by all three General variants. */
-    private static final short           GENERAL_SORT_ORDER_VALUE         = 1033;
+    private static final short GENERAL_SORT_ORDER_VALUE = 1033;
 
     /**
      * Sort order used by Access 97 databases (LCID 1033, version −1).
      * <p>
      * Index entries for this order are encoded by {@link General97IndexCodes}.
      */
-    public static final SortOrder        GENERAL_97_SORT_ORDER            = new SortOrder(GENERAL_SORT_ORDER_VALUE, -1);
+    public static final SortOrder GENERAL_97_SORT_ORDER = new SortOrder(GENERAL_SORT_ORDER_VALUE, -1);
 
     /**
      * Sort order used by Access 2000–2007 databases (LCID 1033, version 0).
      * <p>
      * Index entries for this order are encoded by {@link GeneralLegacyIndexCodes}.
      */
-    public static final SortOrder        GENERAL_LEGACY_SORT_ORDER        = new SortOrder(GENERAL_SORT_ORDER_VALUE, 0);
+    public static final SortOrder GENERAL_LEGACY_SORT_ORDER = new SortOrder(GENERAL_SORT_ORDER_VALUE, 0);
 
     /**
      * Sort order used by Access 2010 and later databases (LCID 1033, version 1).
      * <p>
      * Index entries for this order are encoded by {@link GeneralIndexCodes}.
      */
-    public static final SortOrder        GENERAL_SORT_ORDER               = new SortOrder(GENERAL_SORT_ORDER_VALUE, 1);
+    public static final SortOrder GENERAL_SORT_ORDER = new SortOrder(GENERAL_SORT_ORDER_VALUE, 1);
 
     /**
      * Sort order used by MS Access databases configured with the Russian/Cyrillic collation (LCID 1049, version 0).
@@ -199,7 +199,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      *
      * @see IndexData
      */
-    public static final SortOrder        RUSSIAN_SORT_ORDER               = new SortOrder((short) 1049, 0);
+    public static final SortOrder RUSSIAN_SORT_ORDER = new SortOrder((short) 1049, 0);
 
     /**
      * Sort order used by MS Access databases configured with the Turkish collation (LCID 1055, version 0).
@@ -210,7 +210,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      *
      * @see IndexData
      */
-    public static final SortOrder        TURKISH_SORT_ORDER               = new SortOrder((short) 1055, 0);
+    public static final SortOrder TURKISH_SORT_ORDER = new SortOrder((short) 1055, 0);
 
     /**
      * Sort order used by MS Access databases configured with the Ukrainian/Cyrillic collation (LCID 1058, version 0).
@@ -221,66 +221,66 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      *
      * @see IndexData
      */
-    public static final SortOrder        UKRAINIAN_SORT_ORDER             = new SortOrder((short) 1058, 0);
+    public static final SortOrder UKRAINIAN_SORT_ORDER = new SortOrder((short) 1058, 0);
 
     /**
      * pattern matching textual guid strings (allows for optional surrounding '{' and '}')
      */
-    private static final Pattern         GUID_PATTERN                     = Pattern
+    private static final Pattern GUID_PATTERN = Pattern
         .compile("\\s*[{]?([\\p{XDigit}]{8})-([\\p{XDigit}]{4})-([\\p{XDigit}]{4})-([\\p{XDigit}]{4})-([\\p{XDigit}]{12})[}]?\\s*");
 
     /** header used to indicate unicode text compression */
-    private static final byte[]          TEXT_COMPRESSION_HEADER          = {(byte) 0xFF, (byte) 0XFE};
-    private static final char            MIN_COMPRESS_CHAR                = 1;
-    private static final char            MAX_COMPRESS_CHAR                = 0xFF;
+    private static final byte[] TEXT_COMPRESSION_HEADER = {(byte) 0xFF, (byte) 0XFE};
+    private static final char   MIN_COMPRESS_CHAR       = 1;
+    private static final char   MAX_COMPRESS_CHAR       = 0xFF;
 
     /** auto numbers must be > 0 */
-    static final int                     INVALID_AUTO_NUMBER              = 0;
+    static final int INVALID_AUTO_NUMBER = 0;
 
-    static final int                     INVALID_LENGTH                   = -1;
+    static final int INVALID_LENGTH = -1;
 
     /** owning table */
-    private final TableImpl              mtable;
+    private final TableImpl            mtable;
     /** Whether or not the column is of variable length */
-    private final boolean                mvariableLength;
+    private final boolean              mvariableLength;
     /** Whether or not the column is an autonumber column */
-    private final boolean                mautoNumber;
+    private final boolean              mautoNumber;
     /** Whether or not the column is a calculated column */
-    private final boolean                mcalculated;
+    private final boolean              mcalculated;
     /** Whether or not the column is the complex value foreign key of a complex column's flat table */
-    private final boolean                mcomplexValueForeignKey;
+    private final boolean              mcomplexValueForeignKey;
     /** Whether or not the engine maintains the column and Access hides it */
-    private final boolean                mhidden;
+    private final boolean              mhidden;
     /** Whether or not the column holds a Windows security identifier */
-    private final boolean                msecurityIdentifier;
+    private final boolean              msecurityIdentifier;
     /** Data type */
-    private final DataType               mtype;
+    private final DataType             mtype;
     /** Maximum column length */
-    private final short                  mcolumnLength;
+    private final short                mcolumnLength;
     /** 0-based column number */
-    private final short                  mcolumnNumber;
+    private final short                mcolumnNumber;
     /** id assigned to this column when it was created. Access never renumbers it, so it stays put while the column number shifts */
-    private final short                  mcolumnId;
+    private final short                mcolumnId;
     /** index of the data for this column within a list of row data */
-    private int                          mcolumnIndex;
+    private int                        mcolumnIndex;
     /** display index of the data for this column */
-    private final int                    mdisplayIndex;
+    private final int                  mdisplayIndex;
     /** Column name */
-    private final String                 mname;
+    private final String               mname;
     /** the offset of the fixed data in the row */
-    private final int                    mfixedDataOffset;
+    private final int                  mfixedDataOffset;
     /** the index of the variable length data in the var len offset table */
-    private final int                    mvarLenTableIndex;
+    private final int                  mvarLenTableIndex;
     /** the auto number generator for this column (if autonumber column) */
-    private final AutoNumberGenerator    mautoNumberGenerator;
+    private final AutoNumberGenerator  mautoNumberGenerator;
     /** properties for this column, if any */
-    private PropertyMap                  props;
+    private PropertyMap                props;
     /** Validator for writing new values */
-    private ColumnValidator              validator                       = SimpleColumnValidator.INSTANCE;
+    private ColumnValidator            validator     = SimpleColumnValidator.INSTANCE;
     /** default value generator */
-    private ColDefaultValueEvalContext   defValue;
+    private ColDefaultValueEvalContext defValue;
     /** length of the column in units, lazily computed */
-    private int                          lengthInUnits                   = INVALID_LENGTH;
+    private int                        lengthInUnits = INVALID_LENGTH;
 
     protected ColumnImpl(TableImpl table, String name, DataType type, int colNumber, int fixedOffset, int varLenIndex) {
         mtable = table;
@@ -2177,7 +2177,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      * precision). Also, this implementation is immutable.
      */
     private static final class DateExt extends Date {
-        private static final long    serialVersionUID = 0L;
+        private static final long serialVersionUID = 0L;
 
         /** cached bits of the original date value */
         private final transient long dateBits;
@@ -2263,7 +2263,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     private static final class RawData implements Serializable, InMemoryBlob {
         private static final long serialVersionUID = 0L;
 
-        private final byte[]      bytes;
+        private final byte[] bytes;
 
         private RawData(byte[] bytes) {
             this.bytes = bytes;

@@ -66,26 +66,26 @@ import java.util.logging.Logger;
  * @author Tim McCune
  */
 public class TableImpl implements Table, PropertyMaps.Owner {
-    private static final Logger LOGGER             = Logger.getLogger(TableImpl.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(TableImpl.class.getName());
 
-    private static final short  OFFSET_MASK        = (short) 0x1FFF;
+    private static final short OFFSET_MASK = (short) 0x1FFF;
 
-    private static final short  DELETED_ROW_MASK   = (short) 0x8000;
+    private static final short DELETED_ROW_MASK = (short) 0x8000;
 
-    private static final short  OVERFLOW_ROW_MASK  = (short) 0x4000;
+    private static final short OVERFLOW_ROW_MASK = (short) 0x4000;
 
-    static final int            MAGIC_TABLE_NUMBER = 1625;
+    static final int MAGIC_TABLE_NUMBER = 1625;
 
-    private static final int    MAX_BYTE           = 256;
+    private static final int MAX_BYTE = 256;
 
     /**
      * Table type code for system tables
      */
-    public static final byte    TYPE_SYSTEM        = 0x53;
+    public static final byte TYPE_SYSTEM = 0x53;
     /**
      * Table type code for user tables
      */
-    public static final byte    TYPE_USER          = 0x4e;
+    public static final byte TYPE_USER   = 0x4e;
 
     public enum IndexFeature {
         EXACT_MATCH,
@@ -99,88 +99,88 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     private static final Comparator<ColumnImpl> VAR_LEN_COLUMN_COMPARATOR = Comparator.comparingInt(ColumnImpl::getVarLenTableIndex);
 
     /** comparator which sorts columns based on their display index */
-    private static final Comparator<ColumnImpl> DISPLAY_ORDER_COMPARATOR  = Comparator.comparingInt(ColumnImpl::getDisplayIndex);
+    private static final Comparator<ColumnImpl> DISPLAY_ORDER_COMPARATOR = Comparator.comparingInt(ColumnImpl::getDisplayIndex);
 
     /** owning database */
-    private final DatabaseImpl                  database;
+    private final DatabaseImpl      database;
     /** additional table flags from the catalog entry */
-    private final int                           flags;
+    private final int               flags;
     /** Type of the table (either TYPE_SYSTEM or TYPE_USER) */
-    private final byte                          tableType;
+    private final byte              tableType;
     /** Number of actual indexes on the table */
-    private int                                 indexCount;
+    private int                     indexCount;
     /** Number of logical indexes for the table */
-    private int                                 logicalIndexCount;
+    private int                     logicalIndexCount;
     /** page number of the definition of this table */
-    private final int                           tableDefPageNumber;
+    private final int               tableDefPageNumber;
     /** max Number of columns in the table (includes previous deletions) */
-    private short                               maxColumnCount;
+    private short                   maxColumnCount;
     /** max Number of variable columns in the table */
-    private short                               maxVarColumnCount;
+    private short                   maxVarColumnCount;
     /** List of columns in this table, ordered by column number */
-    private final List<ColumnImpl>              columns                  = new ArrayList<>();
+    private final List<ColumnImpl>  columns          = new ArrayList<>();
     /** List of variable length columns in this table, ordered by offset */
-    private final List<ColumnImpl>              varColumns               = new ArrayList<>();
+    private final List<ColumnImpl>  varColumns       = new ArrayList<>();
     /** List of autonumber columns in this table, ordered by column number */
-    private final List<ColumnImpl>              autoNumColumns           = new ArrayList<>(1);
+    private final List<ColumnImpl>  autoNumColumns   = new ArrayList<>(1);
     /** handler for calculated columns */
-    private final CalcColEvaluator              calcColEval              = new CalcColEvaluator();
+    private final CalcColEvaluator  calcColEval      = new CalcColEvaluator();
     /**
      * List of indexes on this table (multiple logical indexes may be backed by the same index data)
      */
-    private final List<IndexImpl>               indexes                  = new ArrayList<>();
+    private final List<IndexImpl>   indexes          = new ArrayList<>();
     /**
      * List of index datas on this table (the actual backing data for an index)
      */
-    private final List<IndexData>               indexDatas               = new ArrayList<>();
+    private final List<IndexData>   indexDatas       = new ArrayList<>();
     /** List of columns in this table which are in one or more indexes */
-    private final Set<ColumnImpl>               indexColumns             = new LinkedHashSet<>();
+    private final Set<ColumnImpl>   indexColumns     = new LinkedHashSet<>();
     /** Table name as stored in Database */
-    private final String                        name;
+    private final String            name;
     /** Usage map of pages that this table owns */
-    private final UsageMap                      ownedPages;
+    private final UsageMap          ownedPages;
     /** Usage map of pages that this table owns with free space on them */
-    private final UsageMap                      freeSpacePages;
+    private final UsageMap          freeSpacePages;
     /** Number of rows in the table */
-    private int                                 rowCount;
+    private int                     rowCount;
     /** last long auto number for the table */
-    private int                                 lastLongAutoNumber;
+    private int                     lastLongAutoNumber;
     /** last complex type auto number for the table */
-    private int                                 lastComplexTypeAutoNumber;
+    private int                     lastComplexTypeAutoNumber;
     /** modification count for the table, keeps row-states up-to-date */
-    private int                                 modCount;
+    private int                     modCount;
     /** page buffer used to update data pages when adding rows */
-    private final TempPageHolder                addRowBufferH            = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
+    private final TempPageHolder    addRowBufferH    = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
     /** page buffer used to update the table def page */
-    private final TempPageHolder                tableDefBufferH          = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
+    private final TempPageHolder    tableDefBufferH  = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
     /** buffer used to writing rows of data */
-    private final TempBufferHolder              writeRowBufferH          = TempBufferHolder.newHolder(TempBufferHolder.Type.SOFT, true);
+    private final TempBufferHolder  writeRowBufferH  = TempBufferHolder.newHolder(TempBufferHolder.Type.SOFT, true);
     /** page buffer used to write out-of-row "long value" data */
-    private final TempPageHolder                longValueBufferH         = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
+    private final TempPageHolder    longValueBufferH = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
     /** optional error handler to use when row errors are encountered */
-    private ErrorHandler                        tableErrorHandler;
+    private ErrorHandler            tableErrorHandler;
     /** properties for this table */
-    private PropertyMap                         props;
+    private PropertyMap             props;
     /** properties group for this table (and columns) */
-    private PropertyMaps                        propertyMaps;
+    private PropertyMaps            propertyMaps;
     /**
      * optional flag indicating whether or not auto numbers can be directly inserted by the user
      */
-    private Boolean                             allowAutoNumInsert;
+    private Boolean                 allowAutoNumInsert;
     /** foreign-key enforcer for this table */
-    private final FKEnforcer                    fkEnforcer;
+    private final FKEnforcer        fkEnforcer;
     /** table validator if any (and enabled) */
-    private RowValidatorEvalContext             rowValidator;
+    private RowValidatorEvalContext rowValidator;
     /**
      * description of an inconsistency between the table definition and the column definitions, {@code null} if they
      * agree. Rows cannot be written to such a table, but they can still be read.
      */
-    private String                              writeDefError;
+    private String                  writeDefError;
 
     /**
      * default cursor for iterating through the table, kept here for basic table traversal
      */
-    private CursorImpl                          defaultCursor;
+    private CursorImpl defaultCursor;
 
     /**
      * Only used by unit tests
@@ -814,7 +814,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 // anticipate an arbitrary unchecked exception escaping
                 rowError = new JackcessException(
                     "Likely data corruption encountered reading column " + column.getName()
-                        + " of table " + column.getTable().getName(), ex);
+                        + " of table " + column.getTable().getName(),
+                    ex);
             }
 
             return rowState.handleRowError(column, columnData, rowError);

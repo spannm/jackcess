@@ -160,7 +160,7 @@ final class ToStringBuilderTest {
         @DisplayName("String array")
         void appendStringArray() {
             String result = ToStringBuilder.valueBuilder("T")
-                .append("arr", new String[]{"a", "b", "c"})
+                .append("arr", new String[] {"a", "b", "c"})
                 .toString();
             assertSoftly(softly -> {
                 softly.assertThat(result.contains("{")).as("Array opening '{'").isTrue();
@@ -174,7 +174,7 @@ final class ToStringBuilderTest {
         @DisplayName("Array with null elements")
         void appendArrayWithNullElements() {
             String result = ToStringBuilder.valueBuilder("T")
-                .append("arr", new String[]{"x", null, "z"})
+                .append("arr", new String[] {"x", null, "z"})
                 .toString();
             assertThat(result).as("Null element should appear as '<null>'").contains("<null>");
         }
@@ -183,7 +183,7 @@ final class ToStringBuilderTest {
         @DisplayName("Empty array")
         void appendEmptyArray() {
             String result = ToStringBuilder.valueBuilder("T")
-                .append("arr", new String[]{})
+                .append("arr", new String[] {})
                 .toString();
             assertThat(result).as("Empty array should appear as '{}'").contains("{}");
         }
@@ -236,7 +236,7 @@ final class ToStringBuilderTest {
         @DisplayName("Primitive int array")
         void appendPrimitiveIntArray() {
             String result = ToStringBuilder.valueBuilder("T")
-                .append("nums", new int[]{1, 2, 3})
+                .append("nums", new int[] {1, 2, 3})
                 .toString();
             assertSoftly(softly -> {
                 softly.assertThat(result.contains("{")).as("Array braces present").isTrue();

@@ -81,7 +81,7 @@ final class JoinerTest extends AbstractBaseTest {
     }
 
     private static void doTestJoiner(
-        Joiner join, Map<Integer, List<Row>> expectedData) throws IOException {
+            Joiner join, Map<Integer, List<Row>> expectedData) throws IOException {
         final Set<String> colNames = new HashSet<>(Arrays.asList("id", "data"));
 
         Joiner revJoin = join.createReverse();

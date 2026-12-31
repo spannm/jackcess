@@ -78,9 +78,9 @@ final class CalcFieldTest extends AbstractBaseTest {
             Column col = t.getColumn("calc_text");
             assertThat(col.isCalculated()).isTrue();
             assertThat(col.getProperties().getValue(
-                    PropertyMap.EXPRESSION_PROP)).isEqualTo("[id] & \"_\" & [data]");
+                PropertyMap.EXPRESSION_PROP)).isEqualTo("[id] & \"_\" & [data]");
             assertThat(col.getProperties().getValue(
-                    PropertyMap.RESULT_TYPE_PROP)).isEqualTo(DataType.TEXT.getValue());
+                PropertyMap.RESULT_TYPE_PROP)).isEqualTo(DataType.TEXT.getValue());
 
             String longStr = TestUtil.createString(1000);
             BigDecimal bd1 = new BigDecimal("-1234.5678");

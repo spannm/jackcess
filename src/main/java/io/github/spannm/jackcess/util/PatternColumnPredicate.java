@@ -35,7 +35,7 @@ public class PatternColumnPredicate implements Predicate<Object> {
     private static final int LIKE_REGEX_FLAGS    = Pattern.DOTALL;
     private static final int CI_LIKE_REGEX_FLAGS = LIKE_REGEX_FLAGS | Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
 
-    private final Pattern    pattern;
+    private final Pattern pattern;
 
     public PatternColumnPredicate(Pattern pattern) {
         this.pattern = pattern;
@@ -54,7 +54,7 @@ public class PatternColumnPredicate implements Predicate<Object> {
     }
 
     private static Pattern sqlLikeToRegex(
-        String value, boolean caseInsensitive) {
+            String value, boolean caseInsensitive) {
         StringBuilder sb = new StringBuilder(value.length());
 
         for (int i = 0; i < value.length(); ++i) {
@@ -113,7 +113,7 @@ public class PatternColumnPredicate implements Predicate<Object> {
      *         '\'), optionally case insensitive
      */
     public static PatternColumnPredicate forSqlLike(
-        String pattern, boolean caseInsensitive) {
+            String pattern, boolean caseInsensitive) {
         return new PatternColumnPredicate(sqlLikeToRegex(pattern, caseInsensitive));
     }
 

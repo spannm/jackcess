@@ -88,27 +88,27 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 public class DatabaseImpl implements Database, DateTimeContext {
-    private static final Logger                             LOGGER                = Logger.getLogger(DatabaseImpl.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(DatabaseImpl.class.getName());
 
     /**
      * this is the default "userId" used if we cannot find existing info. this seems to be some standard "Admin" userId for access files
      */
-    private static final byte[]                             SYS_DEFAULT_SID       = {(byte) 0xA6, (byte) 0x33};
+    private static final byte[] SYS_DEFAULT_SID = {(byte) 0xA6, (byte) 0x33};
 
     /**
      * the default value for the resource path used to load classpath resources.
      */
-    public static final String                              DEFAULT_RESOURCE_PATH = "io/github/spannm/jackcess/";
+    public static final String DEFAULT_RESOURCE_PATH = "io/github/spannm/jackcess/";
 
     /**
      * the resource path to be used when loading classpath resources
      */
-    static final String                                     RESOURCE_PATH         = System.getProperty(RESOURCE_PATH_PROPERTY, DEFAULT_RESOURCE_PATH);
+    static final String RESOURCE_PATH = System.getProperty(RESOURCE_PATH_PROPERTY, DEFAULT_RESOURCE_PATH);
 
     /**
      * additional internal details about each FileFormat
      */
-    private static final Map<FileFormat, FileFormatDetails> FILE_FORMAT_DETAILS   = new EnumMap<>(FileFormat.class);
+    private static final Map<FileFormat, FileFormatDetails> FILE_FORMAT_DETAILS = new EnumMap<>(FileFormat.class);
 
     static {
         addFileFormatDetails(FileFormat.V1997, null, JetFormat.VERSION_3);
@@ -125,221 +125,221 @@ public class DatabaseImpl implements Database, DateTimeContext {
     /**
      * System catalog always lives on page 2
      */
-    private static final int                PAGE_SYSTEM_CATALOG                 = 2;
+    private static final int    PAGE_SYSTEM_CATALOG  = 2;
     /**
      * Name of the system catalog
      */
-    private static final String             TABLE_SYSTEM_CATALOG                = "MSysObjects";
+    private static final String TABLE_SYSTEM_CATALOG = "MSysObjects";
 
     /**
      * this is the access control bit field for created tables. the value used is equivalent to full access (Visual Basic DAO PermissionEnum constant: dbSecFullAccess)
      */
-    private static final Integer            SYS_FULL_ACCESS_ACM                 = 1048575;
+    private static final Integer SYS_FULL_ACCESS_ACM = 1048575;
 
     /**
      * ACE table column name of the actual access control entry
      */
-    private static final String             ACE_COL_ACM                         = "ACM";
+    private static final String ACE_COL_ACM           = "ACM";
     /**
      * ACE table column name of the inheritable attributes flag
      */
-    private static final String             ACE_COL_F_INHERITABLE               = "FInheritable";
+    private static final String ACE_COL_F_INHERITABLE = "FInheritable";
     /**
      * ACE table column name of the relevant objectId
      */
-    private static final String             ACE_COL_OBJECT_ID                   = "ObjectId";
+    private static final String ACE_COL_OBJECT_ID     = "ObjectId";
     /**
      * ACE table column name of the relevant userId
      */
-    private static final String             ACE_COL_SID                         = "SID";
+    private static final String ACE_COL_SID           = "SID";
 
     /**
      * Relationship table column name of the column count
      */
-    private static final String             REL_COL_COLUMN_COUNT                = "ccolumn";
+    private static final String REL_COL_COLUMN_COUNT = "ccolumn";
     /**
      * Relationship table column name of the flags
      */
-    private static final String             REL_COL_FLAGS                       = "grbit";
+    private static final String REL_COL_FLAGS        = "grbit";
     /**
      * Relationship table column name of the index of the columns
      */
-    private static final String             REL_COL_COLUMN_INDEX                = "icolumn";
+    private static final String REL_COL_COLUMN_INDEX = "icolumn";
     /**
      * Relationship table column name of the "to" column name
      */
-    private static final String             REL_COL_TO_COLUMN                   = "szColumn";
+    private static final String REL_COL_TO_COLUMN    = "szColumn";
     /**
      * Relationship table column name of the "to" table name
      */
-    private static final String             REL_COL_TO_TABLE                    = "szObject";
+    private static final String REL_COL_TO_TABLE     = "szObject";
     /**
      * Relationship table column name of the "from" column name
      */
-    private static final String             REL_COL_FROM_COLUMN                 = "szReferencedColumn";
+    private static final String REL_COL_FROM_COLUMN  = "szReferencedColumn";
     /**
      * Relationship table column name of the "from" table name
      */
-    private static final String             REL_COL_FROM_TABLE                  = "szReferencedObject";
+    private static final String REL_COL_FROM_TABLE   = "szReferencedObject";
     /**
      * Relationship table column name of the relationship
      */
-    private static final String             REL_COL_NAME                        = "szRelationship";
+    private static final String REL_COL_NAME         = "szRelationship";
 
     /**
      * System catalog column name of the page on which system object definitions are stored
      */
-    private static final String             CAT_COL_ID                          = "Id";
+    private static final String CAT_COL_ID           = "Id";
     /**
      * System catalog column name of the name of a system object
      */
-    private static final String             CAT_COL_NAME                        = "Name";
-    private static final String             CAT_COL_OWNER                       = "Owner";
+    private static final String CAT_COL_NAME         = "Name";
+    private static final String CAT_COL_OWNER        = "Owner";
     /**
      * System catalog column name of a system object's parent's id
      */
-    private static final String             CAT_COL_PARENT_ID                   = "ParentId";
+    private static final String CAT_COL_PARENT_ID    = "ParentId";
     /**
      * System catalog column name of the type of a system object
      */
-    private static final String             CAT_COL_TYPE                        = "Type";
+    private static final String CAT_COL_TYPE         = "Type";
     /**
      * System catalog column name of the date a system object was created
      */
-    private static final String             CAT_COL_DATE_CREATE                 = "DateCreate";
+    private static final String CAT_COL_DATE_CREATE  = "DateCreate";
     /**
      * System catalog column name of the date a system object was updated
      */
-    private static final String             CAT_COL_DATE_UPDATE                 = "DateUpdate";
+    private static final String CAT_COL_DATE_UPDATE  = "DateUpdate";
     /**
      * System catalog column name of the flags column
      */
-    private static final String             CAT_COL_FLAGS                       = "Flags";
+    private static final String CAT_COL_FLAGS        = "Flags";
     /**
      * System catalog column name of the properties column
      */
-    static final String                     CAT_COL_PROPS                       = "LvProp";
+    static final String         CAT_COL_PROPS        = "LvProp";
     /**
      * System catalog column name of the remote database
      */
-    private static final String             CAT_COL_DATABASE                    = "Database";
+    private static final String CAT_COL_DATABASE     = "Database";
     /**
      * System catalog column name of the remote table name
      */
-    private static final String             CAT_COL_FOREIGN_NAME                = "ForeignName";
+    private static final String CAT_COL_FOREIGN_NAME = "ForeignName";
     /**
      * System catalog column name of the remote connection name
      */
-    private static final String             CAT_COL_CONNECT_NAME                = "Connect";
+    private static final String CAT_COL_CONNECT_NAME = "Connect";
 
     /**
      * top-level parentid for a database
      */
-    private static final int                DB_PARENT_ID                        = 0xF000000;
+    private static final int DB_PARENT_ID = 0xF000000;
 
     /**
      * the maximum size of any of the included "empty db" resources
      */
-    private static final long               MAX_SIZE_EMPTY_DB                   = 440000L;
+    private static final long MAX_SIZE_EMPTY_DB = 440000L;
 
     /**
      * this object is a "system" object
      */
-    static final int                        SYSTEM_OBJECT_FLAG                  = 0x80000000;
+    static final int        SYSTEM_OBJECT_FLAG     = 0x80000000;
     /**
      * this object is another type of "system" object
      */
-    static final int                        ALT_SYSTEM_OBJECT_FLAG              = 0x02;
+    static final int        ALT_SYSTEM_OBJECT_FLAG = 0x02;
     /**
      * this object is hidden
      */
-    public static final int                 HIDDEN_OBJECT_FLAG                  = 0x08;
+    public static final int HIDDEN_OBJECT_FLAG     = 0x08;
     /**
      * all flags which seem to indicate some type of system object
      */
-    static final int                        SYSTEM_OBJECT_FLAGS                 = SYSTEM_OBJECT_FLAG | ALT_SYSTEM_OBJECT_FLAG;
+    static final int        SYSTEM_OBJECT_FLAGS    = SYSTEM_OBJECT_FLAG | ALT_SYSTEM_OBJECT_FLAG;
 
     /**
      * read-only channel access mode
      */
     @SuppressWarnings("MutablePublicArray") // only passed to FileChannel.open, never modified
-    public static final OpenOption[]        RO_CHANNEL_OPTS                     = {StandardOpenOption.READ};
+    public static final OpenOption[] RO_CHANNEL_OPTS  = {StandardOpenOption.READ};
     /**
      * read/write channel access mode for existing files
      */
     @SuppressWarnings("MutablePublicArray") // only passed to FileChannel.open, never modified
-    public static final OpenOption[]        RW_CHANNEL_OPTS                     = {StandardOpenOption.READ, StandardOpenOption.WRITE};
+    public static final OpenOption[] RW_CHANNEL_OPTS  = {StandardOpenOption.READ, StandardOpenOption.WRITE};
     /**
      * read/write/create channel access mode for new files
      */
     @SuppressWarnings("MutablePublicArray") // only passed to FileChannel.open, never modified
-    public static final OpenOption[]        RWC_CHANNEL_OPTS                    = {StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.CREATE};
+    public static final OpenOption[] RWC_CHANNEL_OPTS = {StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.CREATE};
 
     /**
      * Name of the system object that is the parent of all tables
      */
-    private static final String             SYSTEM_OBJECT_NAME_TABLES           = "Tables";
+    private static final String SYSTEM_OBJECT_NAME_TABLES        = "Tables";
     /**
      * Name of the system object that is the parent of all databases
      */
-    private static final String             SYSTEM_OBJECT_NAME_DATABASES        = "Databases";
+    private static final String SYSTEM_OBJECT_NAME_DATABASES     = "Databases";
     /**
      * Name of the system object that is the parent of all relationships
      */
-    private static final String             SYSTEM_OBJECT_NAME_RELATIONSHIPS    = "Relationships";
+    private static final String SYSTEM_OBJECT_NAME_RELATIONSHIPS = "Relationships";
     /**
      * Name of the table that contains system access control entries
      */
-    private static final String             TABLE_SYSTEM_ACES                   = "MSysACEs";
+    private static final String TABLE_SYSTEM_ACES                = "MSysACEs";
     /**
      * Name of the table that contains table relationships
      */
-    private static final String             TABLE_SYSTEM_RELATIONSHIPS          = "MSysRelationships";
+    private static final String TABLE_SYSTEM_RELATIONSHIPS       = "MSysRelationships";
     /**
      * Name of the table that contains queries
      */
-    private static final String             TABLE_SYSTEM_QUERIES                = "MSysQueries";
+    private static final String TABLE_SYSTEM_QUERIES             = "MSysQueries";
     /**
      * Name of the table that contains complex type information
      */
-    private static final String             TABLE_SYSTEM_COMPLEX_COLS           = "MSysComplexColumns";
+    private static final String TABLE_SYSTEM_COMPLEX_COLS        = "MSysComplexColumns";
     /**
      * Name of the main database properties object
      */
-    private static final String             OBJECT_NAME_DB_PROPS                = "MSysDb";
+    private static final String OBJECT_NAME_DB_PROPS             = "MSysDb";
     /**
      * Name of the summary properties object
      */
-    private static final String             OBJECT_NAME_SUMMARY_PROPS           = "SummaryInfo";
+    private static final String OBJECT_NAME_SUMMARY_PROPS        = "SummaryInfo";
     /**
      * Name of the user-defined properties object
      */
-    private static final String             OBJECT_NAME_USERDEF_PROPS           = "UserDefined";
+    private static final String OBJECT_NAME_USERDEF_PROPS        = "UserDefined";
     /**
      * System object type for table definitions
      */
-    static final Short                      TYPE_TABLE                          = 1;
+    static final Short          TYPE_TABLE                       = 1;
     /**
      * System object type for linked odbc tables
      */
-    private static final Short              TYPE_LINKED_ODBC_TABLE              = 4;
+    private static final Short  TYPE_LINKED_ODBC_TABLE           = 4;
     /**
      * System object type for query definitions
      */
-    private static final Short              TYPE_QUERY                          = 5;
+    private static final Short  TYPE_QUERY                       = 5;
     /**
      * System object type for linked table definitions
      */
-    private static final Short              TYPE_LINKED_TABLE                   = 6;
+    private static final Short  TYPE_LINKED_TABLE                = 6;
     /**
      * System object type for relationships
      */
-    private static final Short              TYPE_RELATIONSHIP                   = 8;
+    private static final Short  TYPE_RELATIONSHIP                = 8;
 
     /**
      * max number of table lookups to cache
      */
-    private static final int                MAX_CACHED_LOOKUP_TABLES            = 50;
+    private static final int MAX_CACHED_LOOKUP_TABLES = 50;
 
     /**
      * the columns to read when reading system catalog normally
@@ -363,185 +363,185 @@ public class DatabaseImpl implements Database, DateTimeContext {
     /**
      * regex matching characters which are invalid in identifier names
      */
-    private static final Pattern            INVALID_IDENTIFIER_CHARS            = Pattern.compile("[\\p{Cntrl}.!`\\]\\[]");
+    private static final Pattern INVALID_IDENTIFIER_CHARS = Pattern.compile("[\\p{Cntrl}.!`\\]\\[]");
 
     /**
      * regex to match a password in an ODBC string
      */
-    private static final Pattern            ODBC_PWD_PATTERN                    = Pattern.compile("\\bPWD=[^;]+");
+    private static final Pattern ODBC_PWD_PATTERN = Pattern.compile("\\bPWD=[^;]+");
 
     /**
      * the File of the database
      */
-    private final Path                      mfile;
+    private final Path                   mfile;
     /**
      * the simple name of the database
      */
-    private final String                    mname;
+    private final String                 mname;
     /**
      * whether or not this db is read-only
      */
-    private final boolean                   mreadOnly;
+    private final boolean                mreadOnly;
     /**
      * Buffer to hold database pages
      */
-    private ByteBuffer                      mbuffer;
+    private ByteBuffer                   mbuffer;
     /**
      * ID of the Tables system object
      */
-    private Integer                         mtableParentId;
+    private Integer                      mtableParentId;
     /**
      * Format that the containing database is in
      */
-    private final JetFormat                 mformat;
+    private final JetFormat              mformat;
     /**
      * Cache map of UPPERCASE table names to page numbers containing their definition and their stored table name (max size MAX_CACHED_LOOKUP_TABLES).
      */
-    private final Map<String, TableInfo>    mtableLookup                        = new SimpleCache<>(MAX_CACHED_LOOKUP_TABLES);
+    private final Map<String, TableInfo> mtableLookup           = new SimpleCache<>(MAX_CACHED_LOOKUP_TABLES);
     /**
      * set of table names as stored in the mdb file, created on demand
      */
-    private Set<String>                     mtableNames;
+    private Set<String>                  mtableNames;
     /**
      * Reads and writes database pages
      */
-    private final PageChannel               mpageChannel;
+    private final PageChannel            mpageChannel;
     /**
      * System catalog table
      */
-    private TableImpl                       msystemCatalog;
+    private TableImpl                    msystemCatalog;
     /**
      * utility table finder
      */
-    private TableFinder                     mtableFinder;
+    private TableFinder                  mtableFinder;
     /**
      * System access control entries table (initialized on first use)
      */
-    private TableImpl                       maccessControlEntries;
+    private TableImpl                    maccessControlEntries;
     /**
      * ID of the Relationships system object
      */
-    private Integer                         mrelParentId;
+    private Integer                      mrelParentId;
     /**
      * SIDs to use for the ACEs added for new relationships
      */
-    private final List<byte[]>              mnewRelSIDs                         = new ArrayList<>();
+    private final List<byte[]>           mnewRelSIDs            = new ArrayList<>();
     /**
      * System relationships table (initialized on first use)
      */
-    private TableImpl                       mrelationships;
+    private TableImpl                    mrelationships;
     /**
      * System queries table (initialized on first use)
      */
-    private TableImpl                       mqueries;
+    private TableImpl                    mqueries;
     /**
      * System complex columns table (initialized on first use)
      */
-    private TableImpl                       mcomplexCols;
+    private TableImpl                    mcomplexCols;
     /**
      * SIDs to use for the ACEs added for new tables
      */
-    private final List<byte[]>              mnewTableSIDs                       = new ArrayList<>();
+    private final List<byte[]>           mnewTableSIDs          = new ArrayList<>();
     /**
      * optional error handler to use when row errors are encountered
      */
-    private ErrorHandler                    mdbErrorHandler;
+    private ErrorHandler                 mdbErrorHandler;
     /**
      * the file format of the database
      */
-    private FileFormat                      mfileFormat;
+    private FileFormat                   mfileFormat;
     /**
      * charset to use when handling text
      */
-    private Charset                         mcharset;
+    private Charset                      mcharset;
     /**
      * timezone to use when handling dates
      */
-    private TimeZone                        mtimeZone;
+    private TimeZone                     mtimeZone;
     /**
      * zoneId to use when handling dates
      */
-    private ZoneId                          mzoneId;
+    private ZoneId                       mzoneId;
     /**
      * language sort order to be used for textual columns
      */
-    private ColumnImpl.SortOrder            mdefaultSortOrder;
+    private ColumnImpl.SortOrder         mdefaultSortOrder;
     /**
      * default code page to be used for textual columns (in some dbs)
      */
-    private Short                           mdefaultCodePage;
+    private Short                        mdefaultCodePage;
     /**
      * the ordering used for table columns
      */
-    private Table.ColumnOrder               mcolumnOrder;
+    private Table.ColumnOrder            mcolumnOrder;
     /**
      * whether or not enforcement of foreign-keys is enabled
      */
-    private boolean                         menforceForeignKeys;
+    private boolean                      menforceForeignKeys;
     /**
      * whether or not auto numbers can be directly inserted by the user
      */
-    private boolean                         mallowAutoNumInsert;
+    private boolean                      mallowAutoNumInsert;
     /**
      * whether or not to evaluate expressions
      */
-    private boolean                         mevaluateExpressions;
+    private boolean                      mevaluateExpressions;
     /**
      * whether or not to allow writing indexes with unsupported sort orders
      */
-    private boolean                         mwriteBrokenIndex;
+    private boolean                      mwriteBrokenIndex;
     /**
      * factory for ColumnValidators
      */
-    private ColumnValidatorFactory          mvalidatorFactory                   = SimpleColumnValidatorFactory.INSTANCE;
+    private ColumnValidatorFactory       mvalidatorFactory      = SimpleColumnValidatorFactory.INSTANCE;
     /**
      * cache of in-use tables (or table definitions)
      */
-    private final TableCache                mtableCache                         = new TableCache();
+    private final TableCache             mtableCache            = new TableCache();
     /**
      * handler for reading/writing properties
      */
-    private PropertyMaps.Handler            mpropsHandler;
+    private PropertyMaps.Handler         mpropsHandler;
     /**
      * ID of the Databases system object
      */
-    private Integer                         mdbParentId;
+    private Integer                      mdbParentId;
     /**
      * owner of objects we create
      */
-    private byte[]                          mnewObjOwner;
+    private byte[]                       mnewObjOwner;
     /**
      * core database properties
      */
-    private PropertyMaps                    mdbPropMaps;
+    private PropertyMaps                 mdbPropMaps;
     /**
      * summary properties
      */
-    private PropertyMaps                    msummaryPropMaps;
+    private PropertyMaps                 msummaryPropMaps;
     /**
      * user-defined properties
      */
-    private PropertyMaps                    muserDefPropMaps;
+    private PropertyMaps                 muserDefPropMaps;
     /**
      * linked table resolver
      */
-    private LinkResolver                    mlinkResolver;
+    private LinkResolver                 mlinkResolver;
     /**
      * any linked databases which have been opened
      */
-    private Map<String, Database>           mlinkedDbs;
+    private Map<String, Database>        mlinkedDbs;
     /**
      * shared state used when enforcing foreign keys
      */
-    private final FKEnforcer.SharedState    mfkEnforcerSharedState              = FKEnforcer.initSharedState();
+    private final FKEnforcer.SharedState mfkEnforcerSharedState = FKEnforcer.initSharedState();
     /**
      * shared context for evaluating expressions
      */
-    private DBEvalContext                   mevalCtx;
+    private DBEvalContext                mevalCtx;
     /**
      * factory for the appropriate date/time type
      */
-    private ColumnImpl.DateTimeFactory      dtf;
+    private ColumnImpl.DateTimeFactory   dtf;
 
     /**
      * Id of the "Databases" container object in the system catalog, resolved dynamically during
@@ -550,7 +550,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
      * because Turkish-collation databases may use a different catalog root id.
      * {@code null} for normal databases.
      */
-    private Integer                         dynamicDbParentId;
+    private Integer dynamicDbParentId;
 
     /**
      * ParentId of {@code MSysObjects} itself within the system catalog, resolved during
@@ -559,7 +559,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
      * of {@link #mtableParentId} (which only covers user tables).
      * {@code null} for normal databases where the index-based {@link DefaultTableFinder} is used.
      */
-    private Integer                         msysParentId;
+    private Integer msysParentId;
 
     /**
      * Open an existing Database. If the existing file is not writeable or the readOnly flag is {@code true}, the file will be opened read-only.
@@ -576,7 +576,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
      */
     @SuppressWarnings("PMD.UseTryWithResources")
     public static DatabaseImpl open(Path mdbFile, boolean readOnly, FileChannel channel, boolean autoSync, Charset charset, TimeZone timeZone, CodecProvider provider, boolean ignoreSystemCatalogIndex)
-        throws IOException {
+            throws IOException {
 
         boolean closeChannel = false;
         if (channel == null) {
@@ -706,7 +706,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
      */
     @SuppressWarnings("this-escape")
     protected DatabaseImpl(Path file, FileChannel channel, boolean closeChannel, boolean autoSync, FileFormat fileFormat, Charset charset, TimeZone timeZone, CodecProvider provider, boolean readOnly,
-        boolean ignoreSystemCatalogIndex) throws IOException {
+            boolean ignoreSystemCatalogIndex) throws IOException {
         mfile = file;
         mname = getName(file);
         mreadOnly = readOnly;
@@ -1243,7 +1243,7 @@ public class DatabaseImpl implements Database, DateTimeContext {
                 for (Row row : CursorImpl.createCursor(msystemCatalog).newIterable().withColumnNames(SYSTEM_CATALOG_COLUMNS)) {
                     LOGGER.log(Level.WARNING, withErrorContext(
                         "MSysObjects row during failure scan: name=" + row.getString(CAT_COL_NAME)
-                        + ", parentId=" + row.getInt(CAT_COL_PARENT_ID)));
+                            + ", parentId=" + row.getInt(CAT_COL_PARENT_ID)));
                 }
             }
             throw new IOException(withErrorContext("Did not find required parent table id"));

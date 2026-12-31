@@ -35,7 +35,7 @@ public class CaseInsensitiveColumnMatcher implements ColumnMatcher {
 
     @Override
     public boolean matches(Table table, String columnName, Object value1,
-        Object value2) {
+            Object value2) {
         if (!table.getColumn(columnName).getType().isTextual()) {
             // use simple equality
             return SimpleColumnMatcher.INSTANCE.matches(table, columnName,

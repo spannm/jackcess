@@ -288,7 +288,8 @@ final class IndexCodesTest extends AbstractBaseTest {
     //
     //////
 
-    @Test @Disabled
+    @Test
+    @Disabled
     void createIsoFile() throws Exception {
         try (Database db = createDbMem(FileFormat.V2000, true)) {
             Table t = new TableBuilder("test").addColumn(new ColumnBuilder("row", DataType.TEXT)).addColumn(new ColumnBuilder("data", DataType.TEXT)).toTable(db);
@@ -300,7 +301,8 @@ final class IndexCodesTest extends AbstractBaseTest {
         }
     }
 
-    @Test @Disabled
+    @Test
+    @Disabled
     void createAltIsoFile() throws Exception {
         try (Database db = TestUtil.openCopy(FileFormat.V2000, new File("/tmp/test_ind.mdb"), true)) {
             Table t = db.getTable("Table1");
@@ -313,7 +315,8 @@ final class IndexCodesTest extends AbstractBaseTest {
     }
 
     @SuppressWarnings("unused")
-    @Test @Disabled
+    @Test
+    @Disabled
     void writeAllCodesMdb() throws Exception {
         try (Database db = createDbMem(FileFormat.V2000, true)) {
             Table t = new TableBuilder("Table5").addColumn(new ColumnBuilder("name", DataType.TEXT)).addColumn(new ColumnBuilder("data", DataType.TEXT)).toTable(db);
@@ -411,7 +414,8 @@ final class IndexCodesTest extends AbstractBaseTest {
         }
     }
 
-    @Test @Disabled
+    @Test
+    @Disabled
     void reverseIsoMdb2010() throws Exception {
         try (Database db = TestUtil.openDb(FileFormat.V2010, new File("/data2/jackcess_test/testAllIndexCodes3_2010.accdb"))) {
             Table t = db.getTable("Table1");
@@ -573,7 +577,8 @@ final class IndexCodesTest extends AbstractBaseTest {
         }
     }
 
-    @Test @Disabled
+    @Test
+    @Disabled
     void reverseIsoMdb() throws Exception {
         try (Database db = TestUtil.openDb(FileFormat.V2000, new File("/data2/jackcess_test/testAllIndexCodes3.mdb"))) {
             Table t = db.getTable("Table1");
@@ -763,7 +768,7 @@ final class IndexCodesTest extends AbstractBaseTest {
     }
 
     private static void handleInternational2Entry(String inlineCodes, String entryCodes, String crazyCodes, char c, Map<Character, String[]> inatInlineCodes, Map<Character, String[]> inatExtraCodes,
-        Map<Character, String[]> inatCrazyCodes) {
+            Map<Character, String[]> inatCrazyCodes) {
         inatInlineCodes.put(c, inlineCodes.trim().split(" "));
         if (entryCodes != null) {
             inatExtraCodes.put(c, entryCodes.trim().split(" "));

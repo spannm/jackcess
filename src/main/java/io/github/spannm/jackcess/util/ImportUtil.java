@@ -47,7 +47,7 @@ public final class ImportUtil {
     private static final int COPY_TABLE_BATCH_SIZE = 200;
 
     /** the platform line separator */
-    static final String      LINE_SEPARATOR        = System.lineSeparator();
+    static final String LINE_SEPARATOR = System.lineSeparator();
 
     private ImportUtil() {
     }
@@ -102,7 +102,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importResultSet(ResultSet source, Database db,
-        String name) throws SQLException, IOException {
+            String name) throws SQLException, IOException {
         return importResultSet(source, db, name, SimpleImportFilter.INSTANCE);
     }
 
@@ -121,7 +121,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importResultSet(ResultSet source, Database db,
-        String name, ImportFilter filter) throws SQLException, IOException {
+            String name, ImportFilter filter) throws SQLException, IOException {
         return importResultSet(source, db, name, filter, false);
     }
 
@@ -139,8 +139,8 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importResultSet(ResultSet source, Database db,
-        String name, ImportFilter filter,
-        boolean useExistingTable) throws SQLException, IOException {
+            String name, ImportFilter filter,
+            boolean useExistingTable) throws SQLException, IOException {
         ResultSetMetaData md = source.getMetaData();
 
         name = TableBuilder.escapeIdentifier(name);
@@ -190,7 +190,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importFile(File f, Database db, String name,
-        String delim) throws IOException {
+            String delim) throws IOException {
         return importFile(f, db, name, delim, SimpleImportFilter.INSTANCE);
     }
 
@@ -210,7 +210,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importFile(File f, Database db, String name,
-        String delim, ImportFilter filter) throws IOException {
+            String delim, ImportFilter filter) throws IOException {
         return importFile(f, db, name, delim, ExportUtil.DEFAULT_QUOTE_CHAR,
             filter, false);
     }
@@ -235,9 +235,9 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importFile(File f, Database db, String name,
-        String delim, char quote,
-        ImportFilter filter,
-        boolean useExistingTable) throws IOException {
+            String delim, char quote,
+            ImportFilter filter,
+            boolean useExistingTable) throws IOException {
         return importFile(f, db, name, delim, quote, filter, useExistingTable, true);
     }
 
@@ -261,7 +261,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importFile(File f, Database db, String name, String delim, char quote,
-        ImportFilter filter, boolean useExistingTable, boolean header) throws IOException {
+            ImportFilter filter, boolean useExistingTable, boolean header) throws IOException {
 
         try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(f), Charset.defaultCharset()))) {
             return importReader(in, db, name, delim, quote, filter, useExistingTable, header);
@@ -283,7 +283,7 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importReader(BufferedReader in, Database db,
-        String name, String delim) throws IOException {
+            String name, String delim) throws IOException {
         return importReader(in, db, name, delim, SimpleImportFilter.INSTANCE);
     }
 
@@ -303,8 +303,8 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importReader(BufferedReader in, Database db,
-        String name, String delim,
-        ImportFilter filter) throws IOException {
+            String name, String delim,
+            ImportFilter filter) throws IOException {
         return importReader(in, db, name, delim, filter, false);
     }
 
@@ -325,9 +325,9 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importReader(BufferedReader in, Database db,
-        String name, String delim,
-        ImportFilter filter,
-        boolean useExistingTable) throws IOException {
+            String name, String delim,
+            ImportFilter filter,
+            boolean useExistingTable) throws IOException {
         return importReader(in, db, name, delim, ExportUtil.DEFAULT_QUOTE_CHAR,
             filter, useExistingTable);
     }
@@ -350,9 +350,9 @@ public final class ImportUtil {
      * @see Builder
      */
     public static String importReader(BufferedReader in, Database db,
-        String name, String delim, char quote,
-        ImportFilter filter,
-        boolean useExistingTable) throws IOException {
+            String name, String delim, char quote,
+            ImportFilter filter,
+            boolean useExistingTable) throws IOException {
         return importReader(in, db, name, delim, quote, filter, useExistingTable,
             true);
     }
@@ -371,7 +371,7 @@ public final class ImportUtil {
      * @return the name of the imported table
      */
     public static String importReader(BufferedReader in, Database db, String name, String delim,
-        char quote, ImportFilter filter, boolean useExistingTable, boolean header) throws IOException {
+            char quote, ImportFilter filter, boolean useExistingTable, boolean header) throws IOException {
 
         String line = in.readLine();
         if (StringUtil.isBlank(line)) {
@@ -433,7 +433,7 @@ public final class ImportUtil {
      * spanning newlines.
      */
     private static Object[] splitLine(String line, Pattern delim, char quote,
-        BufferedReader in, int numColumns) throws IOException {
+            BufferedReader in, int numColumns) throws IOException {
         List<String> tokens = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         Matcher m = delim.matcher(line);
@@ -508,7 +508,7 @@ public final class ImportUtil {
      * Returns a new table with a unique name and the given table definition.
      */
     private static Table createUniqueTable(Database db, String name, List<ColumnBuilder> columns,
-        ResultSetMetaData md, ImportFilter filter) throws IOException {
+            ResultSetMetaData md, ImportFilter filter) throws IOException {
         // otherwise, find unique name and create new table
         String baseName = name;
         int counter = 2;
@@ -583,7 +583,7 @@ public final class ImportUtil {
          * @see ImportUtil#importResultSet(ResultSet,Database,String,ImportFilter,boolean)
          */
         public String importResultSet(ResultSet source)
-            throws SQLException, IOException {
+                throws SQLException, IOException {
             return ImportUtil.importResultSet(source, db, tableName, filter,
                 useExistingTable);
         }

@@ -41,14 +41,14 @@ final class FKEnforcer {
     // fk constraints always work with indexes, which are always case-insensitive
     private static final ColumnMatcher MATCHER = CaseInsensitiveColumnMatcher.INSTANCE;
 
-    private final TableImpl            table;
-    private List<ColumnImpl>           cols;
-    private List<Joiner>               primaryJoinersChkUp;
-    private List<Joiner>               primaryJoinersChkDel;
-    private List<Joiner>               primaryJoinersDoUp;
-    private List<Joiner>               primaryJoinersDoDel;
-    private List<Joiner>               primaryJoinersDoNull;
-    private List<Joiner>               secondaryJoiners;
+    private final TableImpl  table;
+    private List<ColumnImpl> cols;
+    private List<Joiner>     primaryJoinersChkUp;
+    private List<Joiner>     primaryJoinersChkDel;
+    private List<Joiner>     primaryJoinersDoUp;
+    private List<Joiner>     primaryJoinersDoDel;
+    private List<Joiner>     primaryJoinersDoNull;
+    private List<Joiner>     secondaryJoiners;
 
     FKEnforcer(TableImpl table) {
         this.table = table;

@@ -42,15 +42,15 @@ import java.util.List;
  * @see TableBuilder
  */
 public class RelationshipBuilder {
-    private static final int   JOIN_FLAGS = RelationshipImpl.LEFT_OUTER_JOIN_FLAG | RelationshipImpl.RIGHT_OUTER_JOIN_FLAG;
+    private static final int JOIN_FLAGS = RelationshipImpl.LEFT_OUTER_JOIN_FLAG | RelationshipImpl.RIGHT_OUTER_JOIN_FLAG;
 
     /** relationship flags (default to "don't enforce") */
-    private int                flags     = RelationshipImpl.NO_REFERENTIAL_INTEGRITY_FLAG;
+    private int                flags    = RelationshipImpl.NO_REFERENTIAL_INTEGRITY_FLAG;
     private final String       fromTable;
     private final String       toTable;
-    private final List<String> fromCols  = new ArrayList<>();
-    private final List<String> toCols    = new ArrayList<>();
-    private String             name      = null;
+    private final List<String> fromCols = new ArrayList<>();
+    private final List<String> toCols   = new ArrayList<>();
+    private String             name     = null;
 
     public RelationshipBuilder(Table fromTable, Table toTable) {
         this(fromTable.getName(), toTable.getName());

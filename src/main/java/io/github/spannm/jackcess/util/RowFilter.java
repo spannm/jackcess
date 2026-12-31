@@ -72,7 +72,7 @@ public abstract class RowFilter implements Predicate<Row> {
      */
     @SuppressWarnings({"unchecked", "AmbiguousMethodReference"}) // see the instance apply()
     public static Iterable<Row> apply(RowFilter rowFilter,
-        Iterable<? extends Row> iterable) {
+            Iterable<? extends Row> iterable) {
         return rowFilter != null ? rowFilter.apply(iterable) : (Iterable<Row>) iterable;
     }
 
@@ -158,7 +158,7 @@ public abstract class RowFilter implements Predicate<Row> {
         public Iterator<Row> iterator() {
             return new Iterator<Row>() {
                 private final Iterator<? extends Row> iter = iterable.iterator();
-                private Row                            next;
+                private Row                           next;
 
                 @Override
                 public boolean hasNext() {

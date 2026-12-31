@@ -78,15 +78,15 @@ final class CustomLinkResolverTest extends AbstractBaseTest {
 
         @Override
         protected Object loadCustomFile(
-            Database linkerDb, String linkeeFileName) {
+                Database linkerDb, String linkeeFileName) {
             return "testFile1.txt".equals(linkeeFileName)
                 || "testFile2.txt".equals(linkeeFileName) ? linkeeFileName : null;
         }
 
         @Override
         protected boolean loadCustomTable(
-            Database tempDb, Object customFile, String tableName)
-            throws IOException {
+                Database tempDb, Object customFile, String tableName)
+                throws IOException {
             if ("Table1".equals(tableName)) {
 
                 assertThat(customFile).isEqualTo("testFile1.txt");
@@ -126,7 +126,7 @@ final class CustomLinkResolverTest extends AbstractBaseTest {
 
         @Override
         protected Database createTempDb(Object customFile, FileFormat format,
-            boolean inMemory, Path tempDir, boolean readOnly) throws IOException {
+                boolean inMemory, Path tempDir, boolean readOnly) throws IOException {
             inMemory = "testFile1.txt".equals(customFile);
             return super.createTempDb(customFile, format, inMemory, tempDir, readOnly);
         }

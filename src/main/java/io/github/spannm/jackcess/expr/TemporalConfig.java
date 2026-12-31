@@ -27,17 +27,17 @@ import java.util.Locale;
  * other locales can utilize custom implementations of TemporalConfig in order to evaluate expressions correctly.
  */
 public class TemporalConfig {
-    public static final String         US_DATE_FORMAT           = "M/d[/uuuu]";
-    public static final String         US_TIME_FORMAT_12_FORMAT = "h:mm:ss a";
-    public static final String         US_TIME_FORMAT_24_FORMAT = "H:mm:ss";
-    public static final String         US_LONG_DATE_FORMAT      = "EEEE, MMMM dd, uuuu";
+    public static final String US_DATE_FORMAT           = "M/d[/uuuu]";
+    public static final String US_TIME_FORMAT_12_FORMAT = "h:mm:ss a";
+    public static final String US_TIME_FORMAT_24_FORMAT = "H:mm:ss";
+    public static final String US_LONG_DATE_FORMAT      = "EEEE, MMMM dd, uuuu";
 
-    public static final String         MEDIUM_DATE_FORMAT       = "dd-MMM-uu";
-    public static final String         MEDIUM_TIME_FORMAT       = "hh:mm a";
-    public static final String         SHORT_TIME_FORMAT        = "HH:mm";
+    public static final String MEDIUM_DATE_FORMAT = "dd-MMM-uu";
+    public static final String MEDIUM_TIME_FORMAT = "hh:mm a";
+    public static final String SHORT_TIME_FORMAT  = "HH:mm";
 
     /** default implementation which is configured for the US locale */
-    public static final TemporalConfig US_TEMPORAL_CONFIG       = new TemporalConfig(US_DATE_FORMAT, US_LONG_DATE_FORMAT, US_TIME_FORMAT_12_FORMAT, US_TIME_FORMAT_24_FORMAT, '/', ':', Locale.US);
+    public static final TemporalConfig US_TEMPORAL_CONFIG = new TemporalConfig(US_DATE_FORMAT, US_LONG_DATE_FORMAT, US_TIME_FORMAT_12_FORMAT, US_TIME_FORMAT_24_FORMAT, '/', ':', Locale.US);
 
     public enum Type {
         DATE,

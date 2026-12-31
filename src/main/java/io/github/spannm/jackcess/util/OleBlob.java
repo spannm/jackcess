@@ -195,7 +195,7 @@ public interface OleBlob extends Blob, Closeable {
      * within the access database (but the original file source path can also be found at {@link #getFilePath}).
      */
     interface SimplePackageContent
-        extends PackageContent, EmbeddedContent {
+            extends PackageContent, EmbeddedContent {
         String getFileName();
 
         String getFilePath();
@@ -213,7 +213,7 @@ public interface OleBlob extends Blob, Closeable {
      * content will be returned as OtherContent.
      */
     interface CompoundContent extends PackageContent, EmbeddedContent,
-        Iterable<CompoundContent.Entry> {
+            Iterable<CompoundContent.Entry> {
         Entry getEntry(String entryName) throws IOException;
 
         boolean hasContentsEntry() throws IOException;
@@ -256,15 +256,15 @@ public interface OleBlob extends Blob, Closeable {
         public static final String PACKAGE_PRETTY_NAME = "Packager Shell Object";
         public static final String PACKAGE_TYPE_NAME   = "Package";
 
-        private ContentType        type;
-        private byte[]             bytes;
-        private InputStream        stream;
-        private long               contentLen;
-        private String             fileName;
-        private String             filePath;
-        private String             prettyName;
-        private String             className;
-        private String             typeName;
+        private ContentType type;
+        private byte[]      bytes;
+        private InputStream stream;
+        private long        contentLen;
+        private String      fileName;
+        private String      filePath;
+        private String      prettyName;
+        private String      className;
+        private String      typeName;
 
         public ContentType getType() {
             return type;

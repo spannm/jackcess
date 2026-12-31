@@ -71,19 +71,19 @@ final class ColumnFormatterTest extends AbstractBaseTest {
             }
 
             assertThat(found).isEqualTo(Arrays.asList(
-                    "FOxxOBAR", "3.7E+1", "$0.03",
-                    "37xx", "4.5E+3", "$4,500.00",
-                    "FOxxOBARBAZ", "-3.7E+1", "($37.13)",
-                    "", "", ""));
+                "FOxxOBAR", "3.7E+1", "$0.03",
+                "37xx", "4.5E+3", "$4,500.00",
+                "FOxxOBARBAZ", "-3.7E+1", "($37.13)",
+                "", "", ""));
 
             d1Fmt.setFormatString("Scientific");
             d2Fmt.setFormatString(null);
             d3Fmt.setFormatString("General Date");
 
             assertThat(t.getColumn("data1").getProperties()
-                    .getValue(PropertyMap.FORMAT_PROP)).isEqualTo("Scientific");
+                .getValue(PropertyMap.FORMAT_PROP)).isEqualTo("Scientific");
             assertThat(t.getColumn("data3").getProperties()
-                    .getValue(PropertyMap.FORMAT_PROP)).isEqualTo("General Date");
+                .getValue(PropertyMap.FORMAT_PROP)).isEqualTo("General Date");
 
             found = new ArrayList<>();
             for (Row r : t) {
@@ -93,10 +93,10 @@ final class ColumnFormatterTest extends AbstractBaseTest {
             }
 
             assertThat(found).isEqualTo(Arrays.asList(
-                    "foobar", "37", "12:43:12 AM",
-                    "3.70E+1", "4500", "4/26/1912",
-                    "foobarbaz", "-37", "11/23/1899 3:07:12 AM",
-                    "", "", ""));
+                "foobar", "37", "12:43:12 AM",
+                "3.70E+1", "4500", "4/26/1912",
+                "foobarbaz", "-37", "11/23/1899 3:07:12 AM",
+                "", "", ""));
         }
     }
 }

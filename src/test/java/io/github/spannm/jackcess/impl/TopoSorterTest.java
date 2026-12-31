@@ -84,8 +84,8 @@ final class TopoSorterTest extends AbstractBaseTest {
     }
 
     private static void doTopoTest(List<String> original,
-        List<String> expected,
-        String... descs) {
+            List<String> expected,
+            String... descs) {
 
         List<String> values = new ArrayList<>(original);
 

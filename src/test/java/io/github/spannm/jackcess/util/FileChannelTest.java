@@ -57,7 +57,7 @@ final class FileChannelTest extends AbstractBaseTest {
 
             ByteBuffer buf2 = ByteBuffer.allocate(2);
             ByteBuffer buf3 = ByteBuffer.allocate(2);
-            assertThat(ch.read(new ByteBuffer[]{buf2, buf3}, 0, 2)).isEqualTo(4L);
+            assertThat(ch.read(new ByteBuffer[] {buf2, buf3}, 0, 2)).isEqualTo(4L);
 
             ByteBuffer posBuf = ByteBuffer.allocate(2);
             assertThat(ch.read(posBuf, 0L)).isEqualTo(2);
@@ -115,15 +115,15 @@ final class FileChannelTest extends AbstractBaseTest {
         try (MemFileChannel ch = MemFileChannel.newChannel()) {
             ByteBuffer b1 = ByteBuffer.wrap(DATA, 0, 8);
             ByteBuffer b2 = ByteBuffer.wrap(DATA, 8, 8);
-            assertThat(ch.write(new ByteBuffer[]{b1, b2}, 0, 2)).isEqualTo(DATA.length);
+            assertThat(ch.write(new ByteBuffer[] {b1, b2}, 0, 2)).isEqualTo(DATA.length);
 
             ch.position(0L);
             ByteBuffer d1 = ByteBuffer.allocate(8);
             ByteBuffer d2 = ByteBuffer.allocate(8);
-            assertThat(ch.read(new ByteBuffer[]{d1, d2}, 0, 2)).isEqualTo(DATA.length);
+            assertThat(ch.read(new ByteBuffer[] {d1, d2}, 0, 2)).isEqualTo(DATA.length);
 
             // reading past the end
-            assertThat(ch.read(new ByteBuffer[]{ByteBuffer.allocate(4)}, 0, 1)).isEqualTo(-1L);
+            assertThat(ch.read(new ByteBuffer[] {ByteBuffer.allocate(4)}, 0, 1)).isEqualTo(-1L);
 
             // transfer from a position beyond the end yields nothing
             try (MemFileChannel target = MemFileChannel.newChannel()) {

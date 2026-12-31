@@ -30,41 +30,41 @@ import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 public final class ValueSupport {
-    public static final Value NULL_VAL           = new BaseValue() {
-                                                     @Override
-                                                     public boolean isNull() {
-                                                         return true;
-                                                     }
+    public static final Value NULL_VAL = new BaseValue() {
+        @Override
+        public boolean isNull() {
+            return true;
+        }
 
-                                                     @Override
-                                                     public Type getType() {
-                                                         return Type.NULL;
-                                                     }
+        @Override
+        public Type getType() {
+            return Type.NULL;
+        }
 
-                                                     @Override
-                                                     public Object get() {
-                                                         return null;
-                                                     }
-                                                 };
+        @Override
+        public Object get() {
+            return null;
+        }
+    };
     // access seems to like -1 for true and 0 for false (boolean values are
     // basically an illusion)
-    public static final Value TRUE_VAL           = new LongValue(-1);
-    public static final Value FALSE_VAL          = new LongValue(0);
-    public static final Value EMPTY_STR_VAL      = new StringValue("");
-    public static final Value ZERO_VAL           = FALSE_VAL;
-    public static final Value NEG_ONE_VAL        = TRUE_VAL;
-    public static final Value ONE_VAL            = new LongValue(1);
-    public static final Value ZERO_D_VAL         = new DoubleValue(0d);
+    public static final Value TRUE_VAL      = new LongValue(-1);
+    public static final Value FALSE_VAL     = new LongValue(0);
+    public static final Value EMPTY_STR_VAL = new StringValue("");
+    public static final Value ZERO_VAL      = FALSE_VAL;
+    public static final Value NEG_ONE_VAL   = TRUE_VAL;
+    public static final Value ONE_VAL       = new LongValue(1);
+    public static final Value ZERO_D_VAL    = new DoubleValue(0d);
 
-    static final char         NUMBER_BASE_PREFIX = '&';
-    static final Pattern      OCTAL_PAT          =
+    static final char    NUMBER_BASE_PREFIX = '&';
+    static final Pattern OCTAL_PAT          =
         Pattern.compile("^" + NUMBER_BASE_PREFIX + "[oO][0-7]+");
-    static final Pattern      HEX_PAT            =
+    static final Pattern HEX_PAT            =
         Pattern.compile("^" + NUMBER_BASE_PREFIX + "[hH]\\p{XDigit}+");
-    static final char         CANON_DEC_SEP      = '.';
-    static final Pattern      NUMBER_PAT         =
+    static final char    CANON_DEC_SEP      = '.';
+    static final Pattern NUMBER_PAT         =
         Pattern.compile("^[+-]?(([0-9]+[.]?[0-9]*)|([.][0-9]+))([eE][+-]?[0-9]+)?");
-    static final Pattern      WHITESPACE_PAT     = Pattern.compile("[ \\t\\r\\n]+");
+    static final Pattern WHITESPACE_PAT     = Pattern.compile("[ \\t\\r\\n]+");
 
     private ValueSupport() {
     }

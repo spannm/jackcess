@@ -143,40 +143,40 @@ public final class FormatUtil {
         putPredefFormat("On/Off", new PredefBoolFmt("On", "Off"));
     }
 
-    private static final Fmt    NULL_FMT             = args -> ValueSupport.EMPTY_STR_VAL;
-    private static final Fmt    DUMMY_FMT            = Args::getNonNullExpr;
+    private static final Fmt NULL_FMT  = args -> ValueSupport.EMPTY_STR_VAL;
+    private static final Fmt DUMMY_FMT = Args::getNonNullExpr;
 
-    private static final char   QUOTE_CHAR           = '"';
-    private static final char   ESCAPE_CHAR          = '\\';
-    private static final char   LEFT_ALIGN_CHAR      = '!';
-    private static final char   START_COLOR_CHAR     = '[';
-    private static final char   END_COLOR_CHAR       = ']';
-    private static final char   CHOICE_SEP_CHAR      = ';';
+    private static final char QUOTE_CHAR       = '"';
+    private static final char ESCAPE_CHAR      = '\\';
+    private static final char LEFT_ALIGN_CHAR  = '!';
+    private static final char START_COLOR_CHAR = '[';
+    private static final char END_COLOR_CHAR   = ']';
+    private static final char CHOICE_SEP_CHAR  = ';';
     // this only seems to be useful if you have fixed length string fields which
     // isn't a normal thing in ms access
-    private static final char   FILL_ESCAPE_CHAR     = '*';
-    private static final char   REQ_PLACEHOLDER_CHAR = '@';
-    private static final char   OPT_PLACEHOLDER_CHAR = '&';
-    private static final char   TO_UPPER_CHAR        = '>';
-    private static final char   TO_LOWER_CHAR        = '<';
-    private static final char   DT_LIT_COLON_CHAR    = ':';
-    private static final char   DT_LIT_SLASH_CHAR    = '/';
-    private static final char   SINGLE_QUOTE_CHAR    = '\'';
-    private static final char   EXP_E_UC_CHAR        = 'E';
-    private static final char   EXP_E_LC_CHAR        = 'e';
-    private static final char   PLUS_CHAR            = '+';
-    private static final char   MINUS_CHAR           = '-';
-    private static final char   REQ_DIGIT_CHAR       = '0';
-    private static final int    NO_CHAR              = -1;
+    private static final char FILL_ESCAPE_CHAR     = '*';
+    private static final char REQ_PLACEHOLDER_CHAR = '@';
+    private static final char OPT_PLACEHOLDER_CHAR = '&';
+    private static final char TO_UPPER_CHAR        = '>';
+    private static final char TO_LOWER_CHAR        = '<';
+    private static final char DT_LIT_COLON_CHAR    = ':';
+    private static final char DT_LIT_SLASH_CHAR    = '/';
+    private static final char SINGLE_QUOTE_CHAR    = '\'';
+    private static final char EXP_E_UC_CHAR        = 'E';
+    private static final char EXP_E_LC_CHAR        = 'e';
+    private static final char PLUS_CHAR            = '+';
+    private static final char MINUS_CHAR           = '-';
+    private static final char REQ_DIGIT_CHAR       = '0';
+    private static final int  NO_CHAR              = -1;
 
-    private static final byte   FCT_UNKNOWN          = 0;
-    private static final byte   FCT_LITERAL          = 1;
-    private static final byte   FCT_GENERAL          = 2;
-    private static final byte   FCT_DATE             = 3;
-    private static final byte   FCT_NUMBER           = 4;
-    private static final byte   FCT_TEXT             = 5;
+    private static final byte FCT_UNKNOWN = 0;
+    private static final byte FCT_LITERAL = 1;
+    private static final byte FCT_GENERAL = 2;
+    private static final byte FCT_DATE    = 3;
+    private static final byte FCT_NUMBER  = 4;
+    private static final byte FCT_TEXT    = 5;
 
-    private static final byte[] FORMAT_CODE_TYPES    = new byte[127];
+    private static final byte[] FORMAT_CODE_TYPES = new byte[127];
     static {
         setFormatCodeTypes(" $+-()", FCT_LITERAL);
         setFormatCodeTypes("\"!*\\[];", FCT_GENERAL);
@@ -247,11 +247,11 @@ public final class FormatUtil {
         fillInPartialPrefixes();
     }
 
-    private static final int                            NF_POS_IDX   = 0;
-    private static final int                            NF_NEG_IDX   = 1;
-    private static final int                            NF_ZERO_IDX  = 2;
-    private static final int                            NF_NULL_IDX  = 3;
-    private static final int                            NUM_NF_FMTS  = 4;
+    private static final int NF_POS_IDX  = 0;
+    private static final int NF_NEG_IDX  = 1;
+    private static final int NF_ZERO_IDX = 2;
+    private static final int NF_NULL_IDX = 3;
+    private static final int NUM_NF_FMTS = 4;
 
     private static final NumberFormatter.NotationType[] NO_EXP_TYPES = new NumberFormatter.NotationType[NUM_NF_FMTS];
     private static final boolean[]                      NO_FMT_TYPES = new boolean[NUM_NF_FMTS];
@@ -939,7 +939,7 @@ public final class FormatUtil {
     }
 
     private static BDFormat createCustomNumberFormat(String[] fmtStrs, NumberFormatter.NotationType[] expTypes, boolean[] hasFmts, boolean[] hasReqDigit, int fmtIdx, boolean isZeroFmt, Args args,
-        ExprBuf buf) {
+            ExprBuf buf) {
 
         String fmtStr = fmtStrs[fmtIdx];
         if (!hasFmts[fmtIdx]) {

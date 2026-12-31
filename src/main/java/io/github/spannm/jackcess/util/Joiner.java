@@ -232,26 +232,26 @@ public final class Joiner {
         }
 
         sb.append(getFromTable().getName())
-          .append('[')
+            .append('[')
 
-          .append(fromCols.get(0).getName());
+            .append(fromCols.get(0).getName());
         for (int i = 1; i < fromCols.size(); ++i) {
             sb.append(',').append(fromCols.get(i).getName());
         }
         sb.append(fromType)
 
-          .append(" to ")
-          .append(getToTable().getName())
-          .append('[');
+            .append(" to ")
+            .append(getToTable().getName())
+            .append('[');
         List<? extends Index.Column> toCols = toCursor.getIndex().getColumns();
         sb.append(toCols.get(0).getName());
         for (int i = 1; i < toCols.size(); ++i) {
             sb.append(',').append(toCols.get(i).getName());
         }
         return sb.append(toType)
-          .append(" (Db=")
-          .append(((DatabaseImpl) getFromTable().getDatabase()).getName())
-          .append(')')
-          .toString();
+            .append(" (Db=")
+            .append(((DatabaseImpl) getFromTable().getDatabase()).getName())
+            .append(')')
+            .toString();
     }
 }

@@ -36,7 +36,7 @@ import java.util.LinkedHashMap;
 public class RowImpl extends LinkedHashMap<String, Object> implements Row {
     private static final long serialVersionUID = 20130314L;
 
-    private final RowIdImpl   id;
+    private final RowIdImpl id;
 
     public RowImpl(RowIdImpl id) {
         this.id = id;

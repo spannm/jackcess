@@ -42,27 +42,27 @@ import java.util.logging.Logger;
  * Utility code for loading complex columns.
  */
 public final class ComplexColumnSupport {
-    private static final Logger        LOGGER                     = Logger.getLogger(ComplexColumnSupport.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(ComplexColumnSupport.class.getName());
 
-    private static final String        COL_COMPLEX_TYPE_OBJECT_ID = "ComplexTypeObjectID";
-    private static final String        COL_TABLE_ID               = "ConceptualTableID";
-    private static final String        COL_FLAT_TABLE_ID          = "FlatTableID";
-    private static final String        COL_COLUMN_NAME            = "ColumnName";
+    private static final String COL_COMPLEX_TYPE_OBJECT_ID = "ComplexTypeObjectID";
+    private static final String COL_TABLE_ID               = "ConceptualTableID";
+    private static final String COL_FLAT_TABLE_ID          = "FlatTableID";
+    private static final String COL_COLUMN_NAME            = "ColumnName";
 
     /**
      * Prefix of the type table of a multi-value or attachment complex column. These tables are shared, one per
      * database, and ms access creates them whether or not anything uses them.
      */
-    private static final String        COMPLEX_TYPE_PREFIX         = "MSysComplexType_";
+    private static final String COMPLEX_TYPE_PREFIX         = "MSysComplexType_";
     /** the type table of every attachment complex column */
-    private static final String        ATTACHMENT_TYPE_TABLE       = COMPLEX_TYPE_PREFIX + "Attachment";
+    private static final String ATTACHMENT_TYPE_TABLE       = COMPLEX_TYPE_PREFIX + "Attachment";
     /**
      * Prefix of the type table of a version history complex column. Unlike the others these are created per column,
      * which is why the name carries a guid.
      */
-    private static final String        VERSION_HISTORY_TYPE_PREFIX = "MSysComplexTypeVH_";
+    private static final String VERSION_HISTORY_TYPE_PREFIX = "MSysComplexTypeVH_";
 
-    private static final Set<DataType> MULTI_VALUE_TYPES          = EnumSet.of(
+    private static final Set<DataType> MULTI_VALUE_TYPES = EnumSet.of(
         DataType.BYTE, DataType.INT, DataType.LONG, DataType.FLOAT,
         DataType.DOUBLE, DataType.GUID, DataType.NUMERIC, DataType.TEXT,
         DataType.BIG_INT);

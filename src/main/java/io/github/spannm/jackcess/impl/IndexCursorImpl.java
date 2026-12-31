@@ -39,7 +39,7 @@ import java.util.logging.Logger;
  * Cursor backed by an index with extended traversal options.
  */
 public final class IndexCursorImpl extends CursorImpl implements IndexCursor {
-    private static final Logger         LOGGER             = Logger.getLogger(IndexCursorImpl.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(IndexCursorImpl.class.getName());
 
     /** IndexDirHandler for forward traversal */
     private final IndexDirHandler       mforwardDirHandler = new ForwardIndexDirHandler();

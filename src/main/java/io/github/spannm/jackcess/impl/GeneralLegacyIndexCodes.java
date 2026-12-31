@@ -76,44 +76,44 @@ import java.util.Map;
 @SuppressWarnings("PMD.FieldDeclarationsShouldBeAtStartOfClass")
 public class GeneralLegacyIndexCodes {
 
-    static final int            MAX_TEXT_INDEX_CHAR_LENGTH      = JetFormat.TEXT_FIELD_MAX_LENGTH / JetFormat.TEXT_FIELD_UNIT_SIZE;
+    static final int MAX_TEXT_INDEX_CHAR_LENGTH = JetFormat.TEXT_FIELD_MAX_LENGTH / JetFormat.TEXT_FIELD_UNIT_SIZE;
 
-    static final byte           END_TEXT                        = (byte) 0x01;
-    static final byte           END_EXTRA_TEXT                  = (byte) 0x00;
+    static final byte END_TEXT       = (byte) 0x01;
+    static final byte END_EXTRA_TEXT = (byte) 0x00;
 
     // unprintable char is removed from normal text.
     // pattern for unprintable chars in the extra bytes:
     // 01 01 01 <pos> 06 <code> )
     // <pos> = 7 + (4 * char_pos) | 0x8000 (as short)
     // <code> = char code
-    static final int            UNPRINTABLE_COUNT_START         = 7;
-    static final int            UNPRINTABLE_COUNT_MULTIPLIER    = 4;
-    static final int            UNPRINTABLE_OFFSET_FLAGS        = 0x8000;
-    static final byte           UNPRINTABLE_MIDFIX              = (byte) 0x06;
+    static final int  UNPRINTABLE_COUNT_START      = 7;
+    static final int  UNPRINTABLE_COUNT_MULTIPLIER = 4;
+    static final int  UNPRINTABLE_OFFSET_FLAGS     = 0x8000;
+    static final byte UNPRINTABLE_MIDFIX           = (byte) 0x06;
 
     // international char is replaced with ascii char.
     // pattern for international chars in the extra bytes:
     // [ 02 (for each normal char) ] [ <symbol_code> (for each inat char) ]
-    static final byte           INTERNATIONAL_EXTRA_PLACEHOLDER = (byte) 0x02;
+    static final byte INTERNATIONAL_EXTRA_PLACEHOLDER = (byte) 0x02;
 
     // see Index.writeCrazyCodes for details on writing crazy codes
-    static final byte           CRAZY_CODE_START                = (byte) 0x80;
-    static final byte           CRAZY_CODE_1                    = (byte) 0x02;
-    static final byte           CRAZY_CODE_2                    = (byte) 0x03;
+    static final byte CRAZY_CODE_START = (byte) 0x80;
+    static final byte CRAZY_CODE_1     = (byte) 0x02;
+    static final byte CRAZY_CODE_2     = (byte) 0x03;
     // the suffix which follows the crazy codes is
     // ff 02 [80 x numRepeats] ff [80 x numRepeats], where numRepeats grows with
     // the number of chars on the crazy path, one repeat per (partial) group of
     // CRAZY_CODES_PER_SUFFIX_REPEAT chars
-    static final byte           CRAZY_CODES_SUFFIX_START        = (byte) 0xFF;
-    static final byte           CRAZY_CODES_SUFFIX_MIDFIX       = (byte) 0x02;
-    static final byte           CRAZY_CODES_SUFFIX_SEPARATOR    = (byte) 0xFF;
-    static final byte           CRAZY_CODES_SUFFIX_REPEAT       = (byte) 0x80;
-    static final int            CRAZY_CODES_PER_SUFFIX_REPEAT   = 7;
-    static final byte           CRAZY_CODES_UNPRINT_SUFFIX      = (byte) 0xFF;
+    static final byte CRAZY_CODES_SUFFIX_START      = (byte) 0xFF;
+    static final byte CRAZY_CODES_SUFFIX_MIDFIX     = (byte) 0x02;
+    static final byte CRAZY_CODES_SUFFIX_SEPARATOR  = (byte) 0xFF;
+    static final byte CRAZY_CODES_SUFFIX_REPEAT     = (byte) 0x80;
+    static final int  CRAZY_CODES_PER_SUFFIX_REPEAT = 7;
+    static final byte CRAZY_CODES_UNPRINT_SUFFIX    = (byte) 0xFF;
 
     // stash the codes in some resource files
-    private static final String CODES_FILE                      = DatabaseImpl.RESOURCE_PATH + "index_codes_genleg.txt";
-    private static final String EXT_CODES_FILE                  = DatabaseImpl.RESOURCE_PATH + "index_codes_ext_genleg.txt";
+    private static final String CODES_FILE     = DatabaseImpl.RESOURCE_PATH + "index_codes_genleg.txt";
+    private static final String EXT_CODES_FILE = DatabaseImpl.RESOURCE_PATH + "index_codes_ext_genleg.txt";
 
     /**
      * Enum which classifies the types of char encoding strategies used when creating text index entries.
@@ -444,15 +444,15 @@ public class GeneralLegacyIndexCodes {
     }
 
     /** shared CharHandler instance for Type.IGNORED */
-    static final CharHandler                 IGNORED_CHAR_HANDLER  = new CharHandler() {
-                                                                       @Override
-                                                                       public Type getType() {
-                                                                           return Type.IGNORED;
-                                                                       }
-                                                                   };
+    static final CharHandler IGNORED_CHAR_HANDLER = new CharHandler() {
+        @Override
+        public Type getType() {
+            return Type.IGNORED;
+        }
+    };
 
     /** the surrogate char buffers are computed on the fly. Re-use a buffer for those. */
-    private static final ThreadLocal<byte[]> SURROGATE_CHAR_BUF    = ThreadLocal.withInitial(() -> new byte[2]);
+    private static final ThreadLocal<byte[]> SURROGATE_CHAR_BUF = ThreadLocal.withInitial(() -> new byte[2]);
 
     /**
      * Supplies the handler for a surrogate char. The surrogates are not in the codes files, and which handler a char
@@ -501,10 +501,10 @@ public class GeneralLegacyIndexCodes {
         }
     }
 
-    static final char        FIRST_CHAR                  = (char) 0x0000;
-    static final char        LAST_CHAR                   = (char) 0x00FF;
-    static final char        FIRST_EXT_CHAR              = LAST_CHAR + 1;
-    static final char        LAST_EXT_CHAR               = (char) 0xFFFF;
+    static final char FIRST_CHAR     = (char) 0x0000;
+    static final char LAST_CHAR      = (char) 0x00FF;
+    static final char FIRST_EXT_CHAR = LAST_CHAR + 1;
+    static final char LAST_EXT_CHAR  = (char) 0xFFFF;
 
     private static final class Codes {
         /**

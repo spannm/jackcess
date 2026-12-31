@@ -138,8 +138,8 @@ final class DatabaseReadWriteTest extends AbstractBaseTest {
             Map<String, Object> row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row1",
-                    "id", 2,
-                    "data", "initial data"));
+                "id", 2,
+                "data", "initial data"));
 
             Map<String, Object> newRow = createExpectedRow(
                 "name", Column.KEEP_VALUE,
@@ -147,15 +147,15 @@ final class DatabaseReadWriteTest extends AbstractBaseTest {
                 "data", "new data");
             assertThat(c.updateCurrentRowFromMap(newRow)).isSameAs(newRow);
             assertThat(newRow).isEqualTo(createExpectedRow("name", "row1",
-                    "id", 2,
-                    "data", "new data"));
+                "id", 2,
+                "data", "new data"));
 
             c.moveNextRows(3);
             row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row4",
-                    "id", 5,
-                    "data", "initial data"));
+                "id", 5,
+                "data", "initial data"));
 
             c.updateCurrentRow(Column.KEEP_VALUE, Column.AUTO_NUMBER, "a larger amount of new data");
 
@@ -164,15 +164,15 @@ final class DatabaseReadWriteTest extends AbstractBaseTest {
             row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row1",
-                    "id", 2,
-                    "data", "new data"));
+                "id", 2,
+                "data", "new data"));
 
             c.moveNextRows(3);
             row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row4",
-                    "id", 5,
-                    "data", "a larger amount of new data"));
+                "id", 5,
+                "data", "a larger amount of new data"));
 
             t.reset();
 
@@ -186,8 +186,8 @@ final class DatabaseReadWriteTest extends AbstractBaseTest {
             row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row8",
-                    "id", 9,
-                    "data", "initial data"));
+                "id", 9,
+                "data", "initial data"));
 
             String newText = "updated big data_" + createString(200);
 
@@ -198,8 +198,8 @@ final class DatabaseReadWriteTest extends AbstractBaseTest {
             row = c.getCurrentRow();
 
             assertThat(row).isEqualTo(createExpectedRow("name", "row8",
-                    "id", 9,
-                    "data", newText));
+                "id", 9,
+                "data", newText));
 
             List<Row> rows = toList(t);
             assertThat(rows).hasSize(50);

@@ -24,19 +24,19 @@ import java.io.Serializable;
  * Uniquely identifies a row of data within the access database.
  */
 public class RowIdImpl implements RowId, Serializable {
-    private static final long serialVersionUID   = 20131014L;
+    private static final long serialVersionUID = 20131014L;
 
     /**
      * special page number which will sort before any other valid page number
      */
-    public static final int   FIRST_PAGE_NUMBER  = -1;
+    public static final int FIRST_PAGE_NUMBER = -1;
     /**
      * special page number which will sort after any other valid page number
      */
-    public static final int   LAST_PAGE_NUMBER   = -2;
+    public static final int LAST_PAGE_NUMBER  = -2;
 
     /** special row number representing an invalid row number */
-    public static final int   INVALID_ROW_NUMBER = -1;
+    public static final int INVALID_ROW_NUMBER = -1;
 
     /** type attributes for RowIds which simplify comparisons */
     public enum Type {
@@ -58,11 +58,11 @@ public class RowIdImpl implements RowId, Serializable {
     public static final RowIdImpl FIRST_ROW_ID = new RowIdImpl(FIRST_PAGE_NUMBER, INVALID_ROW_NUMBER);
 
     /** special rowId which will sort after any other valid rowId */
-    public static final RowIdImpl LAST_ROW_ID  = new RowIdImpl(LAST_PAGE_NUMBER, INVALID_ROW_NUMBER);
+    public static final RowIdImpl LAST_ROW_ID = new RowIdImpl(LAST_PAGE_NUMBER, INVALID_ROW_NUMBER);
 
-    private final int             pageNumber;
-    private final int             rowNumber;
-    private final Type            type;
+    private final int  pageNumber;
+    private final int  rowNumber;
+    private final Type type;
 
     /**
      * Creates a new {@code RowId} instance.
@@ -124,8 +124,8 @@ public class RowIdImpl implements RowId, Serializable {
     @Override
     public boolean equals(Object o) {
         return this == o || (o != null && getClass() == o.getClass()
-                && getPageNumber() == ((RowIdImpl) o).getPageNumber()
-                && getRowNumber() == ((RowIdImpl) o).getRowNumber());
+            && getPageNumber() == ((RowIdImpl) o).getPageNumber()
+            && getRowNumber() == ((RowIdImpl) o).getRowNumber());
     }
 
     @Override

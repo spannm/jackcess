@@ -38,23 +38,23 @@ import java.util.Set;
  */
 public class PropertyMaps implements Iterable<PropertyMapImpl> {
     /** the name of the "default" properties for a PropertyMaps instance */
-    public static final String                 DEFAULT_NAME                = "";
+    public static final String DEFAULT_NAME = "";
 
-    private static final short                 PROPERTY_NAME_LIST          = 0x80;
-    private static final short                 DEFAULT_PROPERTY_VALUE_LIST = 0x00;
-    private static final short                 COLUMN_PROPERTY_VALUE_LIST  = 0x01;
-    private static final short                 INDEX_PROPERTY_VALUE_LIST   = 0x02;
+    private static final short PROPERTY_NAME_LIST          = 0x80;
+    private static final short DEFAULT_PROPERTY_VALUE_LIST = 0x00;
+    private static final short COLUMN_PROPERTY_VALUE_LIST  = 0x01;
+    private static final short INDEX_PROPERTY_VALUE_LIST   = 0x02;
 
     /**
      * maps the PropertyMap name (case-insensitive) and block type to the PropertyMap instance. The type belongs in the
      * key because a block of type 0x02 holds the properties of an index, and access names an index after its column by
      * default, so a table can hold a column block and an index block with the same name
      */
-    private final Map<Key, PropertyMapImpl>    maps                       = new LinkedHashMap<>();
-    private final int                          objectId;
-    private final RowIdImpl                    rowId;
-    private final Handler                      handler;
-    private final Owner                        owner;
+    private final Map<Key, PropertyMapImpl> maps = new LinkedHashMap<>();
+    private final int                       objectId;
+    private final RowIdImpl                 rowId;
+    private final Handler                   handler;
+    private final Owner                     owner;
 
     public PropertyMaps(int objectId, RowIdImpl rowId, Handler handler, Owner owner) {
         this.objectId = objectId;
@@ -183,7 +183,7 @@ public class PropertyMaps implements Iterable<PropertyMapImpl> {
         /** the system table "property" column */
         private final ColumnImpl                propCol;
         /** cache of PropColumns used to read/write property values */
-        private final Map<DataType, PropColumn> columns = new HashMap<>();
+        private final Map<DataType, PropColumn> columns  = new HashMap<>();
 
         Handler(DatabaseImpl database) {
             this.database = database;

@@ -48,9 +48,9 @@ public class IndexBuilder {
     /**
      * additional index flags (UNKNOWN_INDEX_FLAG always seems to be set in access 2000+)
      */
-    private byte               flags           = IndexData.UNKNOWN_INDEX_FLAG;
+    private byte               flags   = IndexData.UNKNOWN_INDEX_FLAG;
     /** the names and orderings of the indexed columns */
-    private final List<Column> columns         = new ArrayList<>();
+    private final List<Column> columns = new ArrayList<>();
     /** 0-based index number */
     private int                indexNumber;
 
@@ -232,9 +232,9 @@ public class IndexBuilder {
      */
     public static final class Column {
         /** name of the column to be indexed */
-        private       String name;
+        private String     name;
         /** column flags (ordering) */
-        private final byte   flags;
+        private final byte flags;
 
         private Column(String name, boolean ascending) {
             this.name = name;

@@ -71,16 +71,16 @@ final class ByteUtilTest extends AbstractBaseTest {
     void getBytesAndConcat() {
         ByteBuffer bb = buffer(0x01, 0x02, 0x03, 0x04);
         bb.position(1);
-        assertThat(ByteUtil.getBytes(bb, 2)).containsExactly(new byte[]{0x02, 0x03});
+        assertThat(ByteUtil.getBytes(bb, 2)).containsExactly(new byte[] {0x02, 0x03});
 
         // offset variant restores the original position
         bb.position(1);
-        assertThat(ByteUtil.getBytes(bb, 2, 2)).containsExactly(new byte[]{0x03, 0x04});
+        assertThat(ByteUtil.getBytes(bb, 2, 2)).containsExactly(new byte[] {0x03, 0x04});
         assertThat(bb.position()).isEqualTo(1);
 
-        assertThat(ByteUtil.concat(new byte[]{1, 2}, new byte[]{3, 4})).containsExactly(new byte[]{1, 2, 3, 4});
-        assertThat(ByteUtil.copyOf(new byte[]{1, 2}, 3)).containsExactly(new byte[]{1, 2, 0});
-        assertThat(ByteUtil.copyOf(new byte[]{1, 2}, 1, 1)).containsExactly(new byte[]{2});
+        assertThat(ByteUtil.concat(new byte[] {1, 2}, new byte[] {3, 4})).containsExactly(new byte[] {1, 2, 3, 4});
+        assertThat(ByteUtil.copyOf(new byte[] {1, 2}, 3)).containsExactly(new byte[] {1, 2, 0});
+        assertThat(ByteUtil.copyOf(new byte[] {1, 2}, 1, 1)).containsExactly(new byte[] {2});
     }
 
     @Test
@@ -96,9 +96,9 @@ final class ByteUtilTest extends AbstractBaseTest {
     @Test
     void findRange() {
         ByteBuffer bb = buffer(0x01, 0x02, 0x03, 0x04, 0x05, 0x06);
-        assertThat(ByteUtil.findRange(bb, 0, new byte[]{0x03, 0x04})).isEqualTo(2);
-        assertThat(ByteUtil.findRange(bb, 0, new byte[]{0x09, 0x09})).isEqualTo(-1);
-        assertThat(ByteUtil.findRange(bb, 4, new byte[]{0x01, 0x02})).isEqualTo(-1);
+        assertThat(ByteUtil.findRange(bb, 0, new byte[] {0x03, 0x04})).isEqualTo(2);
+        assertThat(ByteUtil.findRange(bb, 0, new byte[] {0x09, 0x09})).isEqualTo(-1);
+        assertThat(ByteUtil.findRange(bb, 4, new byte[] {0x01, 0x02})).isEqualTo(-1);
     }
 
     @Test
@@ -106,7 +106,7 @@ final class ByteUtilTest extends AbstractBaseTest {
         ByteBuffer bb = buffer(0x01, 0x02, 0x03, 0x04);
         String hex = ByteUtil.toHexString(bb, 4);
         assertThat(hex).contains("01");
-        assertThat(ByteUtil.toHexString(new byte[]{1, 2, 3})).isNotNull();
+        assertThat(ByteUtil.toHexString(new byte[] {1, 2, 3})).isNotNull();
 
         ByteBuffer target = ByteBuffer.allocate(2);
         ByteUtil.writeHexString(target, "0A1B");

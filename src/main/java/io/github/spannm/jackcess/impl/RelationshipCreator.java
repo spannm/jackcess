@@ -39,12 +39,12 @@ import java.util.Set;
  * Helper class used to maintain state during relationship creation.
  */
 public class RelationshipCreator extends DBMutator {
-    private static final int    CASCADE_FLAGS                 = RelationshipImpl.CASCADE_DELETES_FLAG | RelationshipImpl.CASCADE_UPDATES_FLAG | RelationshipImpl.CASCADE_NULL_FLAG;
+    private static final int CASCADE_FLAGS = RelationshipImpl.CASCADE_DELETES_FLAG | RelationshipImpl.CASCADE_UPDATES_FLAG | RelationshipImpl.CASCADE_NULL_FLAG;
 
     // for the purposes of choosing a backing index for a foreign key, there are
     // certain index flags that can be ignored (we don't care how they are set)
-    private static final byte   IGNORED_PRIMARY_INDEX_FLAGS   = IndexData.IGNORE_NULLS_INDEX_FLAG | IndexData.REQUIRED_INDEX_FLAG;
-    private static final byte   IGNORED_SECONDARY_INDEX_FLAGS = IGNORED_PRIMARY_INDEX_FLAGS | IndexData.UNIQUE_INDEX_FLAG;
+    private static final byte IGNORED_PRIMARY_INDEX_FLAGS   = IndexData.IGNORE_NULLS_INDEX_FLAG | IndexData.REQUIRED_INDEX_FLAG;
+    private static final byte IGNORED_SECONDARY_INDEX_FLAGS = IGNORED_PRIMARY_INDEX_FLAGS | IndexData.UNIQUE_INDEX_FLAG;
 
     private TableImpl           primaryTable;
     private TableImpl           secondaryTable;

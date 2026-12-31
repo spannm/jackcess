@@ -127,12 +127,12 @@ public abstract class ComplexValueForeignKey extends Number {
      */
     @Deprecated
     public abstract Attachment addAttachment(
-        String url, String name, String type, byte[] data,
-        Date timeStamp, Integer flags) throws IOException;
+            String url, String name, String type, byte[] data,
+            Date timeStamp, Integer flags) throws IOException;
 
     public abstract Attachment addAttachment(
-        String url, String name, String type, byte[] data,
-        LocalDateTime timeStamp, Integer flags) throws IOException;
+            String url, String name, String type, byte[] data,
+            LocalDateTime timeStamp, Integer flags) throws IOException;
 
     public abstract Attachment addEncodedAttachment(byte[] encodedData) throws IOException;
 
@@ -141,12 +141,12 @@ public abstract class ComplexValueForeignKey extends Number {
      */
     @Deprecated
     public abstract Attachment addEncodedAttachment(
-        String url, String name, String type, byte[] encodedData,
-        Date timeStamp, Integer flags) throws IOException;
+            String url, String name, String type, byte[] encodedData,
+            Date timeStamp, Integer flags) throws IOException;
 
     public abstract Attachment addEncodedAttachment(
-        String url, String name, String type, byte[] encodedData,
-        LocalDateTime timeStamp, Integer flags) throws IOException;
+            String url, String name, String type, byte[] encodedData,
+            LocalDateTime timeStamp, Integer flags) throws IOException;
 
     public abstract Attachment updateAttachment(Attachment attachment) throws IOException;
 

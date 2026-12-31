@@ -34,7 +34,7 @@ public interface ComplexColumnInfo<V extends ComplexValue> {
     List<Row> getRawValues(int complexValueFk) throws IOException;
 
     List<Row> getRawValues(int complexValueFk,
-        Collection<String> columnNames) throws IOException;
+            Collection<String> columnNames) throws IOException;
 
     List<V> getValues(ComplexValueForeignKey complexValueFk) throws IOException;
 

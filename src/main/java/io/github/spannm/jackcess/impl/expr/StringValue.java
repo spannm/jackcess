@@ -26,8 +26,8 @@ import java.text.DecimalFormatSymbols;
 public class StringValue extends BaseValue {
     private static final Object NOT_A_NUMBER = new Object();
 
-    private final String        val;
-    private Object              num;
+    private final String val;
+    private Object       num;
 
     public StringValue(String val) {
         this.val = val;

@@ -32,7 +32,7 @@ import java.util.Set;
  * Helper class used to maintain state during table mutation.
  */
 public class TableUpdater extends TableMutator {
-    private final TableImpl               table;
+    private final TableImpl table;
 
     private ColumnBuilder                 column;
     private IndexBuilder                  index;

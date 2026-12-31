@@ -33,12 +33,12 @@ public class DefaultFinancialFunctions {
     // http://www.tvmcalcs.com/index.php/calculators/apps/excel_loan_amortization
 
     /** 0 - payment end of month (default) */
-    private static final int     PMT_END_MNTH        = 0;
+    private static final int PMT_END_MNTH = 0;
     /** 1 - payment start of month */
-    private static final int     PMT_BEG_MNTH        = 1;
+    private static final int PMT_BEG_MNTH = 1;
 
-    private static final int     MAX_RATE_ITERATIONS = 20;
-    private static final double  RATE_PRECISION      = 0.0000001;                                                                                 // 1.0e-8
+    private static final int    MAX_RATE_ITERATIONS = 20;
+    private static final double RATE_PRECISION      = 0.0000001;                                                                                 // 1.0e-8
 
     public static final Function NPER = registerFunc(new FuncVar("NPer", 3, 5) {
         @Override
@@ -55,7 +55,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function FV   = registerFunc(new FuncVar("FV", 3, 5) {
+    public static final Function FV = registerFunc(new FuncVar("FV", 3, 5) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double rate = params[0].getAsDouble(ctx);
@@ -70,7 +70,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function PV   = registerFunc(new FuncVar("PV", 3, 5) {
+    public static final Function PV = registerFunc(new FuncVar("PV", 3, 5) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double rate = params[0].getAsDouble(ctx);
@@ -85,7 +85,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function PMT  = registerFunc(new FuncVar("Pmt", 3, 5) {
+    public static final Function PMT = registerFunc(new FuncVar("Pmt", 3, 5) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double rate = params[0].getAsDouble(ctx);
@@ -134,7 +134,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function DDB  = registerFunc(new FuncVar("DDB", 4, 5) {
+    public static final Function DDB = registerFunc(new FuncVar("DDB", 4, 5) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double cost = params[0].getAsDouble(ctx);
@@ -150,7 +150,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function SLN  = registerFunc(new FuncVar("SLN", 3, 3) {
+    public static final Function SLN = registerFunc(new FuncVar("SLN", 3, 3) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double cost = params[0].getAsDouble(ctx);
@@ -163,7 +163,7 @@ public class DefaultFinancialFunctions {
         }
     });
 
-    public static final Function SYD  = registerFunc(new FuncVar("SYD", 4, 4) {
+    public static final Function SYD = registerFunc(new FuncVar("SYD", 4, 4) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             double cost = params[0].getAsDouble(ctx);
@@ -198,7 +198,7 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculateFutureValue(
-        double rate, double nper, double pmt, double pv, int pmtType) {
+            double rate, double nper, double pmt, double pv, int pmtType) {
         if (rate == 0d) {
             return -1 * (pv + nper * pmt);
         }
@@ -209,7 +209,7 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculatePresentValue(
-        double rate, double nper, double pmt, double fv, int pmtType) {
+            double rate, double nper, double pmt, double fv, int pmtType) {
         if (rate == 0d) {
             return -1 * (nper * pmt + fv);
         }
@@ -219,7 +219,7 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculateLoanPayment(
-        double rate, double nper, double pv, double fv, int pmtType) {
+            double rate, double nper, double pv, double fv, int pmtType) {
 
         if (rate == 0d) {
             return -1 * (fv + pv) / nper;
@@ -230,7 +230,7 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculateInterestPayment(
-        double rate, double per, double nper, double pv, double fv, int pmtType) {
+            double rate, double per, double nper, double pv, double fv, int pmtType) {
 
         if (per == 1d && pmtType == PMT_BEG_MNTH) {
             // no inerest for pmt at beginning of month of 1st period
@@ -248,14 +248,14 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculatePrincipalPayment(
-        double rate, double per, double nper, double pv, double fv, int pmtType) {
+            double rate, double per, double nper, double pv, double fv, int pmtType) {
         double pmt = calculateLoanPayment(rate, nper, pv, fv, pmtType);
         double ipmt = calculateInterestPayment(rate, per, nper, pv, fv, pmtType);
         return pmt - ipmt;
     }
 
     public static double calculateDoubleDecliningBalance(
-        double cost, double salvage, double life, double period, double factor) {
+            double cost, double salvage, double life, double period, double factor) {
         if (cost < 0 || (life == 2d && period > 1d)) {
             return 0;
         }
@@ -276,7 +276,7 @@ public class DefaultFinancialFunctions {
     }
 
     private static double calculateStraightLineDepreciation(
-        double cost, double salvage, double life) {
+            double cost, double salvage, double life) {
         return (cost - salvage) / life;
     }
 

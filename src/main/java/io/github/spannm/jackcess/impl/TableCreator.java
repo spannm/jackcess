@@ -36,16 +36,16 @@ import java.util.Set;
  * Helper class used to maintain state during table creation.
  */
 public class TableCreator extends TableMutator {
-    private String                                name;
-    private List<ColumnBuilder>                   columns;
-    private List<IndexBuilder>                    indexes;
-    private final List<IndexDataState>            indexDataStates = new ArrayList<>();
-    private final IdentityHashMap<ColumnBuilder, ColumnState> columnStates = new IdentityHashMap<>();
-    private final List<ColumnBuilder>             lvalCols        = new ArrayList<>();
-    private int                                   tdefPageNumber  = PageChannel.INVALID_PAGE_NUMBER;
-    private int                                   umapPageNumber  = PageChannel.INVALID_PAGE_NUMBER;
-    private int                                   indexCount;
-    private int                                   logicalIndexCount;
+    private String                                            name;
+    private List<ColumnBuilder>                               columns;
+    private List<IndexBuilder>                                indexes;
+    private final List<IndexDataState>                        indexDataStates = new ArrayList<>();
+    private final IdentityHashMap<ColumnBuilder, ColumnState> columnStates    = new IdentityHashMap<>();
+    private final List<ColumnBuilder>                         lvalCols        = new ArrayList<>();
+    private int                                               tdefPageNumber  = PageChannel.INVALID_PAGE_NUMBER;
+    private int                                               umapPageNumber  = PageChannel.INVALID_PAGE_NUMBER;
+    private int                                               indexCount;
+    private int                                               logicalIndexCount;
 
     public TableCreator(DatabaseImpl database) {
         super(database);

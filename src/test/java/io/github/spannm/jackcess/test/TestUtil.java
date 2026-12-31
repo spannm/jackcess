@@ -273,11 +273,11 @@ public final class TestUtil {
 
     static void dumpIndex(Index index) throws Exception {
         dumpIndex(index, Integer.MAX_VALUE);
-      }
+    }
 
-      static void dumpIndex(Index index, int limit) throws Exception {
+    static void dumpIndex(Index index, int limit) throws Exception {
         dumpIndex(index, new PrintWriter(new OutputStreamWriter(System.out, Charset.defaultCharset()), true), limit);
-      }
+    }
 
     static void dumpIndex(Index index, PrintWriter writer, int limit) throws IOException {
         writer.println("INDEX: " + index);

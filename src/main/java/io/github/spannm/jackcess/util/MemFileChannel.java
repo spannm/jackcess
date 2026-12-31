@@ -50,27 +50,27 @@ import java.nio.file.StandardOpenOption;
  */
 public class MemFileChannel extends FileChannel {
     /** read-only channel access mode */
-    public static final String    RO_CHANNEL_MODE = "r";
+    public static final String RO_CHANNEL_MODE = "r";
     /** read/write channel access mode */
-    public static final String    RW_CHANNEL_MODE = "rw";
+    public static final String RW_CHANNEL_MODE = "rw";
 
-    private static final byte[][] EMPTY_DATA      = new byte[0][];
+    private static final byte[][] EMPTY_DATA = new byte[0][];
 
     // use largest possible Jet "page size" to ensure that reads/writes will
     // always be within a single chunk
-    private static final int      CHUNK_SIZE      = 4096;
+    private static final int CHUNK_SIZE = 4096;
     // this ensures that an "empty" mdb will fit in the initial chunk table
-    private static final int      INIT_CHUNKS     = 128;
+    private static final int INIT_CHUNKS = 128;
 
     /** current read/write position */
-    private long                  position;
+    private long     position;
     /** current amount of actual data in the file */
-    private long                  size;
+    private long     size;
     /**
      * chunks containing the file data. the length of the chunk array is always a power of 2 and the chunks are always
      * CHUNK_SIZE.
      */
-    private byte[][]              data;
+    private byte[][] data;
 
     private MemFileChannel() {
         this(0L, 0L, EMPTY_DATA);

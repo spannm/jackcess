@@ -36,30 +36,30 @@ import java.util.logging.Logger;
  * @author Tim McCune
  */
 public final class IndexImpl implements Index, Comparable<IndexImpl> {
-    static final Logger     LOGGER                  = Logger.getLogger(IndexImpl.class.getName());
+    static final Logger LOGGER = Logger.getLogger(IndexImpl.class.getName());
 
     /** index type for primary key indexes */
-    public static final byte          PRIMARY_KEY_INDEX_TYPE  = (byte) 1;
+    public static final byte PRIMARY_KEY_INDEX_TYPE = (byte) 1;
 
     /** index type for foreign key indexes */
-    public static final byte          FOREIGN_KEY_INDEX_TYPE  = (byte) 2;
+    public static final byte FOREIGN_KEY_INDEX_TYPE = (byte) 2;
 
     /** flag for indicating that updates should cascade in a foreign key index */
-    private static final byte         CASCADE_UPDATES_FLAG    = (byte) 1;
+    private static final byte CASCADE_UPDATES_FLAG = (byte) 1;
     /** flag for indicating that deletes should cascade in a foreign key index */
-    private static final byte         CASCADE_DELETES_FLAG    = (byte) 1;
+    private static final byte CASCADE_DELETES_FLAG = (byte) 1;
     /**
      * flag for indicating that deletes should cascade a null in a foreign key index
      */
-    private static final byte         CASCADE_NULL_FLAG       = (byte) 2;
+    private static final byte CASCADE_NULL_FLAG    = (byte) 2;
 
     /** index table type for the "primary" table in a foreign key index */
-    static final byte                 FK_PRIMARY_TABLE_TYPE   = (byte) 1;
+    static final byte FK_PRIMARY_TABLE_TYPE   = (byte) 1;
     /** index table type for the "secondary" table in a foreign key index */
-    static final byte                 FK_SECONDARY_TABLE_TYPE = (byte) 2;
+    static final byte FK_SECONDARY_TABLE_TYPE = (byte) 2;
 
     /** indicate an invalid index number for foreign key field */
-    private static final int          INVALID_INDEX_NUMBER    = -1;
+    private static final int INVALID_INDEX_NUMBER = -1;
 
     /**
      * the actual data backing this index (more than one index may be backed by the same data

@@ -35,15 +35,15 @@ public class PropertyMapImpl implements PropertyMap {
      * property flag bit for the DDL argument of the DAO CreateProperty method. A user cannot change or delete a DDL
      * property without dbSecWriteDef permission
      */
-    static final byte                         DDL_FLAG          = (byte) 0x01;
+    static final byte DDL_FLAG          = (byte) 0x01;
     /**
      * property flag bit which tells the engine to store the value without running the handler bound to the property
      * name, so that writing the property records a state instead of bringing it about. The engine sets it on its own
      * account and no DAO call produces it
      */
-    static final byte                         SKIP_HANDLER_FLAG = (byte) 0x80;
+    static final byte SKIP_HANDLER_FLAG = (byte) 0x80;
 
-    private static final Map<String, PropDef> DEFAULT_TYPES     = new HashMap<>();
+    private static final Map<String, PropDef> DEFAULT_TYPES = new HashMap<>();
     static {
         DEFAULT_TYPES.put(ACCESS_VERSION_PROP, new PropDef(DataType.TEXT, false));
         DEFAULT_TYPES.put(TITLE_PROP, new PropDef(DataType.TEXT, false));

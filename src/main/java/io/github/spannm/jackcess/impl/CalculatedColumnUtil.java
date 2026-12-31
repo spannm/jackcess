@@ -32,18 +32,18 @@ import java.nio.ByteOrder;
 final class CalculatedColumnUtil {
 
     // offset to the int which specifies the length of the actual data
-    private static final int    CALC_DATA_LEN_OFFSET = 16;
+    private static final int CALC_DATA_LEN_OFFSET = 16;
     // offset to the actual data
-    private static final int    CALC_DATA_OFFSET     = CALC_DATA_LEN_OFFSET + 4;
+    private static final int CALC_DATA_OFFSET = CALC_DATA_LEN_OFFSET + 4;
     // total amount of extra bytes added for calculated values
-    static final short          CALC_EXTRA_DATA_LEN  = 23;
+    static final short CALC_EXTRA_DATA_LEN = 23;
     // ms access seems to define all fixed-len calc fields as this length
-    static final short          CALC_FIXED_FIELD_LEN = 39;
+    static final short CALC_FIXED_FIELD_LEN = 39;
 
     // fully encode calculated BOOLEAN "true" value
-    private static final byte[] CALC_BOOL_TRUE       = wrapCalculatedValue(new byte[] {(byte) 0xFF});
+    private static final byte[] CALC_BOOL_TRUE = wrapCalculatedValue(new byte[] {(byte) 0xFF});
     // fully encode calculated BOOLEAN "false" value
-    private static final byte[] CALC_BOOL_FALSE      = wrapCalculatedValue(new byte[] {0});
+    private static final byte[] CALC_BOOL_FALSE = wrapCalculatedValue(new byte[] {0});
 
     private CalculatedColumnUtil() {
     }

@@ -111,7 +111,7 @@ final class RelationshipTest extends AbstractBaseTest {
     }
 
     private static void assertSameRelationships(
-        List<Relationship> expected, List<Relationship> found, boolean ordered) {
+            List<Relationship> expected, List<Relationship> found, boolean ordered) {
         assertThat(found).hasSameSizeAs(expected);
         if (!ordered) {
             expected.sort(REL_COMP);

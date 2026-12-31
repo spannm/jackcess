@@ -25,7 +25,7 @@ import java.util.Map;
 public class SimpleCache<K, V> extends LinkedHashMap<K, V> {
     private static final long serialVersionUID = 20180313L;
 
-    private final int         maxSize;
+    private final int maxSize;
 
     public SimpleCache(int maxSize) {
         super(16, 0.75f, true);

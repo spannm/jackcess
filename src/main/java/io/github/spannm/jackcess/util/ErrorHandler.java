@@ -53,9 +53,9 @@ public interface ErrorHandler {
      * @return replacement for this row's column
      */
     Object handleRowError(Column column,
-        byte[] columnData,
-        Location location,
-        Exception error) throws IOException;
+            byte[] columnData,
+            Location location,
+            Exception error) throws IOException;
 
     /**
      * Provides location information for an error.

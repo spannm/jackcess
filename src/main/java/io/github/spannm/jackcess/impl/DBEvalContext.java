@@ -33,17 +33,17 @@ import java.util.Locale;
 import java.util.Map;
 
 public class DBEvalContext implements Expressionator.ParseContext, EvalConfig {
-    private static final int               MAX_CACHE_SIZE = 10;
+    private static final int MAX_CACHE_SIZE = 10;
 
     private final DatabaseImpl             db;
-    private FunctionLookup                 funcs          = DefaultFunctions.LOOKUP;
+    private FunctionLookup                 funcs    = DefaultFunctions.LOOKUP;
     private Map<String, DateTimeFormatter> sdfs;
     private Map<String, DecimalFormat>     dfs;
-    private Locale                         locale         = Locale.US;
-    private TemporalConfig                 temporal       = TemporalConfig.US_TEMPORAL_CONFIG;
-    private NumericConfig                  numeric        = NumericConfig.US_NUMERIC_CONFIG;
-    private final RandomContext            rndCtx         = new RandomContext();
-    private Map<String, Object>            bindings       = new HashMap<>();
+    private Locale                         locale   = Locale.US;
+    private TemporalConfig                 temporal = TemporalConfig.US_TEMPORAL_CONFIG;
+    private NumericConfig                  numeric  = NumericConfig.US_NUMERIC_CONFIG;
+    private final RandomContext            rndCtx   = new RandomContext();
+    private Map<String, Object>            bindings = new HashMap<>();
 
     public DBEvalContext(DatabaseImpl db) {
         this.db = db;

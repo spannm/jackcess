@@ -102,7 +102,7 @@ final class PropertiesTest extends AbstractBaseTest {
         }
 
         assertThat(props).isEqualTo(Arrays.asList(defMap.get("foo"), defMap.get("baz"),
-                colMap.get("buzz")));
+            colMap.get("buzz")));
     }
 
     @Test
@@ -374,16 +374,16 @@ final class PropertiesTest extends AbstractBaseTest {
             t.addRow(Column.AUTO_NUMBER, "");
 
             List<? extends Map<String, Object>> expectedRows =
-                    TestUtil.createExpectedTable(TestUtil.createExpectedRow("id", 1, "value", "v1"),
-                            TestUtil.createExpectedRow("id", 2, "value", ""));
+                TestUtil.createExpectedTable(TestUtil.createExpectedRow("id", 1, "value", "v1"),
+                    TestUtil.createExpectedRow("id", 2, "value", ""));
             TestUtil.assertTable(expectedRows, t);
 
             Table t2 = DatabaseBuilder.newTable("testNz")
-                    .addColumn(DatabaseBuilder.newColumn("id", DataType.LONG).withAutoNumber(true)
-                            .withProperty(PropertyMap.REQUIRED_PROP, true))
-                    .addColumn(DatabaseBuilder.newColumn("value", DataType.TEXT)
-                            .withProperty(PropertyMap.ALLOW_ZERO_LEN_PROP, false))
-                    .toTable(db);
+                .addColumn(DatabaseBuilder.newColumn("id", DataType.LONG).withAutoNumber(true)
+                    .withProperty(PropertyMap.REQUIRED_PROP, true))
+                .addColumn(DatabaseBuilder.newColumn("value", DataType.TEXT)
+                    .withProperty(PropertyMap.ALLOW_ZERO_LEN_PROP, false))
+                .toTable(db);
 
             t2.addRow(Column.AUTO_NUMBER, "v1");
 
@@ -392,7 +392,7 @@ final class PropertiesTest extends AbstractBaseTest {
             t2.addRow(Column.AUTO_NUMBER, null);
 
             expectedRows = TestUtil.createExpectedTable(TestUtil.createExpectedRow("id", 1, "value", "v1"),
-                    TestUtil.createExpectedRow("id", 2, "value", null));
+                TestUtil.createExpectedRow("id", 2, "value", null));
             TestUtil.assertTable(expectedRows, t2);
 
             Table t3 = DatabaseBuilder.newTable("testReqNz")
@@ -482,7 +482,7 @@ final class PropertiesTest extends AbstractBaseTest {
     }
 
     private static void checkProperties(PropertyMap propMap1,
-        PropertyMap propMap2) {
+            PropertyMap propMap2) {
         assertThat(propMap2.getSize()).isEqualTo(propMap1.getSize());
         for (PropertyMap.Property prop : propMap1) {
             PropertyMap.Property prop2 = propMap2.get(prop.getName());

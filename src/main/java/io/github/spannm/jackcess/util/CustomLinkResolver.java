@@ -49,10 +49,10 @@ import java.util.Random;
  * </ul>
  */
 public abstract class CustomLinkResolver implements LinkResolver {
-    private static final Random    DB_ID             = new Random();
+    private static final Random DB_ID = new Random();
 
-    private static final String    MEM_DB_PREFIX     = "memdb_";
-    private static final String    FILE_DB_PREFIX    = "linkeddb_";
+    private static final String MEM_DB_PREFIX  = "memdb_";
+    private static final String FILE_DB_PREFIX = "linkeddb_";
 
     /** the default file format used for temp dbs */
     public static final FileFormat DEFAULT_FORMAT    = FileFormat.V2000;
@@ -61,9 +61,9 @@ public abstract class CustomLinkResolver implements LinkResolver {
     /** temp dbs end up in the system temp dir by default */
     public static final Path       DEFAULT_TEMP_DIR  = null;
 
-    private final FileFormat       defaultFormat;
-    private final boolean          defaultInMemory;
-    private final Path             defaultTempDir;
+    private final FileFormat defaultFormat;
+    private final boolean    defaultInMemory;
+    private final Path       defaultTempDir;
 
     /**
      * Creates a CustomLinkResolver using the default behavior for creating temp dbs, see {@link #DEFAULT_FORMAT},
@@ -83,7 +83,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
      *            directory)
      */
     protected CustomLinkResolver(FileFormat defaultFormat, boolean defaultInMemory,
-        Path defaultTempDir) {
+            Path defaultTempDir) {
         this.defaultFormat = defaultFormat;
         this.defaultInMemory = defaultInMemory;
         this.defaultTempDir = defaultTempDir;
@@ -163,7 +163,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
                 channel = MemFileChannel.newChannel();
             } else {
                 dbFile = tempDir != null ? Files.createTempFile(tempDir, FILE_DB_PREFIX, format.getFileExtension())
-                        : Files.createTempFile(FILE_DB_PREFIX, format.getFileExtension());
+                    : Files.createTempFile(FILE_DB_PREFIX, format.getFileExtension());
                 channel = FileChannel.open(dbFile, DatabaseImpl.RW_CHANNEL_OPTS);
             }
 
@@ -213,7 +213,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
      *         if it should be treated as a normal access db.
      */
     protected abstract Object loadCustomFile(
-        Database linkerDb, String linkeeFileName);
+            Database linkerDb, String linkeeFileName);
 
     /**
      * Called by an instance of a temp db when a missing table is first requested.
@@ -225,7 +225,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
      * @return {@code true} if the table was available in the linked file, {@code false} otherwise
      */
     protected abstract boolean loadCustomTable(
-        Database tempDb, Object customFile, String tableName) throws IOException;
+            Database tempDb, Object customFile, String tableName) throws IOException;
 
     /**
      * Subclass of DatabaseImpl which allows us to load tables "on demand" as well as delete the temporary db on close.
@@ -235,9 +235,9 @@ public abstract class CustomLinkResolver implements LinkResolver {
         private final Object             customFile;
 
         protected TempDatabaseImpl(CustomLinkResolver resolver, Object customFile,
-            Path file, FileChannel channel,
-            FileFormat fileFormat, boolean readOnly)
-            throws IOException {
+                Path file, FileChannel channel,
+                FileFormat fileFormat, boolean readOnly)
+                throws IOException {
             super(file, channel, true, false, fileFormat, null, null, null,
                 readOnly, false);
             this.resolver = resolver;
@@ -246,7 +246,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
 
         @Override
         protected TableImpl getTable(String name, boolean includeSystemTables)
-            throws IOException {
+                throws IOException {
             TableImpl table = super.getTable(name, includeSystemTables);
             if (table == null && resolver.loadCustomTable(this, customFile, name)) {
                 table = super.getTable(name, includeSystemTables);
@@ -265,7 +265,7 @@ public abstract class CustomLinkResolver implements LinkResolver {
         }
 
         static FileChannel initDbChannel(FileChannel channel, FileFormat format)
-            throws IOException {
+                throws IOException {
             FileFormatDetails details = getFileFormatDetails(format);
             transferDatabase(getResourceAsStream(details.getEmptyFilePath()), channel);
             return channel;

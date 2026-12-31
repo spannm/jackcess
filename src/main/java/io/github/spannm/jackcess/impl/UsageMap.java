@@ -31,12 +31,12 @@ import java.util.List;
  */
 public final class UsageMap {
     /** Inline map type */
-    public static final byte   MAP_TYPE_INLINE             = 0x0;
+    public static final byte MAP_TYPE_INLINE    = 0x0;
     /** Reference map type, for maps that are too large to fit inline */
-    public static final byte   MAP_TYPE_REFERENCE          = 0x1;
+    public static final byte MAP_TYPE_REFERENCE = 0x1;
 
     /** bit index value for an invalid page number */
-    private static final int   INVALID_BIT_INDEX           = -1;
+    private static final int INVALID_BIT_INDEX = -1;
 
     /** owning database */
     private final DatabaseImpl database;
@@ -51,7 +51,7 @@ public final class UsageMap {
     /** Last page that this usage map applies to */
     private int                endPage;
     /** bits representing page numbers used, offset from startPage */
-    private final BitSet       pageNumbers                = new BitSet();
+    private final BitSet       pageNumbers = new BitSet();
     /** Buffer that contains the usage map table declaration page */
     private final ByteBuffer   tableBuffer;
     /**
@@ -64,7 +64,7 @@ public final class UsageMap {
     private Handler            handler;
 
     /** Error message prefix used when map type is unrecognized. */
-    static final String        MSG_PREFIX_UNRECOGNIZED_MAP = "Unrecognized map type: ";
+    static final String MSG_PREFIX_UNRECOGNIZED_MAP = "Unrecognized map type: ";
 
     /**
      * @param database database that contains this usage map

@@ -179,9 +179,9 @@ final class ImportTest extends AbstractBaseTest {
                 colNames.add(c.getName());
             }
             assertThat(colNames).isEqualTo(Arrays.asList(
-                    "RESULT_PHYS_ID", "FIRST", "MIDDLE", "LAST", "OUTLIER",
-                    "RANK", "CLAIM_COUNT", "PROCEDURE_COUNT",
-                    "WEIGHTED_CLAIM_COUNT", "WEIGHTED_PROCEDURE_COUNT"));
+                "RESULT_PHYS_ID", "FIRST", "MIDDLE", "LAST", "OUTLIER",
+                "RANK", "CLAIM_COUNT", "PROCEDURE_COUNT",
+                "WEIGHTED_CLAIM_COUNT", "WEIGHTED_PROCEDURE_COUNT"));
         }
     }
 
@@ -281,7 +281,7 @@ final class ImportTest extends AbstractBaseTest {
         }
 
         public void addColumn(int type, String name, int displaySize,
-            int scale, int precision) {
+                int scale, int precision) {
             _types.add(type);
             _names.add(name);
             _displaySizes.add(displaySize);

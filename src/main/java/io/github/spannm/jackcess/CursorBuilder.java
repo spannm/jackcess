@@ -155,7 +155,7 @@ public class CursorBuilder {
      */
     public CursorBuilder withSpecificRow(Object... specificRow) {
         return withStartRow(specificRow)
-              .withEndRow(specificRow);
+            .withEndRow(specificRow);
     }
 
     /**
@@ -311,7 +311,7 @@ public class CursorBuilder {
      * @param endRow the last row of data for the cursor (inclusive), or {@code null} for the last entry
      */
     public static IndexCursor createCursor(Index index,
-        Object[] startRow, Object[] endRow) throws IOException {
+            Object[] startRow, Object[] endRow) throws IOException {
         return index.getTable().newCursor().withIndex(index)
             .withStartRow(startRow)
             .withEndRow(endRow)
@@ -331,10 +331,10 @@ public class CursorBuilder {
      * @param endInclusive whether or not endRow is inclusive or exclusive
      */
     public static IndexCursor createCursor(Index index,
-        Object[] startRow,
-        boolean startInclusive,
-        Object[] endRow,
-        boolean endInclusive) throws IOException {
+            Object[] startRow,
+            boolean startInclusive,
+            Object[] endRow,
+            boolean endInclusive) throws IOException {
         return index.getTable().newCursor().withIndex(index)
             .withStartRow(startRow)
             .withStartRowInclusive(startInclusive)
@@ -429,7 +429,7 @@ public class CursorBuilder {
      * @return the matching row or {@code null} if a match could not be found.
      */
     public static Object findValue(Table table, Column column,
-        Column columnPattern, Object valuePattern) throws IOException {
+            Column columnPattern, Object valuePattern) throws IOException {
         Cursor cursor = createCursor(table);
         if (cursor.findFirstRow(columnPattern, valuePattern)) {
             return cursor.getCurrentRowValue(column);
@@ -452,7 +452,7 @@ public class CursorBuilder {
      * @return the matching row or {@code null} if a match could not be found.
      */
     public static Object findValue(Index index, Column column,
-        Column columnPattern, Object valuePattern) throws IOException {
+            Column columnPattern, Object valuePattern) throws IOException {
         Cursor cursor = createCursor(index);
         if (cursor.findFirstRow(columnPattern, valuePattern)) {
             return cursor.getCurrentRowValue(column);

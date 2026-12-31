@@ -31,7 +31,7 @@ import java.util.stream.StreamSupport;
  * Builder style class for constructing an {@link IndexCursor} entry Iterable/Iterator.
  */
 public class EntryIterableBuilder implements Iterable<Row> {
-    private final IndexCursor  cursor;
+    private final IndexCursor cursor;
 
     private Collection<String> columnNames;
     private Object[]           entryValues;

@@ -33,8 +33,8 @@ import java.util.regex.Pattern;
 public final class BuiltinOperators {
     private static final String DIV_BY_ZERO = "/ by zero";
 
-    private static final double MIN_INT     = Integer.MIN_VALUE;
-    private static final double MAX_INT     = Integer.MAX_VALUE;
+    private static final double MIN_INT = Integer.MIN_VALUE;
+    private static final double MAX_INT = Integer.MAX_VALUE;
 
     private enum CoercionType {
         SIMPLE(true, true),

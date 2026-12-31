@@ -38,9 +38,9 @@ import java.util.Locale;
 public class DefaultTextFunctions {
     // mask to separate the case conversion value (first two bits) from the char
     // conversion value for the StrConv() function
-    private static final int     STR_CONV_MASK = 0x03;
+    private static final int STR_CONV_MASK = 0x03;
 
-    public static final Function ASC        = registerFunc(new Func1("Asc") {
+    public static final Function ASC = registerFunc(new Func1("Asc") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -56,7 +56,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function ASCW       = registerFunc(new Func1("AscW") {
+    public static final Function ASCW = registerFunc(new Func1("AscW") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -69,7 +69,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function CHR        = registerStringFunc(new Func1NullIsNull("Chr") {
+    public static final Function CHR = registerStringFunc(new Func1NullIsNull("Chr") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -81,7 +81,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function CHRW       = registerStringFunc(new Func1NullIsNull("ChrW") {
+    public static final Function CHRW = registerStringFunc(new Func1NullIsNull("ChrW") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -90,7 +90,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function STR        = registerStringFunc(new Func1NullIsNull("Str") {
+    public static final Function STR = registerStringFunc(new Func1NullIsNull("Str") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             BigDecimal bd = param1.getAsBigDecimal(ctx);
@@ -102,7 +102,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function INSTR      = registerFunc(new FuncVar("InStr", 2, 4) {
+    public static final Function INSTR = registerFunc(new FuncVar("InStr", 2, 4) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             int idx = 0;
@@ -144,7 +144,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function INSTRREV   = registerFunc(new FuncVar("InStrRev", 2, 4) {
+    public static final Function INSTRREV = registerFunc(new FuncVar("InStrRev", 2, 4) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -188,7 +188,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function LCASE      = registerStringFunc(new Func1NullIsNull("LCase") {
+    public static final Function LCASE = registerStringFunc(new Func1NullIsNull("LCase") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -196,7 +196,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function UCASE      = registerStringFunc(new Func1NullIsNull("UCase") {
+    public static final Function UCASE = registerStringFunc(new Func1NullIsNull("UCase") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -204,7 +204,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function LEFT       = registerStringFunc(new Func2("Left") {
+    public static final Function LEFT = registerStringFunc(new Func2("Left") {
         @Override
         protected Value eval2(EvalContext ctx, Value param1, Value param2) {
             if (param1.isNull()) {
@@ -216,7 +216,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function RIGHT      = registerStringFunc(new Func2("Right") {
+    public static final Function RIGHT = registerStringFunc(new Func2("Right") {
         @Override
         protected Value eval2(EvalContext ctx, Value param1, Value param2) {
             if (param1.isNull()) {
@@ -229,7 +229,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function MID        = registerStringFunc(new FuncVar("Mid", 2, 3) {
+    public static final Function MID = registerStringFunc(new FuncVar("Mid", 2, 3) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -247,7 +247,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function LEN        = registerFunc(new Func1NullIsNull("Len") {
+    public static final Function LEN = registerFunc(new Func1NullIsNull("Len") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -255,7 +255,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function LTRIM      = registerStringFunc(new Func1NullIsNull("LTrim") {
+    public static final Function LTRIM = registerStringFunc(new Func1NullIsNull("LTrim") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -263,7 +263,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function RTRIM      = registerStringFunc(new Func1NullIsNull("RTrim") {
+    public static final Function RTRIM = registerStringFunc(new Func1NullIsNull("RTrim") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -271,7 +271,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function TRIM       = registerStringFunc(new Func1NullIsNull("Trim") {
+    public static final Function TRIM = registerStringFunc(new Func1NullIsNull("Trim") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             String str = param1.getAsString(ctx);
@@ -279,7 +279,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function REPLACE    = registerStringFunc(new FuncVar("Replace", 3, 6) {
+    public static final Function REPLACE = registerStringFunc(new FuncVar("Replace", 3, 6) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             String str = params[0].getAsString(ctx);
@@ -327,7 +327,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function SPACE      = registerStringFunc(new Func1("Space") {
+    public static final Function SPACE = registerStringFunc(new Func1("Space") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -335,7 +335,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function STRCOMP    = registerFunc(new FuncVar("StrComp", 2, 3) {
+    public static final Function STRCOMP = registerFunc(new FuncVar("StrComp", 2, 3) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -355,7 +355,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function STRCONV    = registerStringFunc(new FuncVar("StrConv", 2, 3) {
+    public static final Function STRCONV = registerStringFunc(new FuncVar("StrConv", 2, 3) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -404,7 +404,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function STRING     = registerStringFunc(new Func2("String") {
+    public static final Function STRING = registerStringFunc(new Func2("String") {
         @Override
         protected Value eval2(EvalContext ctx, Value param1, Value param2) {
             if (param1.isNull() || param2.isNull()) {
@@ -425,7 +425,7 @@ public class DefaultTextFunctions {
         }
     });
 
-    public static final Function FORMAT     = registerStringFunc(new FuncVar("Format", 1, 4) {
+    public static final Function FORMAT = registerStringFunc(new FuncVar("Format", 1, 4) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
 

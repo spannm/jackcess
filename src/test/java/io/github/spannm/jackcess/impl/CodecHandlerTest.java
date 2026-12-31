@@ -145,7 +145,7 @@ final class CodecHandlerTest extends AbstractBaseTest {
     private static void encodeFile(File dbFile, int pageSize, boolean simple) throws IOException {
         long dbLen = dbFile.length();
         try (RandomAccessFile randomAccessFile = new RandomAccessFile(dbFile, "rw");
-            FileChannel fileChannel = randomAccessFile.getChannel()) {
+             FileChannel fileChannel = randomAccessFile.getChannel()) {
             ByteBuffer bb = ByteBuffer.allocate(pageSize)
                 .order(PageChannel.DEFAULT_BYTE_ORDER);
             for (long offset = pageSize; offset < dbLen; offset += pageSize) {
@@ -167,7 +167,7 @@ final class CodecHandlerTest extends AbstractBaseTest {
     }
 
     private static void simpleEncode(byte[] inBuffer, byte[] outBuffer,
-        int pageNumber, int offset, int limit) {
+            int pageNumber, int offset, int limit) {
         for (int i = offset; i < limit; i++) {
             int mask = (i + pageNumber) % 256;
             outBuffer[i] = (byte) (inBuffer[i] ^ mask);
@@ -175,12 +175,12 @@ final class CodecHandlerTest extends AbstractBaseTest {
     }
 
     private static void simpleDecode(byte[] inBuffer, byte[] outBuffer,
-        int pageNumber) {
+            int pageNumber) {
         simpleEncode(inBuffer, outBuffer, pageNumber, 0, inBuffer.length);
     }
 
     private static void fullEncode(byte[] inBuffer, byte[] outBuffer,
-        int pageNumber) {
+            int pageNumber) {
         int accum = 0;
         for (int i = 0; i < inBuffer.length; i++) {
             int mask = (i + pageNumber + accum) % 256;
@@ -251,14 +251,14 @@ final class CodecHandlerTest extends AbstractBaseTest {
 
         @Override
         public void decodePage(ByteBuffer inPage, ByteBuffer outPage,
-            int pageNumber) {
+                int pageNumber) {
             byte[] arr = inPage.array();
             fullDecode(arr, arr, pageNumber);
         }
 
         @Override
         public ByteBuffer encodePage(ByteBuffer page, int pageNumber,
-            int pageOffset) {
+                int pageOffset) {
             assertThat(pageOffset).isZero();
             assertThat(page.limit()).isEqualTo(_channel.getFormat().PAGE_SIZE);
 

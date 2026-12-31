@@ -46,18 +46,18 @@ public class ToStringBuilder {
     private static final ThreadLocal<Set<Object>> OBJ_REGISTRY = // NOSONAR S5164 - remove() is called in appendInternal's finally block once the registry empties
         ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
 
-    private final StringBuilder              buffer;
-    private final Object                     object;
+    private final StringBuilder buffer;
+    private final Object        object;
 
-    private final String                     fieldSeparator;
-    private final boolean                    fieldSeparatorAtStart;
-    private final String                     fieldNameValueSeparator;
-    private final String                     contentStart;
-    private final String                     contentEnd;
-    private final String                     nullText;
-    private final String                     implSuffix;
-    private boolean                          useIdentityHashCode;
-    private static final int                 MAX_BYTE_DETAIL_LEN = 20;
+    private final String     fieldSeparator;
+    private final boolean    fieldSeparatorAtStart;
+    private final String     fieldNameValueSeparator;
+    private final String     contentStart;
+    private final String     contentEnd;
+    private final String     nullText;
+    private final String     implSuffix;
+    private boolean          useIdentityHashCode;
+    private static final int MAX_BYTE_DETAIL_LEN = 20;
 
     ToStringBuilder(Object object, String fieldSeparator, boolean fieldSeparatorAtStart, String fieldNameValueSeparator, String contentEnd, boolean useIdentityHashCode) {
         buffer = new StringBuilder(512);

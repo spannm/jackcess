@@ -30,9 +30,9 @@ public class TableScanCursor extends CursorImpl {
     private static final ScanPosition LAST_SCAN_POSITION  = new ScanPosition(RowIdImpl.LAST_ROW_ID);
 
     /** ScanDirHandler for forward traversal */
-    private final ScanDirHandler      forwardDirHandler  = new ForwardScanDirHandler();
+    private final ScanDirHandler      forwardDirHandler = new ForwardScanDirHandler();
     /** ScanDirHandler for backward traversal */
-    private final ScanDirHandler      reverseDirHandler  = new ReverseScanDirHandler();
+    private final ScanDirHandler      reverseDirHandler = new ReverseScanDirHandler();
     /** Cursor over the pages that this table owns */
     private final UsageMap.PageCursor ownedPagesCursor;
 

@@ -37,7 +37,7 @@ import java.util.Map;
 public class ColumnBuilder {
 
     /** marks a column id which has not been assigned yet */
-    private static final short                UNSET_COLUMN_ID = (short) -1;
+    private static final short UNSET_COLUMN_ID = (short) -1;
 
     /** name of the new column */
     private String                            name;
@@ -60,7 +60,7 @@ public class ColumnBuilder {
     /** 0-based column number */
     private short                             columnNumber;
     /** id for the new column, or {@link #UNSET_COLUMN_ID} to use the column number */
-    private short                             columnId        = UNSET_COLUMN_ID;
+    private short                             columnId = UNSET_COLUMN_ID;
     /** the collating sort order for a text field */
     private ColumnImpl.SortOrder              sortOrder;
     /** table properties (if any) */
@@ -386,11 +386,11 @@ public class ColumnBuilder {
     }
 
     public boolean storeInNullMask() {
-      return (getType() == DataType.BOOLEAN);
+        return (getType() == DataType.BOOLEAN);
     }
 
     public int getFixedDataSize() {
-      return type.getFixedSize(length);
+        return type.getFixedSize(length);
     }
 
     /**

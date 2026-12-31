@@ -41,7 +41,7 @@ import java.util.Set;
 public abstract class JetFormat {
 
     /** Maximum size of a record minus OLE objects and Memo fields */
-    public static final int   MAX_RECORD_SIZE       = 1900;                      // 2kb minus some overhead
+    public static final int MAX_RECORD_SIZE = 1900;                      // 2kb minus some overhead
 
     /** the "unit" size for text fields */
     public static final short TEXT_FIELD_UNIT_SIZE  = 2;
@@ -60,40 +60,40 @@ public abstract class JetFormat {
      * second byte records whether the database was created in this format or was promoted into it from an older one,
      * neither the engine nor jackcess reads the other two.
      */
-    private static final int    OFFSET_VERSION      = 20;
+    private static final int OFFSET_VERSION    = 20;
     /** Version code for the format Access 97 writes, which is Jet 3 */
-    private static final int    CODE_VERSION_3      = 0x0;
+    private static final int CODE_VERSION_3    = 0x0;
     /**
      * Version code for the format Access 2000 through 2003 write, which is Jet 4, the last Jet version. The ACE engine
      * replaced Jet in Access 2007, so the codes below are named after the release which writes each format rather than
      * after an engine version.
      */
-    private static final int    CODE_VERSION_4      = 0x1;
+    private static final int CODE_VERSION_4    = 0x1;
     /** Version code for the format Access 2007 writes */
-    private static final int    CODE_VERSION_2007   = 0x2;
+    private static final int CODE_VERSION_2007 = 0x2;
     /** Version code for the format Access 2010 writes */
-    private static final int    CODE_VERSION_2010   = 0x3;
+    private static final int CODE_VERSION_2010 = 0x3;
     // code 0x4 is the format Access 2013 writes. Access 2013 wrote what Access 2010 wrote, so no file has ever been
     // seen carrying it and jackcess does not claim to read one
     /** Version code for the format Access 2016 writes */
-    private static final int    CODE_VERSION_2016   = 0x5;
+    private static final int CODE_VERSION_2016 = 0x5;
     /**
      * Version code for the format Access 2019 writes. Access 2019 and Access 2021 both report themselves as Access
      * version 16, so there is no Access 17 which this code could name.
      */
-    private static final int    CODE_VERSION_2019   = 0x6;
+    private static final int CODE_VERSION_2019 = 0x6;
 
     /** location of the engine name in the header */
-    public static final int     OFFSET_ENGINE_NAME  = 0x4;
+    public static final int  OFFSET_ENGINE_NAME = 0x4;
     /** length of the engine name in the header */
-    public static final int     LENGTH_ENGINE_NAME  = 0xF;
+    public static final int  LENGTH_ENGINE_NAME = 0xF;
     /** amount of initial data to be read to determine database type */
-    private static final int    HEADER_LENGTH       = 21;
+    private static final int HEADER_LENGTH      = 21;
 
-    private static final byte[] MSISAM_ENGINE       = {'M', 'S', 'I', 'S', 'A', 'M', ' ', 'D', 'a', 't', 'a', 'b', 'a', 's', 'e'};
+    private static final byte[] MSISAM_ENGINE = {'M', 'S', 'I', 'S', 'A', 'M', ' ', 'D', 'a', 't', 'a', 'b', 'a', 's', 'e'};
 
     /** mask used to obfuscate the db header */
-    private static final byte[] BASE_HEADER_MASK    = {
+    private static final byte[] BASE_HEADER_MASK = {
         (byte) 0xB5, (byte) 0x6F, (byte) 0x03, (byte) 0x62, (byte) 0x61, (byte) 0x08, (byte) 0xC2, (byte) 0x55, (byte) 0xEB,
         (byte) 0xA9, (byte) 0x67, (byte) 0x72, (byte) 0x43, (byte) 0x3F, (byte) 0x00, (byte) 0x9C, (byte) 0x7A, (byte) 0x9F,
         (byte) 0x90, (byte) 0xFF, (byte) 0x80, (byte) 0x9A, (byte) 0x31, (byte) 0xC5, (byte) 0x79, (byte) 0xBA, (byte) 0xED,
@@ -120,23 +120,23 @@ public abstract class JetFormat {
     private static final String ACCESS_VERSION_2003 = "09.50";
 
     /** known intro bytes for property maps */
-    static final byte[][]       PROPERTY_MAP_TYPES  = {
+    static final byte[][] PROPERTY_MAP_TYPES = {
         new byte[] {'M', 'R', '2', '\0'},  // access 2000+
         new byte[] {'K', 'K', 'D', '\0'}}; // access 97
 
     // use nested inner class to avoid problematic static init loops
     private static final class PossibleFileFormats {
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_3      = Collections.singletonMap(null, FileFormat.V1997);
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_3 = Collections.singletonMap(null, FileFormat.V1997);
 
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_4      = new HashMap<>();
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_4 = new HashMap<>();
 
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_2007     = Collections.singletonMap(null, FileFormat.V2007);
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_2007 = Collections.singletonMap(null, FileFormat.V2007);
 
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_2010     = Collections.singletonMap(null, FileFormat.V2010);
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_2010 = Collections.singletonMap(null, FileFormat.V2010);
 
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_2016     = Collections.singletonMap(null, FileFormat.V2016);
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_2016 = Collections.singletonMap(null, FileFormat.V2016);
 
-        private static final Map<String, FileFormat> POSSIBLE_VERSION_2019     = Collections.singletonMap(null, FileFormat.V2019);
+        private static final Map<String, FileFormat> POSSIBLE_VERSION_2019 = Collections.singletonMap(null, FileFormat.V2019);
 
         private static final Map<String, FileFormat> POSSIBLE_VERSION_MSISAM = Collections.singletonMap(null, FileFormat.MSISAM);
 
@@ -167,149 +167,149 @@ public abstract class JetFormat {
     }
 
     /** the JetFormat constants for the Jet database version "3" */
-    public static final JetFormat     VERSION_3      = new Jet3Format();
+    public static final JetFormat VERSION_3      = new Jet3Format();
     /** the JetFormat constants for the Jet database version "4" */
-    public static final JetFormat     VERSION_4      = new Jet4Format();
+    public static final JetFormat VERSION_4      = new Jet4Format();
     /** the JetFormat constants for the MSISAM database */
-    public static final JetFormat     VERSION_MSISAM = new MSISAMFormat();
+    public static final JetFormat VERSION_MSISAM = new MSISAMFormat();
     /** the JetFormat constants for the format Access 2007 writes */
-    public static final JetFormat     VERSION_2007   = new Jet2007Format();
+    public static final JetFormat VERSION_2007   = new Jet2007Format();
     /** the JetFormat constants for the format Access 2010 writes */
-    public static final JetFormat     VERSION_2010   = new Jet2010Format();
+    public static final JetFormat VERSION_2010   = new Jet2010Format();
     /** the JetFormat constants for the format Access 2016 writes */
-    public static final JetFormat     VERSION_2016   = new Jet2016Format();
+    public static final JetFormat VERSION_2016   = new Jet2016Format();
     /** the JetFormat constants for the format Access 2019 writes */
-    public static final JetFormat     VERSION_2019   = new Jet2019Format();
+    public static final JetFormat VERSION_2019   = new Jet2019Format();
 
     // the same four objects under their former names. Those were Access version numbers, which cannot tell these
     // formats apart: Access 2016, Access 2019 and Access 2021 all report version 16, and there is no Access 17 at all
 
     /** @deprecated renamed to {@link #VERSION_2007} */
     @Deprecated
-    public static final JetFormat     VERSION_12     = VERSION_2007;
+    public static final JetFormat VERSION_12 = VERSION_2007;
     /** @deprecated renamed to {@link #VERSION_2010} */
     @Deprecated
-    public static final JetFormat     VERSION_14     = VERSION_2010;
+    public static final JetFormat VERSION_14 = VERSION_2010;
     /** @deprecated renamed to {@link #VERSION_2016} */
     @Deprecated
-    public static final JetFormat     VERSION_16     = VERSION_2016;
+    public static final JetFormat VERSION_16 = VERSION_2016;
     /** @deprecated renamed to {@link #VERSION_2019}, there is no Access 17 */
     @Deprecated
-    public static final JetFormat     VERSION_17     = VERSION_2019;
+    public static final JetFormat VERSION_17 = VERSION_2019;
 
     // These constants are populated by this class's constructor. They can't be
     // populated by the subclass's constructor because they are final, and Java
     // doesn't allow this; hence all the abstract defineXXX() methods.
 
     /** the name of this format */
-    private final String              name;
+    private final String name;
 
     /** the read/write mode of this format */
-    public final boolean              READ_ONLY;
+    public final boolean READ_ONLY;
 
     /** whether or not we can use indexes in this format */
-    public final boolean              INDEXES_SUPPORTED;
+    public final boolean INDEXES_SUPPORTED;
 
     /** type of page encoding supported */
-    public final CodecType            CODEC_TYPE;
+    public final CodecType CODEC_TYPE;
 
     /** Database page size in bytes */
-    public final int                  PAGE_SIZE;
-    public final long                 MAX_DATABASE_SIZE;
+    public final int  PAGE_SIZE;
+    public final long MAX_DATABASE_SIZE;
 
-    public final int                  MAX_ROW_SIZE;
-    public final int                  DATA_PAGE_INITIAL_FREE_SPACE;
+    public final int MAX_ROW_SIZE;
+    public final int DATA_PAGE_INITIAL_FREE_SPACE;
 
-    public final int                  OFFSET_MASKED_HEADER;
-    public final byte[]               HEADER_MASK;
-    public final int                  OFFSET_HEADER_DATE;
-    public final int                  OFFSET_PASSWORD;
-    public final int                  SIZE_PASSWORD;
-    public final int                  OFFSET_SORT_ORDER;
-    public final int                  SIZE_SORT_ORDER;
-    public final int                  OFFSET_CODE_PAGE;
-    public final int                  OFFSET_ENCODING_KEY;
-    public final int                  OFFSET_NEXT_TABLE_DEF_PAGE;
-    public final int                  OFFSET_NUM_ROWS;
-    public final int                  OFFSET_NEXT_AUTO_NUMBER;
-    public final int                  OFFSET_NEXT_COMPLEX_AUTO_NUMBER;
-    public final int                  OFFSET_TABLE_TYPE;
-    public final int                  OFFSET_MAX_COLS;
-    public final int                  OFFSET_NUM_VAR_COLS;
-    public final int                  OFFSET_NUM_COLS;
-    public final int                  OFFSET_NUM_INDEX_SLOTS;
-    public final int                  OFFSET_NUM_INDEXES;
-    public final int                  OFFSET_OWNED_PAGES;
-    public final int                  OFFSET_FREE_SPACE_PAGES;
-    public final int                  OFFSET_INDEX_DEF_BLOCK;
+    public final int    OFFSET_MASKED_HEADER;
+    public final byte[] HEADER_MASK;
+    public final int    OFFSET_HEADER_DATE;
+    public final int    OFFSET_PASSWORD;
+    public final int    SIZE_PASSWORD;
+    public final int    OFFSET_SORT_ORDER;
+    public final int    SIZE_SORT_ORDER;
+    public final int    OFFSET_CODE_PAGE;
+    public final int    OFFSET_ENCODING_KEY;
+    public final int    OFFSET_NEXT_TABLE_DEF_PAGE;
+    public final int    OFFSET_NUM_ROWS;
+    public final int    OFFSET_NEXT_AUTO_NUMBER;
+    public final int    OFFSET_NEXT_COMPLEX_AUTO_NUMBER;
+    public final int    OFFSET_TABLE_TYPE;
+    public final int    OFFSET_MAX_COLS;
+    public final int    OFFSET_NUM_VAR_COLS;
+    public final int    OFFSET_NUM_COLS;
+    public final int    OFFSET_NUM_INDEX_SLOTS;
+    public final int    OFFSET_NUM_INDEXES;
+    public final int    OFFSET_OWNED_PAGES;
+    public final int    OFFSET_FREE_SPACE_PAGES;
+    public final int    OFFSET_INDEX_DEF_BLOCK;
 
-    public final int                  SIZE_INDEX_COLUMN_BLOCK;
-    public final int                  SIZE_INDEX_INFO_BLOCK;
+    public final int SIZE_INDEX_COLUMN_BLOCK;
+    public final int SIZE_INDEX_INFO_BLOCK;
 
-    public final int                  OFFSET_COLUMN_TYPE;
-    public final int                  OFFSET_COLUMN_NUMBER;
-    public final int                  OFFSET_COLUMN_ID;
-    public final int                  OFFSET_COLUMN_PRECISION;
-    public final int                  OFFSET_COLUMN_SCALE;
-    public final int                  OFFSET_COLUMN_SORT_ORDER;
-    public final int                  OFFSET_COLUMN_CODE_PAGE;
-    public final int                  OFFSET_COLUMN_COMPLEX_ID;
-    public final int                  OFFSET_COLUMN_FLAGS;
-    public final int                  OFFSET_COLUMN_EXT_FLAGS;
-    public final int                  OFFSET_COLUMN_LENGTH;
-    public final int                  OFFSET_COLUMN_VARIABLE_TABLE_INDEX;
-    public final int                  OFFSET_COLUMN_FIXED_DATA_OFFSET;
-    public final int                  OFFSET_COLUMN_FIXED_DATA_ROW_OFFSET;
+    public final int OFFSET_COLUMN_TYPE;
+    public final int OFFSET_COLUMN_NUMBER;
+    public final int OFFSET_COLUMN_ID;
+    public final int OFFSET_COLUMN_PRECISION;
+    public final int OFFSET_COLUMN_SCALE;
+    public final int OFFSET_COLUMN_SORT_ORDER;
+    public final int OFFSET_COLUMN_CODE_PAGE;
+    public final int OFFSET_COLUMN_COMPLEX_ID;
+    public final int OFFSET_COLUMN_FLAGS;
+    public final int OFFSET_COLUMN_EXT_FLAGS;
+    public final int OFFSET_COLUMN_LENGTH;
+    public final int OFFSET_COLUMN_VARIABLE_TABLE_INDEX;
+    public final int OFFSET_COLUMN_FIXED_DATA_OFFSET;
+    public final int OFFSET_COLUMN_FIXED_DATA_ROW_OFFSET;
 
-    public final int                  OFFSET_TABLE_DEF_LOCATION;
+    public final int OFFSET_TABLE_DEF_LOCATION;
 
-    public final int                  OFFSET_ROW_START;
-    public final int                  OFFSET_USAGE_MAP_START;
+    public final int OFFSET_ROW_START;
+    public final int OFFSET_USAGE_MAP_START;
 
-    public final int                  OFFSET_USAGE_MAP_PAGE_DATA;
+    public final int OFFSET_USAGE_MAP_PAGE_DATA;
 
-    public final int                  OFFSET_REFERENCE_MAP_PAGE_NUMBERS;
+    public final int OFFSET_REFERENCE_MAP_PAGE_NUMBERS;
 
-    public final int                  OFFSET_FREE_SPACE;
-    public final int                  OFFSET_NUM_ROWS_ON_DATA_PAGE;
-    public final int                  MAX_NUM_ROWS_ON_DATA_PAGE;
+    public final int OFFSET_FREE_SPACE;
+    public final int OFFSET_NUM_ROWS_ON_DATA_PAGE;
+    public final int MAX_NUM_ROWS_ON_DATA_PAGE;
 
-    public final int                  OFFSET_INDEX_COMPRESSED_BYTE_COUNT;
-    public final int                  OFFSET_INDEX_LEVEL;
-    public final int                  OFFSET_INDEX_ENTRY_MASK;
-    public final int                  OFFSET_PREV_INDEX_PAGE;
-    public final int                  OFFSET_NEXT_INDEX_PAGE;
-    public final int                  OFFSET_CHILD_TAIL_INDEX_PAGE;
+    public final int OFFSET_INDEX_COMPRESSED_BYTE_COUNT;
+    public final int OFFSET_INDEX_LEVEL;
+    public final int OFFSET_INDEX_ENTRY_MASK;
+    public final int OFFSET_PREV_INDEX_PAGE;
+    public final int OFFSET_NEXT_INDEX_PAGE;
+    public final int OFFSET_CHILD_TAIL_INDEX_PAGE;
 
-    public final int                  SIZE_INDEX_DEFINITION;
-    public final int                  SIZE_COLUMN_HEADER;
-    public final int                  SIZE_ROW_LOCATION;
-    public final int                  SIZE_LONG_VALUE_DEF;
-    public final int                  MAX_INLINE_LONG_VALUE_SIZE;
-    public final int                  MAX_LONG_VALUE_ROW_SIZE;
-    public final int                  MAX_COMPRESSED_UNICODE_SIZE;
-    public final int                  SIZE_TDEF_HEADER;
-    public final int                  SIZE_TDEF_TRAILER;
-    public final int                  SIZE_COLUMN_DEF_BLOCK;
-    public final int                  SIZE_INDEX_ENTRY_MASK;
-    public final int                  SKIP_BEFORE_INDEX_FLAGS;
-    public final int                  SKIP_AFTER_INDEX_FLAGS;
-    public final int                  SKIP_BEFORE_INDEX_SLOT;
-    public final int                  SKIP_AFTER_INDEX_SLOT;
-    public final int                  SKIP_BEFORE_INDEX;
-    public final int                  SIZE_NAME_LENGTH;
-    public final int                  SIZE_ROW_COLUMN_COUNT;
-    public final int                  SIZE_ROW_VAR_COL_OFFSET;
+    public final int SIZE_INDEX_DEFINITION;
+    public final int SIZE_COLUMN_HEADER;
+    public final int SIZE_ROW_LOCATION;
+    public final int SIZE_LONG_VALUE_DEF;
+    public final int MAX_INLINE_LONG_VALUE_SIZE;
+    public final int MAX_LONG_VALUE_ROW_SIZE;
+    public final int MAX_COMPRESSED_UNICODE_SIZE;
+    public final int SIZE_TDEF_HEADER;
+    public final int SIZE_TDEF_TRAILER;
+    public final int SIZE_COLUMN_DEF_BLOCK;
+    public final int SIZE_INDEX_ENTRY_MASK;
+    public final int SKIP_BEFORE_INDEX_FLAGS;
+    public final int SKIP_AFTER_INDEX_FLAGS;
+    public final int SKIP_BEFORE_INDEX_SLOT;
+    public final int SKIP_AFTER_INDEX_SLOT;
+    public final int SKIP_BEFORE_INDEX;
+    public final int SIZE_NAME_LENGTH;
+    public final int SIZE_ROW_COLUMN_COUNT;
+    public final int SIZE_ROW_VAR_COL_OFFSET;
 
-    public final int                  USAGE_MAP_TABLE_BYTE_LENGTH;
+    public final int USAGE_MAP_TABLE_BYTE_LENGTH;
 
-    public final int                  MAX_COLUMNS_PER_TABLE;
-    public final int                  MAX_INDEXES_PER_TABLE;
-    public final int                  MAX_TABLE_NAME_LENGTH;
-    public final int                  MAX_COLUMN_NAME_LENGTH;
-    public final int                  MAX_INDEX_NAME_LENGTH;
+    public final int MAX_COLUMNS_PER_TABLE;
+    public final int MAX_INDEXES_PER_TABLE;
+    public final int MAX_TABLE_NAME_LENGTH;
+    public final int MAX_COLUMN_NAME_LENGTH;
+    public final int MAX_INDEX_NAME_LENGTH;
 
-    public final boolean              LEGACY_NUMERIC_INDEXES;
+    public final boolean LEGACY_NUMERIC_INDEXES;
 
     public final Charset              CHARSET;
     public final ColumnImpl.SortOrder DEFAULT_SORT_ORDER;

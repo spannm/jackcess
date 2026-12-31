@@ -64,16 +64,16 @@ public final class DefaultFunctions {
 
     public static final FunctionLookup LOOKUP = name -> FUNCS.get(DatabaseImpl.toLookupName(name));
 
-    public static final Function IIF    = registerFunc(new Func3("IIf") {
+    public static final Function IIF = registerFunc(new Func3("IIf") {
         @Override
         protected Value eval3(EvalContext ctx,
-            Value param1, Value param2, Value param3) {
+                Value param1, Value param2, Value param3) {
             // null is false
             return !param1.isNull() && param1.getAsBoolean(ctx) ? param2 : param3;
         }
     });
 
-    public static final Function HEX    = registerStringFunc(new Func1NullIsNull("Hex") {
+    public static final Function HEX = registerStringFunc(new Func1NullIsNull("Hex") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             if (param1.getType().isString() && param1.getAsString(ctx).isEmpty()) {
@@ -84,7 +84,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function NZ     = registerFunc(new FuncVar("Nz", 1, 2) {
+    public static final Function NZ = registerFunc(new FuncVar("Nz", 1, 2) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -126,7 +126,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function OCT    = registerStringFunc(new Func1NullIsNull("Oct") {
+    public static final Function OCT = registerStringFunc(new Func1NullIsNull("Oct") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             if (param1.getType().isString() && param1.getAsString(ctx).isEmpty()) {
@@ -137,7 +137,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CBOOL  = registerFunc(new Func1("CBool") {
+    public static final Function CBOOL = registerFunc(new Func1("CBool") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             boolean b = param1.getAsBoolean(ctx);
@@ -145,7 +145,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CBYTE  = registerFunc(new Func1("CByte") {
+    public static final Function CBYTE = registerFunc(new Func1("CByte") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -156,7 +156,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CCUR   = registerFunc(new Func1("CCur") {
+    public static final Function CCUR = registerFunc(new Func1("CCur") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             BigDecimal bd = param1.getAsBigDecimal(ctx);
@@ -165,7 +165,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CDATE  = registerFunc(new Func1("CDate") {
+    public static final Function CDATE = registerFunc(new Func1("CDate") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return param1.getAsDateTimeValue(ctx);
@@ -176,7 +176,7 @@ public final class DefaultFunctions {
         registerFunc("CVDate", CDATE);
     }
 
-    public static final Function CDBL           = registerFunc(new Func1("CDbl") {
+    public static final Function CDBL = registerFunc(new Func1("CDbl") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Double dv = param1.getAsDouble(ctx);
@@ -184,7 +184,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CDEC           = registerFunc(new Func1("CDec") {
+    public static final Function CDEC = registerFunc(new Func1("CDec") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             BigDecimal bd = param1.getAsBigDecimal(ctx);
@@ -192,7 +192,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CINT           = registerFunc(new Func1("CInt") {
+    public static final Function CINT = registerFunc(new Func1("CInt") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -203,7 +203,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CLNG           = registerFunc(new Func1("CLng") {
+    public static final Function CLNG = registerFunc(new Func1("CLng") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             int lv = param1.getAsLongInt(ctx);
@@ -211,7 +211,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CSNG           = registerFunc(new Func1("CSng") {
+    public static final Function CSNG = registerFunc(new Func1("CSng") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Double dv = param1.getAsDouble(ctx);
@@ -222,28 +222,28 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function CSTR           = registerFunc(new Func1("CStr") {
+    public static final Function CSTR = registerFunc(new Func1("CStr") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsString(ctx));
         }
     });
 
-    public static final Function CVAR           = registerFunc(new Func1("CVar") {
+    public static final Function CVAR = registerFunc(new Func1("CVar") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return param1;
         }
     });
 
-    public static final Function ISNULL         = registerFunc(new Func1("IsNull") {
+    public static final Function ISNULL = registerFunc(new Func1("IsNull") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.isNull());
         }
     });
 
-    public static final Function ISDATE         = registerFunc(new Func1("IsDate") {
+    public static final Function ISDATE = registerFunc(new Func1("IsDate") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             // for the purposes of this method, a string literal should only
@@ -262,7 +262,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function ISNUMERIC      = registerFunc(new Func1("IsNumeric") {
+    public static final Function ISNUMERIC = registerFunc(new Func1("IsNumeric") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             // note, only a string can be considered numeric for this function,
@@ -275,14 +275,14 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function FORMATNUMBER   = registerFunc(new FuncVar("FormatNumber", 1, 6) {
+    public static final Function FORMATNUMBER = registerFunc(new FuncVar("FormatNumber", 1, 6) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             return formatNumber(ctx, params, FormatUtil.NumPatternType.GENERAL);
         }
     });
 
-    public static final Function FORMATPERCENT  = registerFunc(new FuncVar("FormatPercent", 1, 6) {
+    public static final Function FORMATPERCENT = registerFunc(new FuncVar("FormatPercent", 1, 6) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             return formatNumber(ctx, params, FormatUtil.NumPatternType.PERCENT);
@@ -349,7 +349,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function VARTYPE        = registerFunc(new Func1("VarType") {
+    public static final Function VARTYPE = registerFunc(new Func1("VarType") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Value.Type type = param1.getType();
@@ -388,7 +388,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function TYPENAME       = registerFunc(new Func1("TypeName") {
+    public static final Function TYPENAME = registerFunc(new Func1("TypeName") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Value.Type type = param1.getType();
@@ -421,7 +421,7 @@ public final class DefaultFunctions {
         }
     });
 
-    public static final Function VAL            = registerStringFunc(new Func1NullIsNull("Val") {
+    public static final Function VAL = registerStringFunc(new Func1NullIsNull("Val") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
 

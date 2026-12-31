@@ -194,52 +194,52 @@ public enum DataType {
         Arrays.stream(values()).filter(DataType::isSupported).collect(Collectors.toMap(k -> k.value, v -> v));
 
     /** is this a variable length field */
-    private final boolean                    variableLength;
+    private final boolean variableLength;
     /** is this a long value field */
-    private final boolean                    longValue;
+    private final boolean longValue;
     /** does this field have scale/precision */
-    private final boolean                    hasScalePrecision;
+    private final boolean hasScalePrecision;
     /** Internal Access value */
-    private final byte                       value;
+    private final byte    value;
     /** display name of this type */
-    private final String                     typeName;
+    private final String  typeName;
     /** Size in bytes of fixed length columns */
-    private final Integer                    fixedSize;
+    private final Integer fixedSize;
     /** min in bytes size for var length columns */
-    private final int                        minSize;
+    private final int     minSize;
     /** default size in bytes for var length columns */
-    private final int                        defaultSize;
+    private final int     defaultSize;
     /** Max size in bytes for var length columns */
-    private final int                        maxSize;
+    private final int     maxSize;
     /** SQL type equivalent, or null if none defined */
-    private final Integer                    sqlType;
+    private final Integer sqlType;
     /** min scale value */
-    private final int                        minScale;
+    private final int     minScale;
     /** the default scale value */
-    private final int                        defaultScale;
+    private final int     defaultScale;
     /** max scale value */
-    private final int                        maxScale;
+    private final int     maxScale;
     /** min precision value */
-    private final int                        minPrecision;
+    private final int     minPrecision;
     /** the default precision value */
-    private final int                        defaultPrecision;
+    private final int     defaultPrecision;
     /** max precision value */
-    private final int                        maxPrecision;
+    private final int     maxPrecision;
     /** the number of bytes per "unit" for this data type */
-    private final int                        unitSize;
+    private final int     unitSize;
 
     DataType(byte value, String typeName, Integer sqlType, Integer fixedSize) {
         this(value, typeName, sqlType, fixedSize, false, false, 0, 0, 0, 1);
     }
 
     DataType(byte value, String typeName, Integer sqlType, Integer fixedSize, boolean variableLength, boolean longValue,
-        int minSize, int defaultSize, int maxSize, int unitSize) {
+            int minSize, int defaultSize, int maxSize, int unitSize) {
         this(value, typeName, sqlType, fixedSize, variableLength, longValue, minSize, defaultSize, maxSize, false, 0, 0, 0, 0, 0, 0, unitSize);
     }
 
     DataType(byte value, String typeName, Integer sqlType, Integer fixedSize, boolean variableLength, boolean longValue,
-        int minSize, int defaultSize, int maxSize, boolean hasScalePrecision,
-        int minScale, int defaultScale, int maxScale, int minPrecision, int defaultPrecision, int maxPrecision, int unitSize) {
+            int minSize, int defaultSize, int maxSize, boolean hasScalePrecision,
+            int minScale, int defaultScale, int maxScale, int minPrecision, int defaultPrecision, int maxPrecision, int unitSize) {
         this.value = value;
         this.typeName = typeName;
         this.sqlType = sqlType;

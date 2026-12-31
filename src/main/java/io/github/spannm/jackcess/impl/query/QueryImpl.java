@@ -36,15 +36,15 @@ import java.util.logging.Logger;
  * used to convert this object into the actual SQL string which this query data represents.
  */
 public abstract class QueryImpl implements Query {
-    protected static final Logger LOGGER    = Logger.getLogger(QueryImpl.class.getName());
+    protected static final Logger LOGGER = Logger.getLogger(QueryImpl.class.getName());
 
-    private static final Row      EMPTY_ROW = new Row();
+    private static final Row EMPTY_ROW = new Row();
 
-    private final String          name;
-    private final List<Row>       rows;
-    private final int             objectId;
-    private final int             objectFlag;
-    private final Type            type;
+    private final String    name;
+    private final List<Row> rows;
+    private final int       objectId;
+    private final int       objectFlag;
+    private final Type      type;
 
     protected QueryImpl(String name, List<Row> rows, int objectId, int objectFlag, Type type) {
         this.name = name;
@@ -704,18 +704,18 @@ public abstract class QueryImpl implements Query {
      * Table data provided by a join expression.
      */
     private final class Join extends TableSource {
-        private final TableSource  from;
-        private final TableSource  to;
-        private final short        jType;
+        private final TableSource from;
+        private final TableSource to;
+        private final short       jType;
         // combine all the join expressions with "AND"
         private final List<String> on = new AppendableList<String>() {
-                                           private static final long serialVersionUID = 0L;
+            private static final long serialVersionUID = 0L;
 
-                                           @Override
-                                           protected String getSeparator() {
-                                               return ") AND (";
-                                           }
-                                       };
+            @Override
+            protected String getSeparator() {
+                return ") AND (";
+            }
+        };
 
         private Join(TableSource from, TableSource to, short type, String on) {
             this.from = from;

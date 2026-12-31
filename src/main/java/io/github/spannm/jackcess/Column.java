@@ -39,7 +39,7 @@ public interface Column {
      * Meaningless placeholder object for updating rows which indicates that a given column should keep its existing
      * value.
      */
-    Object KEEP_VALUE  = "<KEEP_VALUE>";
+    Object KEEP_VALUE = "<KEEP_VALUE>";
 
     /**
      * Returns the table to which this column belongs.

@@ -49,31 +49,31 @@ import java.time.temporal.WeekFields;
 @SuppressWarnings("checkstyle.HideUtilityClassConstructor")
 public class DefaultDateFunctions {
     // min, valid, recognizable date: January 1, 100 A.D. 00:00:00
-    private static final double     MIN_DATE         = -657434.0d;
+    private static final double MIN_DATE = -657434.0d;
     // max, valid, recognizable date: December 31, 9999 A.D. 23:59:59
-    private static final double     MAX_DATE         = 2958465.999988426d;
+    private static final double MAX_DATE = 2958465.999988426d;
 
-    private static final String     INTV_YEAR        = "yyyy";
-    private static final String     INTV_QUARTER     = "q";
-    private static final String     INTV_MONTH       = "m";
-    private static final String     INTV_DAY_OF_YEAR = "y";
-    private static final String     INTV_DAY         = "d";
-    private static final String     INTV_WEEKDAY     = "w";
-    private static final String     INTV_WEEK        = "ww";
-    private static final String     INTV_HOUR        = "h";
-    private static final String     INTV_MINUTE      = "n";
-    private static final String     INTV_SECOND      = "s";
+    private static final String INTV_YEAR        = "yyyy";
+    private static final String INTV_QUARTER     = "q";
+    private static final String INTV_MONTH       = "m";
+    private static final String INTV_DAY_OF_YEAR = "y";
+    private static final String INTV_DAY         = "d";
+    private static final String INTV_WEEKDAY     = "w";
+    private static final String INTV_WEEK        = "ww";
+    private static final String INTV_HOUR        = "h";
+    private static final String INTV_MINUTE      = "n";
+    private static final String INTV_SECOND      = "s";
 
-    private static final WeekFields SUNDAY_FIRST     = WeekFields.of(DayOfWeek.SUNDAY, 1);
+    private static final WeekFields SUNDAY_FIRST = WeekFields.of(DayOfWeek.SUNDAY, 1);
 
-    public static final Function    DATE             = registerFunc(new Func0("Date") {
+    public static final Function DATE = registerFunc(new Func0("Date") {
         @Override
         protected Value eval0(EvalContext ctx) {
             return ValueSupport.toValue(LocalDate.now(ctx.getZoneId()));
         }
     });
 
-    public static final Function DATEVALUE   = registerFunc(new Func1NullIsNull("DateValue") {
+    public static final Function DATEVALUE = registerFunc(new Func1NullIsNull("DateValue") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Value dv = param1.getAsDateTimeValue(ctx);
@@ -84,7 +84,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function DATESERIAL  = registerFunc(new Func3("DateSerial") {
+    public static final Function DATESERIAL = registerFunc(new Func3("DateSerial") {
         @Override
         protected Value eval3(EvalContext ctx, Value param1, Value param2, Value param3) {
             int year = param1.getAsLongInt(ctx);
@@ -103,7 +103,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function DATEPART    = registerFunc(new FuncVar("DatePart", 2, 4) {
+    public static final Function DATEPART = registerFunc(new FuncVar("DatePart", 2, 4) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param2 = params[1];
@@ -146,10 +146,10 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function DATEADD     = registerFunc(new Func3("DateAdd") {
+    public static final Function DATEADD = registerFunc(new Func3("DateAdd") {
         @Override
         protected Value eval3(EvalContext ctx,
-            Value param1, Value param2, Value param3) {
+                Value param1, Value param2, Value param3) {
             if (param3.isNull()) {
                 return ValueSupport.NULL_VAL;
             }
@@ -185,7 +185,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function DATEDIFF    = registerFunc(new FuncVar("DateDiff", 3, 5) {
+    public static final Function DATEDIFF = registerFunc(new FuncVar("DateDiff", 3, 5) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
 
@@ -276,7 +276,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function NOW         = registerFunc(new Func0("Now") {
+    public static final Function NOW = registerFunc(new Func0("Now") {
         @Override
         protected Value eval0(EvalContext ctx) {
             return ValueSupport.toValue(Value.Type.DATE_TIME,
@@ -284,14 +284,14 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function TIME        = registerFunc(new Func0("Time") {
+    public static final Function TIME = registerFunc(new Func0("Time") {
         @Override
         protected Value eval0(EvalContext ctx) {
             return ValueSupport.toValue(LocalTime.now(ctx.getZoneId()));
         }
     });
 
-    public static final Function TIMEVALUE   = registerFunc(new Func1NullIsNull("TimeValue") {
+    public static final Function TIMEVALUE = registerFunc(new Func1NullIsNull("TimeValue") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             Value dv = param1.getAsDateTimeValue(ctx);
@@ -302,7 +302,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function TIMER       = registerFunc(new Func0("Timer") {
+    public static final Function TIMER = registerFunc(new Func0("Timer") {
         @Override
         protected Value eval0(EvalContext ctx) {
             double dd = LocalTime.now(ctx.getZoneId())
@@ -311,7 +311,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function TIMESERIAL  = registerFunc(new Func3("TimeSerial") {
+    public static final Function TIMESERIAL = registerFunc(new Func3("TimeSerial") {
         @Override
         protected Value eval3(EvalContext ctx, Value param1, Value param2, Value param3) {
             int hours = param1.getAsLongInt(ctx);
@@ -326,42 +326,42 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function HOUR        = registerFunc(new Func1NullIsNull("Hour") {
+    public static final Function HOUR = registerFunc(new Func1NullIsNull("Hour") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsLocalDateTime(ctx).getHour());
         }
     });
 
-    public static final Function MINUTE      = registerFunc(new Func1NullIsNull("Minute") {
+    public static final Function MINUTE = registerFunc(new Func1NullIsNull("Minute") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsLocalDateTime(ctx).getMinute());
         }
     });
 
-    public static final Function SECOND      = registerFunc(new Func1NullIsNull("Second") {
+    public static final Function SECOND = registerFunc(new Func1NullIsNull("Second") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsLocalDateTime(ctx).getSecond());
         }
     });
 
-    public static final Function YEAR        = registerFunc(new Func1NullIsNull("Year") {
+    public static final Function YEAR = registerFunc(new Func1NullIsNull("Year") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsLocalDateTime(ctx).getYear());
         }
     });
 
-    public static final Function MONTH       = registerFunc(new Func1NullIsNull("Month") {
+    public static final Function MONTH = registerFunc(new Func1NullIsNull("Month") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(param1.getAsLocalDateTime(ctx).getMonthValue());
         }
     });
 
-    public static final Function MONTHNAME   = registerFunc(new FuncVar("MonthName", 1, 2) {
+    public static final Function MONTHNAME = registerFunc(new FuncVar("MonthName", 1, 2) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -377,7 +377,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function DAY         = registerFunc(new Func1NullIsNull("Day") {
+    public static final Function DAY = registerFunc(new Func1NullIsNull("Day") {
         @Override
         protected Value eval1(EvalContext ctx, Value param1) {
             return ValueSupport.toValue(
@@ -385,7 +385,7 @@ public class DefaultDateFunctions {
         }
     });
 
-    public static final Function WEEKDAY     = registerFunc(new FuncVar("Weekday", 1, 2) {
+    public static final Function WEEKDAY = registerFunc(new FuncVar("Weekday", 1, 2) {
         @Override
         protected Value evalVar(EvalContext ctx, Value[] params) {
             Value param1 = params[0];
@@ -489,14 +489,14 @@ public class DefaultDateFunctions {
     }
 
     static int getFirstDayParam(
-        LocaleContext ctx, Value[] params, int idx) {
+            LocaleContext ctx, Value[] params, int idx) {
         // vbSunday (default) 1
         // vbUseSystem 0
         return getOptionalIntParam(ctx, params, idx, 1, 0);
     }
 
     static int getFirstWeekTypeParam(
-        LocaleContext ctx, Value[] params, int idx) {
+            LocaleContext ctx, Value[] params, int idx) {
         // vbFirstJan1 (default) 1
         // vbUseSystem 0
         return getOptionalIntParam(ctx, params, idx, 1, 0);
@@ -530,7 +530,7 @@ public class DefaultDateFunctions {
     }
 
     private static TextStyle getTextStyle(EvalContext ctx, Value[] params,
-        int idx) {
+            int idx) {
         boolean abbreviate = getOptionalBooleanParam(ctx, params, idx);
         return abbreviate ? TextStyle.SHORT : TextStyle.FULL;
     }

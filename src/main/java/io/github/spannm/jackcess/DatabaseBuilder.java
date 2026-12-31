@@ -66,7 +66,7 @@ public class DatabaseBuilder {
     /** optional CodecProvider for handling encoded mdbs */
     private CodecProvider                     codecProvider;
     /** FileFormat to use when creating a new mdb */
-    private FileFormat               fileFormat;
+    private FileFormat                        fileFormat;
     /**
      * optional pre-opened FileChannel, will _not_ be closed by Database close
      */
@@ -193,7 +193,7 @@ public class DatabaseBuilder {
      * Sets the database property with the given name and type to the given value.
      */
     public DatabaseBuilder putDatabaseProperty(String name, DataType type,
-        Object value) {
+            Object value) {
         dbProps = putProperty(dbProps, name, type, value);
         return this;
     }
@@ -210,7 +210,7 @@ public class DatabaseBuilder {
      * Sets the summary database property with the given name and type to the given value.
      */
     public DatabaseBuilder putSummaryProperty(String name, DataType type,
-        Object value) {
+            Object value) {
         summaryProps = putProperty(summaryProps, name, type, value);
         return this;
     }
@@ -227,14 +227,14 @@ public class DatabaseBuilder {
      * Sets the user-defined database property with the given name and type to the given value.
      */
     public DatabaseBuilder putUserDefinedProperty(String name, DataType type,
-        Object value) {
+            Object value) {
         userProps = putProperty(userProps, name, type, value);
         return this;
     }
 
     private static Map<String, PropertyMap.Property> putProperty(
-        Map<String, PropertyMap.Property> props, String name, DataType type,
-        Object value) {
+            Map<String, PropertyMap.Property> props, String name, DataType type,
+            Object value) {
         if (props == null) {
             props = new HashMap<>();
         }
@@ -412,7 +412,7 @@ public class DatabaseBuilder {
      * Convenience method for constructing a RelationshipBuilder.
      */
     public static RelationshipBuilder newRelationship(
-        String fromTable, String toTable) {
+            String fromTable, String toTable) {
         return new RelationshipBuilder(fromTable, toTable);
     }
 
@@ -420,7 +420,7 @@ public class DatabaseBuilder {
      * Convenience method for constructing a RelationshipBuilder.
      */
     public static RelationshipBuilder newRelationship(
-        Table fromTable, Table toTable) {
+            Table fromTable, Table toTable) {
         return new RelationshipBuilder(fromTable, toTable);
     }
 

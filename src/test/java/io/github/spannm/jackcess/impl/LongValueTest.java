@@ -53,9 +53,9 @@ final class LongValueTest extends AbstractBaseTest {
             Table table = db.getTable("MSP_PROJECTS");
             Row row = table.getNextRow();
             assertThat(row).containsEntry("PROJ_PROP_AUTHOR", "Jon Iles this is a a vawesrasoih aksdkl fas dlkjflkasjd flkjaslkdjflkajlksj dfl lkasjdf lkjaskldfj "
-                    + "lkas dlk lkjsjdfkl; aslkdf lkasjkldjf lka skldf lka sdkjfl;kasjd falksjdfljaslkdjf laskjdfk jalskjd "
-                    + "flkj aslkdjflkjkjasljdflkjas jf;lkasjd fjkas dasdf asd fasdf asdf asdmhf lksaiyudfoi jasodfj902384jsdf9 "
-                    + "aw90se fisajldkfj lkasj dlkfslkd jflksjadf as");
+                + "lkas dlk lkjsjdfkl; aslkdf lkasjkldjf lka skldf lka sdkjfl;kasjd falksjdfljaslkdjf laskjdfk jalskjd "
+                + "flkj aslkdjflkjkjasljdflkjas jf;lkasjd fjkas dasdf asd fasdf asdf asdmhf lksaiyudfoi jasodfj902384jsdf9 "
+                + "aw90se fisajldkfj lkasj dlkfslkd jflksjadf as");
             assertThat(row).containsEntry("PROJ_PROP_COMPANY", "T");
             assertThat(row).containsEntry("PROJ_INFO_CAL_NAME", "Standard");
             assertThat(row).containsEntry("PROJ_PROP_TITLE", "Project1");

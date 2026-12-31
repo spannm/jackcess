@@ -35,7 +35,7 @@ import java.util.TimeZone;
 final class TableTest extends AbstractBaseTest {
 
     private final PageChannel      pageChannel = new PageChannel(true) {
-                                                };
+                                               };
     private final List<ColumnImpl> columns     = new ArrayList<>();
     private TestTable              testTable;
     private int                    varLenIdx;

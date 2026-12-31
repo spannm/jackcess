@@ -20,15 +20,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class TopoSorter<E> {
-    public static final boolean REVERSE   = true;
+    public static final boolean REVERSE = true;
 
     // https://en.wikipedia.org/wiki/Topological_sorting
-    private static final int    UNMARKED  = 0;
-    private static final int    TEMP_MARK = 1;
-    private static final int    PERM_MARK = 2;
+    private static final int UNMARKED  = 0;
+    private static final int TEMP_MARK = 1;
+    private static final int PERM_MARK = 2;
 
     private final List<E>       values;
-    private final List<Node<E>> nodes    = new ArrayList<>();
+    private final List<Node<E>> nodes = new ArrayList<>();
     private final boolean       reversed;
 
     protected TopoSorter(List<E> values, boolean reverse) {

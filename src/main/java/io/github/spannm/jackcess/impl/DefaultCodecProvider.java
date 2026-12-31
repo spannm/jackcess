@@ -28,13 +28,13 @@ import java.nio.charset.Charset;
  */
 public class DefaultCodecProvider implements CodecProvider {
     /** common instance of DefaultCodecProvider */
-    public static final CodecProvider INSTANCE            = new DefaultCodecProvider();
+    public static final CodecProvider INSTANCE = new DefaultCodecProvider();
 
     /** common instance of {@link DummyHandler} */
-    public static final CodecHandler  DUMMY_HANDLER       = new DummyHandler();
+    public static final CodecHandler DUMMY_HANDLER = new DummyHandler();
 
     /** common instance of {@link UnsupportedHandler} */
-    public static final CodecHandler  UNSUPPORTED_HANDLER = new UnsupportedHandler();
+    public static final CodecHandler UNSUPPORTED_HANDLER = new UnsupportedHandler();
 
     /**
      * {@inheritDoc}

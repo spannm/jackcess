@@ -51,11 +51,11 @@ final class ExpressionTokenizer {
     private static final char DATE_LIT_QUOTE_CHAR    = '#';
     private static final char EQUALS_CHAR            = '=';
 
-    private static final byte IS_OP_FLAG             = 0x01;
-    private static final byte IS_COMP_FLAG           = 0x02;
-    private static final byte IS_DELIM_FLAG          = 0x04;
-    private static final byte IS_SPACE_FLAG          = 0x08;
-    private static final byte IS_QUOTE_FLAG          = 0x10;
+    private static final byte IS_OP_FLAG    = 0x01;
+    private static final byte IS_COMP_FLAG  = 0x02;
+    private static final byte IS_DELIM_FLAG = 0x04;
+    private static final byte IS_SPACE_FLAG = 0x08;
+    private static final byte IS_QUOTE_FLAG = 0x10;
 
     enum TokenType {
         OBJ_NAME,

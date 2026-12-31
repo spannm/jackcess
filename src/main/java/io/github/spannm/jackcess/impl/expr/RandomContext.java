@@ -27,7 +27,7 @@ public class RandomContext {
     private Source               defRnd;
     private Map<Integer, Source> rnds;
     // default to the value access uses for "last val" when none has been returned yet
-    private float                lastVal = 1.953125E-02f;
+    private float lastVal = 1.953125E-02f;
 
     public float getRandom(Integer seed) {
 

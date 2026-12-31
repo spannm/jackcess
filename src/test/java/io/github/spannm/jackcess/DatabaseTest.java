@@ -254,7 +254,7 @@ final class DatabaseTest extends AbstractBaseTest {
     void deleteRow(FileFormat fileFormat) throws Exception {
         // make sure correct row is deleted
         try (
-        Database db = createDbMem(fileFormat)) {
+             Database db = createDbMem(fileFormat)) {
             createTestTable(db);
             Table table = db.getTable("Test");
             for (int i = 0; i < 10; i++) {
@@ -290,6 +290,7 @@ final class DatabaseTest extends AbstractBaseTest {
         DatabaseBuilder dbb = DatabaseBuilder.newDatabase(bogusFile).withReadOnly(true).withAutoSync(getTestAutoSync());
         assertThatThrownBy(() -> {
             try (Database ignored = dbb.open()) {
+                // never reached, open() fails
             }
         }).isInstanceOf(FileNotFoundException.class);
         assertThat(bogusFile).doesNotExist();
@@ -395,9 +396,9 @@ final class DatabaseTest extends AbstractBaseTest {
             }
 
             assertThat(foundValues).isEqualTo(Arrays.asList(
-                    new BigDecimal("-2341234.0345"),
-                    new BigDecimal("37.0000"),
-                    new BigDecimal("10000.4500")));
+                new BigDecimal("-2341234.0345"),
+                new BigDecimal("37.0000"),
+                new BigDecimal("10000.4500")));
 
             assertThatThrownBy(() -> table.addRow(new BigDecimal("342523234145343543.3453"))).isInstanceOf(IOException.class);
         }
@@ -427,11 +428,11 @@ final class DatabaseTest extends AbstractBaseTest {
         }
 
         assertThat(foundValues).isEqualTo(Arrays.asList(
-                "{32A59F01-AA34-3E29-453F-4523453CD2E6}",
-                "{32A59F01-AA34-3E29-453F-4523453CD2E6}",
-                "{11111111-1111-1111-1111-111111111111}",
-                "{FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF}",
-                "{32A59F01-1234-3E29-4AAF-4523453CD2E6}"));
+            "{32A59F01-AA34-3E29-453F-4523453CD2E6}",
+            "{32A59F01-AA34-3E29-453F-4523453CD2E6}",
+            "{11111111-1111-1111-1111-111111111111}",
+            "{FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF}",
+            "{32A59F01-1234-3E29-4AAF-4523453CD2E6}"));
 
         assertThatThrownBy(() -> table.addRow("3245234")).isInstanceOf(IOException.class);
     }
@@ -467,13 +468,13 @@ final class DatabaseTest extends AbstractBaseTest {
         }
 
         assertThat(foundSmallValues).isEqualTo(Arrays.asList(
-                new BigDecimal("-1234.0345"),
-                new BigDecimal("37.0000"),
-                new BigDecimal("1000.4500")));
+            new BigDecimal("-1234.0345"),
+            new BigDecimal("37.0000"),
+            new BigDecimal("1000.4500")));
         assertThat(foundBigValues).isEqualTo(Arrays.asList(
-                new BigDecimal("23923434453436.36234219"),
-                new BigDecimal("37.00000000"),
-                new BigDecimal("-3452345321000.00000000")));
+            new BigDecimal("23923434453436.36234219"),
+            new BigDecimal("37.00000000"),
+            new BigDecimal("-3452345321000.00000000")));
 
         assertThatThrownBy(() -> table.addRow(new BigDecimal("3245234.234"),
             new BigDecimal("3245234.234"))).isInstanceOf(IOException.class);
@@ -563,7 +564,7 @@ final class DatabaseTest extends AbstractBaseTest {
             Table t = db.getTable("jobDB1");
 
             assertThat(((TableImpl) t).getOwnedPagesCursor().getUsageMap().toString())
-                    .startsWith("InlineHandler");
+                .startsWith("InlineHandler");
 
             String lval = createNonAsciiString(255);
 
@@ -582,7 +583,7 @@ final class DatabaseTest extends AbstractBaseTest {
             assertThat(ids).hasSize(1000);
 
             assertThat(((TableImpl) t).getOwnedPagesCursor().getUsageMap().toString())
-                    .startsWith("ReferenceHandler");
+                .startsWith("ReferenceHandler");
         }
     }
 

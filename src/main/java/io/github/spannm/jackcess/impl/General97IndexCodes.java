@@ -44,15 +44,15 @@ import java.nio.charset.StandardCharsets;
 @SuppressWarnings("PMD.FieldDeclarationsShouldBeAtStartOfClass")
 public class General97IndexCodes extends GeneralLegacyIndexCodes {
     // stash the codes in some resource files
-    private static final String CODES_FILE              = DatabaseImpl.RESOURCE_PATH + "index_codes_gen_97.txt";
-    private static final String EXT_MAPPINGS_FILE       = DatabaseImpl.RESOURCE_PATH + "index_mappings_ext_gen_97.txt";
+    private static final String CODES_FILE        = DatabaseImpl.RESOURCE_PATH + "index_codes_gen_97.txt";
+    private static final String EXT_MAPPINGS_FILE = DatabaseImpl.RESOURCE_PATH + "index_mappings_ext_gen_97.txt";
 
     // we only have a small range of extended chars which can mapped back into
     // the valid chars
-    private static final char   FIRST_MAP_CHAR          = 338;
-    private static final char   LAST_MAP_CHAR           = 8482;
+    private static final char FIRST_MAP_CHAR = 338;
+    private static final char LAST_MAP_CHAR  = 8482;
 
-    private static final byte   EXT_CODES_BOUNDS_NIBBLE = (byte) 0x00;
+    private static final byte EXT_CODES_BOUNDS_NIBBLE = (byte) 0x00;
 
     private static final class Codes {
         /**

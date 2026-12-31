@@ -139,7 +139,7 @@ final class OleBlobBuilderTest extends AbstractBaseTest {
 
             byte[] pattern = new byte[] {all[3], all[4], all[5]};
             assertThat(blob.position(pattern, 1L)).isEqualTo(4L);
-            assertThat(blob.position(new byte[]{(byte) 0xEE, (byte) 0xEF, (byte) 0xAB, (byte) 0xCD}, 1L)).isEqualTo(-1L);
+            assertThat(blob.position(new byte[] {(byte) 0xEE, (byte) 0xEF, (byte) 0xAB, (byte) 0xCD}, 1L)).isEqualTo(-1L);
 
             try (OleBlob other = new OleBlob.Builder()
                 .withPackagePrettyName("Text File")

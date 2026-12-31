@@ -156,8 +156,8 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static Cursor createIndexSubRangeCursor(Table table,
-        Index idx,
-        int type) throws IOException {
+            Index idx,
+            int type) throws IOException {
         return table.newCursor()
             .withIndex(idx)
             .withStartEntry(3 - type)
@@ -192,7 +192,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doTestSimple(Cursor cursor,
-        List<Map<String, Object>> expectedRows) {
+            List<Map<String, Object>> expectedRows) {
         if (expectedRows == null) {
             expectedRows = createTestTableData();
         }
@@ -216,7 +216,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doTestMove(Cursor cursor,
-        List<Map<String, Object>> expectedRows) throws IOException {
+            List<Map<String, Object>> expectedRows) throws IOException {
         if (expectedRows == null) {
             expectedRows = createTestTableData();
         }
@@ -312,60 +312,60 @@ final class CursorTest extends AbstractBaseTest {
     private static void doTestSearch(Table table, Cursor cursor, Index index, Integer... outOfRangeValues) throws IOException {
         assertThat(cursor.findFirstRow(table.getColumn("id"), 3)).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 3,
-                "value", "data" + 3));
+            "value", "data" + 3));
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "id", 6,
-                "value", "data" + 6))).isTrue();
+            "id", 6,
+            "value", "data" + 6))).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 6,
-                "value", "data" + 6));
+            "value", "data" + 6));
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "id", 8,
-                "value", "data" + 13))).isFalse();
+            "id", 8,
+            "value", "data" + 13))).isFalse();
         assertThat(cursor.findFirstRow(table.getColumn("id"), 13)).isFalse();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 6,
-                "value", "data" + 6));
+            "value", "data" + 6));
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "value", "data" + 7))).isTrue();
+            "value", "data" + 7))).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 7,
-                "value", "data" + 7));
+            "value", "data" + 7));
 
         assertThat(cursor.findFirstRow(table.getColumn("value"), "data" + 4)).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 4,
-                "value", "data" + 4));
+            "value", "data" + 4));
 
         for (Integer outOfRangeValue : outOfRangeValues) {
             assertThat(cursor.findFirstRow(table.getColumn("id"),
-                    outOfRangeValue)).isFalse();
+                outOfRangeValue)).isFalse();
             assertThat(cursor.findFirstRow(table.getColumn("value"),
-                    "data" + outOfRangeValue)).isFalse();
+                "data" + outOfRangeValue)).isFalse();
             assertThat(cursor.findFirstRow(createExpectedRow(
-                    "id", outOfRangeValue,
-                    "value", "data" + outOfRangeValue))).isFalse();
+                "id", outOfRangeValue,
+                "value", "data" + outOfRangeValue))).isFalse();
         }
 
         assertThat(CursorBuilder.findValue(table,
-                table.getColumn("value"),
-                table.getColumn("id"), 5)).isEqualTo("data" + 5);
+            table.getColumn("value"),
+            table.getColumn("id"), 5)).isEqualTo("data" + 5);
         assertThat(CursorBuilder.findRow(table,
-                createExpectedRow("id", 5))).isEqualTo(createExpectedRow("id", 5,
+            createExpectedRow("id", 5))).isEqualTo(createExpectedRow("id", 5,
                 "value", "data" + 5));
         if (index != null) {
             assertThat(CursorBuilder.findValue(index,
-                    table.getColumn("value"),
-                    table.getColumn("id"), 5)).isEqualTo("data" + 5);
+                table.getColumn("value"),
+                table.getColumn("id"), 5)).isEqualTo("data" + 5);
             assertThat(CursorBuilder.findRow(index,
-                    createExpectedRow("id", 5))).isEqualTo(createExpectedRow("id", 5,
+                createExpectedRow("id", 5))).isEqualTo(createExpectedRow("id", 5,
                     "value", "data" + 5));
 
             assertThat(CursorBuilder.findValue(index,
-                    table.getColumn("value"),
-                    table.getColumn("id"),
-                    -17)).isNull();
+                table.getColumn("value"),
+                table.getColumn("id"),
+                -17)).isNull();
             assertThat(CursorBuilder.findRow(index,
-                    createExpectedRow("id", 13))).isNull();
+                createExpectedRow("id", 13))).isNull();
         }
     }
 
@@ -405,9 +405,9 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doTestLiveAddition(Table table,
-        Cursor cursor1,
-        Cursor cursor2,
-        Integer newRowNum) throws IOException {
+            Cursor cursor1,
+            Cursor cursor2,
+            Integer newRowNum) throws IOException {
         cursor1.moveNextRows(11);
         cursor2.moveNextRows(11);
 
@@ -867,68 +867,71 @@ final class CursorTest extends AbstractBaseTest {
 
         assertThat(cursor.findFirstRow(table.getColumn("id"), 3)).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 3,
-                "value", "data" + 3));
+            "value", "data" + 3));
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "id", 6,
-                "value", "data" + 6))).isTrue();
+            "id", 6,
+            "value", "data" + 6))).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 6,
-                "value", "data" + 6));
+            "value", "data" + 6));
 
         assertThat(caseInsensitive).isEqualTo(cursor.findFirstRow(createExpectedRow(
-                "id", 6,
-                "value", "Data" + 6)));
+            "id", 6,
+            "value", "Data" + 6)));
         if (caseInsensitive) {
             assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 6,
-                    "value", "data" + 6));
+                "value", "data" + 6));
         }
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "id", 8,
-                "value", "data" + 13))).isFalse();
+            "id", 8,
+            "value", "data" + 13))).isFalse();
         assertThat(cursor.findFirstRow(table.getColumn("id"), 13)).isFalse();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 6,
-                "value", "data" + 6));
+            "value", "data" + 6));
 
         assertThat(cursor.findFirstRow(createExpectedRow(
-                "value", "data" + 7))).isTrue();
+            "value", "data" + 7))).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 7,
-                "value", "data" + 7));
+            "value", "data" + 7));
 
         assertThat(caseInsensitive).isEqualTo(cursor.findFirstRow(createExpectedRow(
-                "value", "Data" + 7)));
+            "value", "Data" + 7)));
         if (caseInsensitive) {
             assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 7,
-                    "value", "data" + 7));
+                "value", "data" + 7));
         }
 
         assertThat(cursor.findFirstRow(table.getColumn("value"), "data" + 4)).isTrue();
         assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 4,
-                "value", "data" + 4));
+            "value", "data" + 4));
 
         assertThat(caseInsensitive).isEqualTo(cursor.findFirstRow(table.getColumn("value"), "Data" + 4));
         if (caseInsensitive) {
             assertThat(cursor.getCurrentRow()).isEqualTo(createExpectedRow("id", 4,
-                    "value", "data" + 4));
+                "value", "data" + 4));
         }
 
         assertThat(toList(
-                cursor.newIterable()
-                        .withMatchPattern("value", "data4")
-                        .withColumnMatcher(SimpleColumnMatcher.INSTANCE))).isEqualTo(Arrays.asList(createExpectedRow("id", 4,
+            cursor.newIterable()
+                .withMatchPattern("value", "data4")
+                .withColumnMatcher(SimpleColumnMatcher.INSTANCE)))
+            .isEqualTo(Arrays.asList(createExpectedRow("id", 4,
                 "value", "data" + 4)));
 
         assertThat(toList(
-                cursor.newIterable()
-                        .withMatchPattern("value", "DaTa3")
-                        .withColumnMatcher(CaseInsensitiveColumnMatcher.INSTANCE))).isEqualTo(Arrays.asList(createExpectedRow("id", 3,
+            cursor.newIterable()
+                .withMatchPattern("value", "DaTa3")
+                .withColumnMatcher(CaseInsensitiveColumnMatcher.INSTANCE)))
+            .isEqualTo(Arrays.asList(createExpectedRow("id", 3,
                 "value", "data" + 3)));
 
         assertThat(toList(
-                cursor.newIterable()
-                        .addMatchPattern("value", "DaTa2")
-                        .addMatchPattern("id", 2)
-                        .withColumnMatcher(CaseInsensitiveColumnMatcher.INSTANCE))).isEqualTo(Arrays.asList(createExpectedRow("id", 2,
+            cursor.newIterable()
+                .addMatchPattern("value", "DaTa2")
+                .addMatchPattern("id", 2)
+                .withColumnMatcher(CaseInsensitiveColumnMatcher.INSTANCE)))
+            .isEqualTo(Arrays.asList(createExpectedRow("id", 2,
                 "value", "data" + 2)));
     }
 
@@ -1158,14 +1161,15 @@ final class CursorTest extends AbstractBaseTest {
             }
 
             assertThat(createExpectedTable(
-                    createExpectedRow("id", 11,
-                            "value", "val-5",
-                            "memo", "memo-11"))).isEqualTo(rows);
+                createExpectedRow("id", 11,
+                    "value", "val-5",
+                    "memo", "memo-11")))
+                .isEqualTo(rows);
 
             assertThat(cursor.newIterable()
-                    .addMatchPattern("value", "val-31")
-                    .addMatchPattern("memo", "anything")
-                    .iterator().hasNext()).isFalse();
+                .addMatchPattern("value", "val-31")
+                .addMatchPattern("memo", "anything")
+                .iterator().hasNext()).isFalse();
         }
     }
 
@@ -1325,7 +1329,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doFindFirstByEntry(IndexCursor c, Integer expectedId,
-        Object... entry) throws IOException {
+            Object... entry) throws IOException {
         if (expectedId != null) {
             assertThat(c.findFirstRowByEntry(entry)).isTrue();
             assertThat(c.getCurrentRow()).containsEntry("id", expectedId);
@@ -1335,7 +1339,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doFindByEntryRange(IndexCursor c, int start, int end,
-        Object... entry) {
+            Object... entry) {
         List<Integer> expectedIds = new ArrayList<>();
         for (int i = start; i <= end; i++) {
             expectedIds.add(i);
@@ -1344,7 +1348,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doFindByEntry(IndexCursor c, int[] ids,
-        Object... entry) {
+            Object... entry) {
         List<Integer> expectedIds = new ArrayList<>();
         for (int id : ids) {
             expectedIds.add(id);
@@ -1353,7 +1357,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doFindByEntry(IndexCursor c, List<Integer> expectedIds,
-        Object... entry) {
+            Object... entry) {
         List<Integer> foundIds = new ArrayList<>();
         for (Row row : c.newEntryIterable(entry)) {
             foundIds.add((Integer) row.get("id"));
@@ -1373,7 +1377,7 @@ final class CursorTest extends AbstractBaseTest {
     }
 
     private static void doFindValue(Index idx, Integer id,
-        Column columnPattern, Object valuePattern) throws IOException {
+            Column columnPattern, Object valuePattern) throws IOException {
         Object value = CursorBuilder.findValue(
             idx, idx.getTable().getColumn("id"), columnPattern, valuePattern);
         if (id != null) {

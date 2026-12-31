@@ -721,12 +721,11 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
             args("WeekdayName(1,False,3)", "Tuesday"),
             args("WeekdayName(3,True,3)", "Thu"),
 
-            args("CStr(Date())", () ->
-                DateTimeFormatter.ofPattern("M/d/yyyy").format(LocalDate.now(TEST_TZ.toZoneId()))),
+            args("CStr(Date())", () -> DateTimeFormatter.ofPattern("M/d/yyyy").format(LocalDate.now(TEST_TZ.toZoneId()))),
             args("CStr(Time())", () -> {
-                    DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern("h:mm:ss a").toFormatter(Locale.US);
-                    return formatter.format(LocalDateTime.now(TEST_TZ.toZoneId()));
-                }),
+                DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern("h:mm:ss a").toFormatter(Locale.US);
+                return formatter.format(LocalDateTime.now(TEST_TZ.toZoneId()));
+            }),
 
             args("CStr(TimeSerial(3,57,34))", "3:57:34 AM"),
             args("CStr(TimeSerial(15,57,34))", "3:57:34 PM"),

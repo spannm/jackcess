@@ -55,6 +55,7 @@ final class NumberFormatterTest extends AbstractBaseTest {
             args("1.#QNAN", Double.NaN)
         );
     }
+
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getDoubleFormatData")
     void doubleFormat(String expected, Double input) {
@@ -88,6 +89,7 @@ final class NumberFormatterTest extends AbstractBaseTest {
             args("1.#QNAN", Float.NaN)
         );
     }
+
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getFloatFormatData")
     void floatFormat(String expected, Float input) {
@@ -111,6 +113,7 @@ final class NumberFormatterTest extends AbstractBaseTest {
             args("2.342342893045838903845134766E-12", "0.0000000000023423428930458389038451347656")
         );
     }
+
     @ParameterizedTest(name = "[{index}] {1} --> {0}")
     @MethodSource("getBigDecimalFormatData")
     void decimalFormat(String expected, String input) {

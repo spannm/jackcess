@@ -58,36 +58,36 @@ public final class OleUtil {
      */
     interface CompoundPackageFactory {
         ContentImpl createCompoundPackageContent(
-            OleBlobImpl blob, String prettyName, String className, String typeName,
-            ByteBuffer blobBb, int dataBlockLen);
+                OleBlobImpl blob, String prettyName, String className, String typeName,
+                ByteBuffer blobBb, int dataBlockLen);
     }
 
-    private static final Logger                 LOGGER                     = Logger.getLogger(OleUtil.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(OleUtil.class.getName());
 
-    private static final int                    PACKAGE_SIGNATURE          = 0x1C15;
-    private static final Charset                OLE_CHARSET                = StandardCharsets.US_ASCII;
-    private static final Charset                OLE_UTF_CHARSET            = StandardCharsets.UTF_16LE;
-    private static final byte[]                 COMPOUND_STORAGE_SIGNATURE =
+    private static final int              PACKAGE_SIGNATURE          = 0x1C15;
+    private static final Charset          OLE_CHARSET                = StandardCharsets.US_ASCII;
+    private static final Charset          OLE_UTF_CHARSET            = StandardCharsets.UTF_16LE;
+    private static final byte[]           COMPOUND_STORAGE_SIGNATURE =
         {(byte) 0xd0, (byte) 0xcf, (byte) 0x11, (byte) 0xe0, (byte) 0xa1, (byte) 0xb1, (byte) 0x1a, (byte) 0xe1};
-    private static final String                 SIMPLE_PACKAGE_TYPE        = "Package";
-    private static final int                    PACKAGE_OBJECT_TYPE        = 0x02;
-    private static final int                    OLE_VERSION                = 0x0501;
-    private static final int                    OLE_FORMAT                 = 0x02;
-    private static final int                    PACKAGE_STREAM_SIGNATURE   = 0x02;
-    private static final int                    PS_EMBEDDED_FILE           = 0x030000;
-    private static final int                    PS_LINKED_FILE             = 0x010000;
-    private static final Set<ContentType>       WRITEABLE_TYPES            = EnumSet.of(
+    private static final String           SIMPLE_PACKAGE_TYPE        = "Package";
+    private static final int              PACKAGE_OBJECT_TYPE        = 0x02;
+    private static final int              OLE_VERSION                = 0x0501;
+    private static final int              OLE_FORMAT                 = 0x02;
+    private static final int              PACKAGE_STREAM_SIGNATURE   = 0x02;
+    private static final int              PS_EMBEDDED_FILE           = 0x030000;
+    private static final int              PS_LINKED_FILE             = 0x010000;
+    private static final Set<ContentType> WRITEABLE_TYPES            = EnumSet.of(
         ContentType.LINK, ContentType.SIMPLE_PACKAGE, ContentType.OTHER);
-    private static final byte[]                 NO_DATA                    = new byte[0];
-    private static final int                    LINK_HEADER                = 0x01;
-    private static final byte[]                 PACKAGE_FOOTER             = {0x01, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, (byte) 0xAD, 0x05, (byte) 0xFE};
+    private static final byte[]           NO_DATA                    = new byte[0];
+    private static final int              LINK_HEADER                = 0x01;
+    private static final byte[]           PACKAGE_FOOTER             = {0x01, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, (byte) 0xAD, 0x05, (byte) 0xFE};
 
     // regex pattern which matches all the crazy extra stuff in unicode
-    private static final Pattern                UNICODE_ACCENT_PATTERN     =
+    private static final Pattern UNICODE_ACCENT_PATTERN =
         Pattern.compile("[\\p{InCombiningDiacriticalMarks}\\p{IsLm}\\p{IsSk}]+");
 
-    private static final String                 POI_COORDINATES            = "org.apache.poi:poi";
-    private static final String                 POI_PROBE_CLASS            = "org.apache.poi.poifs.filesystem.POIFSFileSystem";
+    private static final String POI_COORDINATES = "org.apache.poi:poi";
+    private static final String POI_PROBE_CLASS = "org.apache.poi.poifs.filesystem.POIFSFileSystem";
 
     private OleUtil() {
     }

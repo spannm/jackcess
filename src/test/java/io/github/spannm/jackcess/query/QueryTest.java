@@ -63,19 +63,19 @@ final class QueryTest extends AbstractBaseTest {
         setFlag(query, 3);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("Select * from Table1",
-                "UNION Select * from Table2;"));
+            "UNION Select * from Table2;"));
 
         setFlag(query, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("Select * from Table1",
-                "UNION ALL Select * from Table2;"));
+            "UNION ALL Select * from Table2;"));
 
         addRows(query, newRow(ORDERBY_ATTRIBUTE, "Table1.id",
             null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("Select * from Table1",
-                "UNION ALL Select * from Table2",
-                "ORDER BY Table1.id;"));
+            "UNION ALL Select * from Table2",
+            "ORDER BY Table1.id;"));
 
         removeRows(query, TABLE_ATTRIBUTE);
 
@@ -113,14 +113,14 @@ final class QueryTest extends AbstractBaseTest {
             newRow(COLUMN_ATTRIBUTE, "42", null, "Table1.col1"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("UPDATE Table1",
-                "SET Table1.id = \"some string\", Table1.col1 = 42;"));
+            "SET Table1.id = \"some string\", Table1.col1 = 42;"));
 
         addRows(query, newRow(WHERE_ATTRIBUTE, "(Table1.col2 < 13)",
             null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("UPDATE Table1",
-                "SET Table1.id = \"some string\", Table1.col1 = 42",
-                "WHERE (Table1.col2 < 13);"));
+            "SET Table1.id = \"some string\", Table1.col1 = 42",
+            "WHERE (Table1.col2 < 13);"));
     }
 
     @Test
@@ -131,7 +131,7 @@ final class QueryTest extends AbstractBaseTest {
         setFlag(query, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table1;"));
+            "FROM Table1;"));
 
         doTestColumns(query);
         doTestSelectFlags(query);
@@ -230,7 +230,7 @@ final class QueryTest extends AbstractBaseTest {
             newRow(COLUMN_ATTRIBUTE, "'hello'", APPEND_VALUE_FLAG, null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("INSERT INTO Table2",
-                "VALUES (54, 'hello');"));
+            "VALUES (54, 'hello');"));
 
         query = (AppendQuery) newQuery(
             Query.Type.APPEND, null, "Table2",
@@ -239,7 +239,7 @@ final class QueryTest extends AbstractBaseTest {
             newRow(COLUMN_ATTRIBUTE, "'hello'", APPEND_VALUE_FLAG, null, "Field 3"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("INSERT INTO Table2 (ID, [Field 3])",
-                "VALUES (54, 'hello');"));
+            "VALUES (54, 'hello');"));
     }
 
     private void doTestColumns(SelectQuery query) {
@@ -247,31 +247,31 @@ final class QueryTest extends AbstractBaseTest {
         addRows(query, newRow(COLUMN_ATTRIBUTE, "Table1.col", "Some.Alias", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias], *",
-                "FROM Table1;"));
+            "FROM Table1;"));
     }
 
     private void doTestSelectFlags(SelectQuery query) {
         setFlag(query, 3);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT DISTINCT Table1.id, Table1.col AS [Some.Alias], *",
-                "FROM Table1;"));
+            "FROM Table1;"));
 
         setFlag(query, 9);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT DISTINCTROW Table1.id, Table1.col AS [Some.Alias], *",
-                "FROM Table1;"));
+            "FROM Table1;"));
 
         setFlag(query, 7);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT DISTINCT Table1.id, Table1.col AS [Some.Alias], *",
-                "FROM Table1",
-                "WITH OWNERACCESS OPTION;"));
+            "FROM Table1",
+            "WITH OWNERACCESS OPTION;"));
 
         replaceRows(query,
             newRow(FLAG_ATTRIBUTE, null, 49, null, "5", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT TOP 5 PERCENT Table1.id, Table1.col AS [Some.Alias], *",
-                "FROM Table1;"));
+            "FROM Table1;"));
 
         setFlag(query, 0);
     }
@@ -280,13 +280,13 @@ final class QueryTest extends AbstractBaseTest {
         addRows(query, newRow(PARAMETER_ATTRIBUTE, null, DataType.INT.getValue(), "INT_VAL", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("PARAMETERS INT_VAL Short;",
-                "SELECT Table1.id, Table1.col AS [Some.Alias]", "FROM Table1;"));
+            "SELECT Table1.id, Table1.col AS [Some.Alias]", "FROM Table1;"));
 
         addRows(query, newRow(PARAMETER_ATTRIBUTE, null, DataType.TEXT.getValue(), 50, "TextVal", null),
             newRow(PARAMETER_ATTRIBUTE, null, 0, 50, "[Some Value]", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("PARAMETERS INT_VAL Short, TextVal Text(50), [Some Value] Value;",
-                "SELECT Table1.id, Table1.col AS [Some.Alias]", "FROM Table1;"));
+            "SELECT Table1.id, Table1.col AS [Some.Alias]", "FROM Table1;"));
 
         addRows(query, newRow(PARAMETER_ATTRIBUTE, null, -1, "BadVal", null));
 
@@ -300,24 +300,24 @@ final class QueryTest extends AbstractBaseTest {
         addRows(query, newRow(TABLE_ATTRIBUTE, "Select val from Table3", "val", "Table3Val"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val;"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val;"));
     }
 
     private void doTestRemoteDb(SelectQuery query) {
         addRows(query, newRow(REMOTEDB_ATTRIBUTE, null, 2, "other_db.mdb", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN 'other_db.mdb';"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN 'other_db.mdb';"));
 
         replaceRows(query, newRow(REMOTEDB_ATTRIBUTE, "MDB_FILE;", 2, "other_db.mdb", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN 'other_db.mdb' [MDB_FILE;];"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN 'other_db.mdb' [MDB_FILE;];"));
 
         replaceRows(query, newRow(REMOTEDB_ATTRIBUTE, "MDB_FILE;", 2, null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN '' [MDB_FILE;];"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val IN '' [MDB_FILE;];"));
 
         removeRows(query, REMOTEDB_ATTRIBUTE);
     }
@@ -326,12 +326,12 @@ final class QueryTest extends AbstractBaseTest {
         addRows(query, newRow(JOIN_ATTRIBUTE, "(Table1.id = [Another Table].id)", 1, "Table1", "Another Table"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM [Select val from Table3].val AS Table3Val, Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id);"));
+            "FROM [Select val from Table3].val AS Table3Val, Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id);"));
 
         addRows(query, newRow(JOIN_ATTRIBUTE, "(Table1.id = Table3Val.id)", 2, "Table1", "Table3Val"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM (Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id)) LEFT JOIN [Select val from Table3].val AS Table3Val ON (Table1.id = Table3Val.id);"));
+            "FROM (Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id)) LEFT JOIN [Select val from Table3].val AS Table3Val ON (Table1.id = Table3Val.id);"));
 
         addRows(query, newRow(JOIN_ATTRIBUTE, "(Table1.id = Table3Val.id)", 5, "Table1", "Table3Val"));
 
@@ -343,7 +343,7 @@ final class QueryTest extends AbstractBaseTest {
         addRows(query, newRow(JOIN_ATTRIBUTE, "(Table1.id = Table3Val.id)", 1, "BogusTable", "Table3Val"));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM BogusTable INNER JOIN ((Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id)) LEFT JOIN [Select val from Table3].val AS Table3Val ON (Table1.id = Table3Val.id)) ON (Table1.id = Table3Val.id);"));
+            "FROM BogusTable INNER JOIN ((Table1 INNER JOIN Table2 AS [Another Table] ON (Table1.id = [Another Table].id)) LEFT JOIN [Select val from Table3].val AS Table3Val ON (Table1.id = Table3Val.id)) ON (Table1.id = Table3Val.id);"));
 
         removeRows(query, JOIN_ATTRIBUTE);
     }
@@ -353,8 +353,8 @@ final class QueryTest extends AbstractBaseTest {
             null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
-                "WHERE (Table1.col2 < 13);"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
+            "WHERE (Table1.col2 < 13);"));
     }
 
     private void doTestGroupings(SelectQuery query) {
@@ -362,19 +362,19 @@ final class QueryTest extends AbstractBaseTest {
             newRow(GROUPBY_ATTRIBUTE, "SUM(Table1.val)", null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
-                "WHERE (Table1.col2 < 13)",
-                "GROUP BY Table1.id, SUM(Table1.val);"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
+            "WHERE (Table1.col2 < 13)",
+            "GROUP BY Table1.id, SUM(Table1.val);"));
     }
 
     private void doTestHavingExpression(SelectQuery query) {
         addRows(query, newRow(HAVING_ATTRIBUTE, "(SUM(Table1.val) = 500)", null, null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
-                "WHERE (Table1.col2 < 13)",
-                "GROUP BY Table1.id, SUM(Table1.val)",
-                "HAVING (SUM(Table1.val) = 500);"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
+            "WHERE (Table1.col2 < 13)",
+            "GROUP BY Table1.id, SUM(Table1.val)",
+            "HAVING (SUM(Table1.val) = 500);"));
     }
 
     private void doTestOrderings(SelectQuery query) {
@@ -382,11 +382,11 @@ final class QueryTest extends AbstractBaseTest {
             newRow(ORDERBY_ATTRIBUTE, "Table2.val", "D", null));
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT Table1.id, Table1.col AS [Some.Alias]",
-                "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
-                "WHERE (Table1.col2 < 13)",
-                "GROUP BY Table1.id, SUM(Table1.val)",
-                "HAVING (SUM(Table1.val) = 500)",
-                "ORDER BY Table1.id, Table2.val DESC;"));
+            "FROM Table1, Table2 AS [Another Table], [Select val from Table3].val AS Table3Val",
+            "WHERE (Table1.col2 < 13)",
+            "GROUP BY Table1.id, SUM(Table1.val)",
+            "HAVING (SUM(Table1.val) = 500)",
+            "ORDER BY Table1.id, Table2.val DESC;"));
     }
 
     @Test
@@ -402,12 +402,12 @@ final class QueryTest extends AbstractBaseTest {
         addJoinRows(query, 1, 2, 1, 2, 3, 1, 3, 4, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table5, Table6, Table7, Table8, Table9, Table10, ((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table2.f3 = Table3.f3) INNER JOIN Table4 ON Table3.f6 = Table4.f6;"));
+            "FROM Table5, Table6, Table7, Table8, Table9, Table10, ((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table2.f3 = Table3.f3) INNER JOIN Table4 ON Table3.f6 = Table4.f6;"));
 
         addJoinRows(query, 1, 2, 1, 2, 1, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table3, Table4, Table5, Table6, Table7, Table8, Table9, Table10, Table1 INNER JOIN Table2 ON (Table2.f3 = Table1.f3) AND (Table1.f0 = Table2.f0);"));
+            "FROM Table3, Table4, Table5, Table6, Table7, Table8, Table9, Table10, Table1 INNER JOIN Table2 ON (Table2.f3 = Table1.f3) AND (Table1.f0 = Table2.f0);"));
 
         addJoinRows(query, 1, 2, 1, 2, 1, 2);
 
@@ -420,7 +420,7 @@ final class QueryTest extends AbstractBaseTest {
             2, 3, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table9, Table10, Table5 INNER JOIN Table6 ON Table5.f6 = Table6.f6, Table7 INNER JOIN Table8 ON Table7.f9 = Table8.f9, (Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN (Table3 INNER JOIN Table4 ON Table3.f3 = Table4.f3) ON Table2.f12 = Table3.f12;"));
+            "FROM Table9, Table10, Table5 INNER JOIN Table6 ON Table5.f6 = Table6.f6, Table7 INNER JOIN Table8 ON Table7.f9 = Table8.f9, (Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN (Table3 INNER JOIN Table4 ON Table3.f3 = Table4.f3) ON Table2.f12 = Table3.f12;"));
 
         addJoinRows(query, 1, 2, 1,
             3, 4, 1,
@@ -430,7 +430,7 @@ final class QueryTest extends AbstractBaseTest {
             5, 8, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table9, Table10, (Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN (Table3 INNER JOIN Table4 ON Table3.f3 = Table4.f3) ON Table2.f12 = Table3.f12, (Table5 INNER JOIN Table6 ON Table5.f6 = Table6.f6) INNER JOIN (Table7 INNER JOIN Table8 ON Table7.f9 = Table8.f9) ON Table5.f15 = Table8.f15;"));
+            "FROM Table9, Table10, (Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN (Table3 INNER JOIN Table4 ON Table3.f3 = Table4.f3) ON Table2.f12 = Table3.f12, (Table5 INNER JOIN Table6 ON Table5.f6 = Table6.f6) INNER JOIN (Table7 INNER JOIN Table8 ON Table7.f9 = Table8.f9) ON Table5.f15 = Table8.f15;"));
 
         addJoinRows(query, 1, 2, 1,
             1, 3, 1,
@@ -443,7 +443,7 @@ final class QueryTest extends AbstractBaseTest {
             5, 4, 3);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table5 RIGHT JOIN (((Table10 RIGHT JOIN ((Table6 INNER JOIN ((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table1.f3 = Table3.f3) ON Table6.f6 = Table3.f6) LEFT JOIN Table9 ON Table1.f9 = Table9.f9) ON Table10.f12 = Table9.f12) LEFT JOIN (Table7 RIGHT JOIN Table8 ON Table7.f15 = Table8.f15) ON Table1.f18 = Table8.f18) LEFT JOIN Table4 ON Table1.f21 = Table4.f21) ON Table5.f24 = Table4.f24;"));
+            "FROM Table5 RIGHT JOIN (((Table10 RIGHT JOIN ((Table6 INNER JOIN ((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table1.f3 = Table3.f3) ON Table6.f6 = Table3.f6) LEFT JOIN Table9 ON Table1.f9 = Table9.f9) ON Table10.f12 = Table9.f12) LEFT JOIN (Table7 RIGHT JOIN Table8 ON Table7.f15 = Table8.f15) ON Table1.f18 = Table8.f18) LEFT JOIN Table4 ON Table1.f21 = Table4.f21) ON Table5.f24 = Table4.f24;"));
 
         addJoinRows(query, 1, 2, 1,
             1, 3, 1,
@@ -456,7 +456,7 @@ final class QueryTest extends AbstractBaseTest {
             10, 9, 3);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table10 RIGHT JOIN (Table7 RIGHT JOIN (Table5 RIGHT JOIN (Table6 INNER JOIN (((((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table1.f3 = Table3.f3) LEFT JOIN Table9 ON Table1.f6 = Table9.f6) LEFT JOIN Table8 ON Table1.f9 = Table8.f9) LEFT JOIN Table4 ON Table1.f12 = Table4.f12) ON Table6.f15 = Table3.f15) ON Table5.f18 = Table4.f18) ON Table7.f21 = Table8.f21) ON Table10.f24 = Table9.f24;"));
+            "FROM Table10 RIGHT JOIN (Table7 RIGHT JOIN (Table5 RIGHT JOIN (Table6 INNER JOIN (((((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table1.f3 = Table3.f3) LEFT JOIN Table9 ON Table1.f6 = Table9.f6) LEFT JOIN Table8 ON Table1.f9 = Table8.f9) LEFT JOIN Table4 ON Table1.f12 = Table4.f12) ON Table6.f15 = Table3.f15) ON Table5.f18 = Table4.f18) ON Table7.f21 = Table8.f21) ON Table10.f24 = Table9.f24;"));
 
         removeRows(query, TABLE_ATTRIBUTE);
 
@@ -467,7 +467,7 @@ final class QueryTest extends AbstractBaseTest {
             5, 3, 1);
 
         assertThat(query.toSQLString()).isEqualTo(multiline("SELECT *",
-                "FROM Table5 INNER JOIN (((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table2.f3 = Table3.f3) INNER JOIN Table4 ON (Table1.f9 = Table4.f9) AND (Table2.f6 = Table4.f6)) ON Table5.f12 = Table3.f12;"));
+            "FROM Table5 INNER JOIN (((Table1 INNER JOIN Table2 ON Table1.f0 = Table2.f0) INNER JOIN Table3 ON Table2.f3 = Table3.f3) INNER JOIN Table4 ON (Table1.f9 = Table4.f9) AND (Table2.f6 = Table4.f6)) ON Table5.f12 = Table3.f12;"));
     }
 
     private static void addJoinRows(SelectQuery query, int... joins) {
@@ -489,7 +489,7 @@ final class QueryTest extends AbstractBaseTest {
     }
 
     private static Query newQuery(Query.Type type, String typeExpr,
-        String typeName1, Row... rows) {
+            String typeName1, Row... rows) {
         List<Row> rowList = new ArrayList<>();
         rowList.add(newRow(TYPE_ATTRIBUTE, typeExpr, type.getValue(),
             null, typeName1, null));
@@ -502,12 +502,12 @@ final class QueryTest extends AbstractBaseTest {
     }
 
     private static Row newRow(Byte attr, String expr, Number flagNum,
-        String name1, String name2) {
+            String name1, String name2) {
         return newRow(attr, expr, flagNum, null, name1, name2);
     }
 
     private static Row newRow(Byte attr, String expr, Number flagNum,
-        Number extraNum, String name1, String name2) {
+            Number extraNum, String name1, String name2) {
         Short flag = flagNum != null ? flagNum.shortValue() : null;
         Integer extra = extraNum != null ? extraNum.intValue() : null;
         return new Row(null, attr, expr, flag, extra, name1, name2, null, null);

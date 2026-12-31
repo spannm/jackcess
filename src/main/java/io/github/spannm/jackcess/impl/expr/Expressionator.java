@@ -59,12 +59,12 @@ public final class Expressionator {
     // - validation rule usage:
     // https://support.office.com/en-us/article/Restrict-data-input-by-using-a-validation-rule-6c0b2ce1-76fa-4be0-8ae9-038b52652320
 
-    private static final String                FUNC_START_DELIM = "(";
-    private static final String                OPEN_PAREN       = "(";
-    private static final String                CLOSE_PAREN      = ")";
-    private static final String                FUNC_PARAM_SEP   = ",";
+    private static final String FUNC_START_DELIM = "(";
+    private static final String OPEN_PAREN       = "(";
+    private static final String CLOSE_PAREN      = ")";
+    private static final String FUNC_PARAM_SEP   = ",";
 
-    private static final Map<String, WordType> WORD_TYPES       = new HashMap<>();
+    private static final Map<String, WordType> WORD_TYPES = new HashMap<>();
 
     static {
         Stream.of("+", "-", "*", "/", "\\", "^", "&", "mod").forEach(w -> WORD_TYPES.put(w, WordType.OP));
@@ -414,7 +414,7 @@ public final class Expressionator {
         public abstract Value eval(EvalContext ctx, Value param1, Object param2, Object param3);
     }
 
-    private static final Map<OpType, Integer> PRECENDENCE       =
+    private static final Map<OpType, Integer> PRECENDENCE =
         buildPrecedenceMap(
             new OpType[] {UnaryOp.NEG_NUM, UnaryOp.POS_NUM},
             new OpType[] {BinaryOp.EXP},
@@ -433,16 +433,16 @@ public final class Expressionator {
             new OpType[] {LogOp.IMP},
             new OpType[] {SpecOp.IN, SpecOp.NOT_IN, SpecOp.BETWEEN, SpecOp.NOT_BETWEEN});
 
-    private static final Set<Character>       REGEX_SPEC_CHARS  = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+    private static final Set<Character> REGEX_SPEC_CHARS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
         '\\', '.', '%', '=', '+', '$', '^', '|', '(', ')', '{', '}', '&', '[', ']', '*', '?')));
     // this is a regular expression which will never match any string
-    private static final Pattern              UNMATCHABLE_REGEX = Pattern.compile("(?!)");
+    private static final Pattern UNMATCHABLE_REGEX = Pattern.compile("(?!)");
 
-    private static final Expr                 THIS_COL_VALUE    = new EThisValue();
+    private static final Expr THIS_COL_VALUE = new EThisValue();
 
-    private static final Expr                 NULL_VALUE        = new EConstValue(ValueSupport.NULL_VAL, "Null");
-    private static final Expr                 TRUE_VALUE        = new EConstValue(ValueSupport.TRUE_VAL, "True");
-    private static final Expr                 FALSE_VALUE       = new EConstValue(ValueSupport.FALSE_VAL, "False");
+    private static final Expr NULL_VALUE  = new EConstValue(ValueSupport.NULL_VAL, "Null");
+    private static final Expr TRUE_VALUE  = new EConstValue(ValueSupport.TRUE_VAL, "True");
+    private static final Expr FALSE_VALUE = new EConstValue(ValueSupport.FALSE_VAL, "False");
 
     private Expressionator() {
     }

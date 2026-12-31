@@ -342,14 +342,14 @@ final class PropertyExpressionTest extends AbstractBaseTest {
             assertThat(row).containsEntry("id", 1);
             assertThat(row).containsEntry("data1", "FOO_someVal");
             assertThat((String) row.get("data2"))
-                    .matches("\\d{4}/\\d{1,2}/\\d{1,2}");
+                .matches("\\d{4}/\\d{1,2}/\\d{1,2}");
             assertThat((String) row.get("data3"))
-                    .matches("\\d{2}.\\d{2}.\\d{2} (AM|PM)");
+                .matches("\\d{2}.\\d{2}.\\d{2} (AM|PM)");
         }
     }
 
     private static void setProp(Table t, String colName, String propName,
-        Object propVal) throws IOException {
+            Object propVal) throws IOException {
         PropertyMap props = t.getColumn(colName).getProperties();
         if (propVal != null) {
             props.put(propName, propVal);
@@ -360,7 +360,7 @@ final class PropertyExpressionTest extends AbstractBaseTest {
     }
 
     private static void setTableProp(Table t, String propName,
-        String propVal) throws IOException {
+            String propVal) throws IOException {
         PropertyMap props = t.getProperties();
         if (propVal != null) {
             props.put(propName, propVal);

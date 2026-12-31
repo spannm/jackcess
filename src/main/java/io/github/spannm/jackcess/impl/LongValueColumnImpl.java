@@ -32,23 +32,23 @@ class LongValueColumnImpl extends ColumnImpl {
     /**
      * Long value (LVAL) type that indicates that the value is stored on the same page
      */
-    private static final byte     LONG_VALUE_TYPE_THIS_PAGE   = (byte) 0x80;
+    private static final byte LONG_VALUE_TYPE_THIS_PAGE   = (byte) 0x80;
     /**
      * Long value (LVAL) type that indicates that the value is stored on another page
      */
-    private static final byte     LONG_VALUE_TYPE_OTHER_PAGE  = (byte) 0x40;
+    private static final byte LONG_VALUE_TYPE_OTHER_PAGE  = (byte) 0x40;
     /**
      * Long value (LVAL) type that indicates that the value is stored on multiple other pages
      */
-    private static final byte     LONG_VALUE_TYPE_OTHER_PAGES = (byte) 0x00;
+    private static final byte LONG_VALUE_TYPE_OTHER_PAGES = (byte) 0x00;
     /**
      * Mask to apply the long length in order to get the flag bits (only the first 2 bits are type flags).
      */
-    private static final int      LONG_VALUE_TYPE_MASK        = 0xC0000000;
+    private static final int  LONG_VALUE_TYPE_MASK        = 0xC0000000;
 
     /** Holds additional info for writing long values */
     private LongValueBufferHolder lvalBufferH;
-    private int                   maxLenInUnits              = INVALID_LENGTH;
+    private int                   maxLenInUnits = INVALID_LENGTH;
 
     LongValueColumnImpl(InitArgs args) {
         super(args);

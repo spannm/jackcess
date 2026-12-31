@@ -51,17 +51,17 @@ import java.util.stream.StreamSupport;
  */
 public abstract class AbstractBaseTest extends Assertions {
 
-    public static final File                  DIR_TEST_DATA = new File("src/test/resources", "data");
+    public static final File DIR_TEST_DATA = new File("src/test/resources", "data");
 
-    public static final TimeZone              TEST_TZ       = TimeZone.getTimeZone("America/New_York");
+    public static final TimeZone TEST_TZ = TimeZone.getTimeZone("America/New_York");
 
-    private static final ThreadLocal<Boolean> AUTO_SYNC     = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> AUTO_SYNC = new ThreadLocal<>();
 
     /** The java platform/system logger. */
-    private Logger                            logger;
+    private Logger logger;
 
     /** Holds information about the current test. */
-    private TestInfo                          lastTestInfo;
+    private TestInfo lastTestInfo;
 
     protected final Logger getLogger() {
         if (null == logger) {

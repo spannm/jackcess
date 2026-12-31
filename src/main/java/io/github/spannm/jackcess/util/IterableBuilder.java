@@ -134,7 +134,7 @@ public class IterableBuilder implements Iterable<Row> {
     }
 
     public IterableBuilder withMatchPattern(Column columnPattern,
-        Object valuePattern) {
+            Object valuePattern) {
         type = Type.COLUMN_MATCH;
         matchPattern = new AbstractMap.SimpleImmutableEntry<>(
             columnPattern, valuePattern);
@@ -152,7 +152,7 @@ public class IterableBuilder implements Iterable<Row> {
     }
 
     public IterableBuilder addMatchPattern(String columnNamePattern,
-        Object valuePattern) {
+            Object valuePattern) {
         type = Type.ROW_MATCH;
         @SuppressWarnings("unchecked")
         Map<String, Object> newMatchPattern = (Map<String, Object>) matchPattern;

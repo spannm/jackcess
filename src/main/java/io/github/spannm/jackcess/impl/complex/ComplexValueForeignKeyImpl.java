@@ -50,7 +50,7 @@ import java.util.Objects;
  * cache.
  */
 public class ComplexValueForeignKeyImpl extends ComplexValueForeignKey {
-    private static final long                      serialVersionUID = 20110805L;
+    private static final long serialVersionUID = 20110805L;
 
     private final transient Column                 mcolumn;
     private final int                              mvalue;

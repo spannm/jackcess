@@ -62,64 +62,64 @@ public interface Database extends Iterable<Table>, Closeable, Flushable {
      * default value for the auto-sync value ({@code true}). this is slower, but leaves more chance of a useable
      * database in the face of failures.
      */
-    boolean           DEFAULT_AUTO_SYNC                     = true;
+    boolean DEFAULT_AUTO_SYNC = true;
 
     /**
      * the default sort order for table columns.
      */
-    Table.ColumnOrder DEFAULT_COLUMN_ORDER                  = Table.ColumnOrder.DATA;
+    Table.ColumnOrder DEFAULT_COLUMN_ORDER = Table.ColumnOrder.DATA;
 
     /**
      * system property which can be used to set the default TimeZone used for date calculations.
      */
-    String            TIMEZONE_PROPERTY                     = "jackcess.timeZone";
+    String TIMEZONE_PROPERTY = "jackcess.timeZone";
 
     /**
      * system property prefix which can be used to set the default Charset used for text data (full property includes
      * the JetFormat version).
      */
-    String            CHARSET_PROPERTY_PREFIX               = "jackcess.charset.";
+    String CHARSET_PROPERTY_PREFIX = "jackcess.charset.";
 
     /**
      * system property which can be used to set the path from which classpath resources are loaded (must end with a "/"
      * if non-empty). Default value is {@value io.github.spannm.jackcess.impl.DatabaseImpl#DEFAULT_RESOURCE_PATH}
      * if unspecified.
      */
-    String            RESOURCE_PATH_PROPERTY                = "jackcess.resourcePath";
+    String RESOURCE_PATH_PROPERTY = "jackcess.resourcePath";
 
     /**
      * (boolean) system property which can be used to indicate that the current vm has a poor nio implementation
      * (specifically for {@code FileChannel.transferFrom})
      */
-    String            BROKEN_NIO_PROPERTY                   = "jackcess.brokenNio";
+    String BROKEN_NIO_PROPERTY = "jackcess.brokenNio";
 
     /**
      * system property which can be used to set the default sort order for table columns. Value should be one of
      * {@link Table.ColumnOrder} enum values.
      */
-    String            COLUMN_ORDER_PROPERTY                 = "jackcess.columnOrder";
+    String COLUMN_ORDER_PROPERTY = "jackcess.columnOrder";
 
     /**
      * system property which can be used to set the default enforcement of foreign-key relationships. Defaults to
      * {@code true}.
      */
-    String            FK_ENFORCE_PROPERTY                   = "jackcess.enforceForeignKeys";
+    String FK_ENFORCE_PROPERTY = "jackcess.enforceForeignKeys";
 
     /**
      * system property which can be used to set the default allow auto number insert policy. Defaults to {@code false}.
      */
-    String            ALLOW_AUTONUM_INSERT_PROPERTY         = "jackcess.allowAutoNumberInsert";
+    String ALLOW_AUTONUM_INSERT_PROPERTY = "jackcess.allowAutoNumberInsert";
 
     /**
      * system property which can be used to disable expression evaluation if necessary. Defaults to {@code true}.
      */
-    String            ENABLE_EXPRESSION_EVALUATION_PROPERTY = "jackcess.enableExpressionEvaluation";
+    String ENABLE_EXPRESSION_EVALUATION_PROPERTY = "jackcess.enableExpressionEvaluation";
 
     /**
      * system property which can be used to set the default date/Time type. Value should be one of {@link DateTimeType}
      * enum values.
      */
-    String            DATE_TIME_TYPE_PROPERTY               = "jackcess.dateTimeType";
+    String DATE_TIME_TYPE_PROPERTY = "jackcess.dateTimeType";
 
     /**
      * System property which can be used to allow writing indexes with unsupported text sort orders. Defaults to
@@ -127,10 +127,10 @@ public interface Database extends Iterable<Table>, Closeable, Flushable {
      * using the general legacy sort order. This allows the database to be created with all the structure necessary by
      * Jackcess, and the index can then be fixed by using "compact and repair" in MS Access.
      */
-    String            WRITE_BROKEN_INDEX_PROPERTY           = "jackcess.writeBrokenIndex";
+    String WRITE_BROKEN_INDEX_PROPERTY = "jackcess.writeBrokenIndex";
 
-    String            FILE_EXT_MDB                          = ".mdb";
-    String            FILE_EXT_ACCDB                        = ".accdb";
+    String FILE_EXT_MDB   = ".mdb";
+    String FILE_EXT_ACCDB = ".accdb";
 
     /**
      * Returns the File underlying this Database
@@ -521,9 +521,9 @@ public interface Database extends Iterable<Table>, Closeable, Flushable {
         @SuppressWarnings("PMD.UnnecessaryFullyQualifiedName")
         public static FileFormat parse(String str) {
             return Arrays.stream(FileFormat.values())
-                    .filter(e -> str != null)
-                    .filter(e -> e.name().equalsIgnoreCase(str))
-                    .findFirst().orElse(null);
+                .filter(e -> str != null)
+                .filter(e -> e.name().equalsIgnoreCase(str))
+                .findFirst().orElse(null);
         }
 
     }

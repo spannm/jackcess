@@ -35,5 +35,5 @@ public interface ColumnMatcher {
      * @param value2 the second value to match (may be {@code null})
      */
     boolean matches(Table table, String columnName, Object value1,
-        Object value2);
+            Object value2);
 }

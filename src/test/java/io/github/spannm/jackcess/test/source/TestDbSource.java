@@ -64,16 +64,16 @@ public @interface TestDbSource {
     class TestDbArgumentsProvider implements ArgumentsProvider {
 
         /** Charset for access 97 databases. */
-        private static final Charset                                ACC97_CHARSET      = Charset.forName("windows-1252");
+        private static final Charset ACC97_CHARSET = Charset.forName("windows-1252");
 
         /**
          * Defines currently supported database file formats that are neither read-only nor {@value FileFormat#MSISAM} (MS Money).
          */
-        private static final FileFormat[]                           FILE_FORMATS_WRITE = Arrays.stream(FileFormat.values())
+        private static final FileFormat[] FILE_FORMATS_WRITE = Arrays.stream(FileFormat.values())
             .filter(ff -> !DatabaseImpl.getFileFormatDetails(ff).getFormat().READ_ONLY && ff != FileFormat.MSISAM)
             .toArray(FileFormat[]::new);
 
-        private static final Map<Basename, Map<FileFormat, TestDb>> TESTDBS_MAP        = buildMapOfTestDbs();
+        private static final Map<Basename, Map<FileFormat, TestDb>> TESTDBS_MAP = buildMapOfTestDbs();
 
         private static Map<Basename, Map<FileFormat, TestDb>> buildMapOfTestDbs() {
             Map<Basename, Map<FileFormat, TestDb>> map = new EnumMap<>(Basename.class);
