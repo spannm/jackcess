@@ -40,6 +40,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
@@ -84,6 +85,29 @@ final class IndexCodesTest extends AbstractBaseTest {
                 }
             }
             assertThat(checkedIndexes).isGreaterThan(0);
+        }
+    }
+
+    /**
+     * Keys read from indexes built by Access. Expansions move the following accent or hyphen by more than one position.
+     */
+    @ParameterizedTest(name = "[{index}] {0} {2} ascending={1}")
+    @CsvSource({
+        "V2007, true, Fußgängerzone, 7f536f6b6b554a62555169786462510102020202021300",
+        "V2007, false, ß-a, 809494b5fefefefe7ff0f97dff00",
+        "V2007, true, ﬃä, 7f5353594a010202021300",
+        "V2007, true, ﬅ-a, 7f6c066d4a01010101800f068200",
+        "V2007, true, 一-a, 7f9f024a01010101800b068200",
+        "V2010, true, Fußgängerzone, 7f0e230e9f0e910e910e250e020e700e250e210e8a0ea90e7c0e700e210102020202021300",
+        "V2010, true, üä, 7f0e9f0e210e020102021300",
+        "V2010, true, 一-a, 7ffdff3c6a0e0201010101800f068200",
+        "V2010, false, 一ä-a, 800200c395f1fdf1fdfefdecfefefe7fecf97dff00",
+        "V2010, true, Ǣ-ä, 7f0e020e210e0201171713010101800f068200",
+        "V2010, true, \u06d7-a, 7f298c29200e480e350e0201140101018017068200"
+    })
+    void multiWeightOffsets(FileFormat format, boolean ascending, String value, String expected) throws Exception {
+        try (Database db = createDbMem(format, true)) {
+            assertIndexKey(expected, getTextIndexColumn(db, ascending), value);
         }
     }
 
@@ -204,7 +228,11 @@ final class IndexCodesTest extends AbstractBaseTest {
     }
 
     private static IndexData.ColumnDescriptor getTextIndexColumn(Database db) throws Exception {
-        Table t = new TableBuilder("test").addColumn(new ColumnBuilder("data", DataType.MEMO)).addIndex(new IndexBuilder("dataidx").withColumns("data")).toTable(db);
+        return getTextIndexColumn(db, true);
+    }
+
+    private static IndexData.ColumnDescriptor getTextIndexColumn(Database db, boolean ascending) throws Exception {
+        Table t = new TableBuilder("test").addColumn(new ColumnBuilder("data", DataType.MEMO)).addIndex(new IndexBuilder("dataidx").withColumns(ascending, "data")).toTable(db);
         IndexImpl idx = (IndexImpl) t.getIndex("dataidx");
         return idx.getIndexData().getColumns().get(0);
     }

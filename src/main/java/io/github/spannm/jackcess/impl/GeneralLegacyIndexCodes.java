@@ -510,7 +510,8 @@ public class GeneralLegacyIndexCodes {
         /**
          * handlers for the first 256 chars. use nested class to lazy load the handlers
          */
-        private static final CharHandler[] VALUES = loadCodes(CODES_FILE, FIRST_CHAR, LAST_CHAR);
+        private static final CharHandler[] VALUES  = loadCodes(CODES_FILE, FIRST_CHAR, LAST_CHAR);
+        private static final byte[]        WEIGHTS = loadWeights("index_weights_genleg.txt");
     }
 
     private static final class ExtCodes {
@@ -525,6 +526,10 @@ public class GeneralLegacyIndexCodes {
     GeneralLegacyIndexCodes() {
     }
 
+    int getWeightCount(char c) {
+        return Codes.WEIGHTS[c];
+    }
+
     /**
      * Returns the CharHandler for the given character.
      */
@@ -535,6 +540,30 @@ public class GeneralLegacyIndexCodes {
 
         int extOffset = asUnsignedChar(c) - asUnsignedChar(FIRST_EXT_CHAR);
         return ExtCodes.VALUES[extOffset];
+    }
+
+    /**
+     * Each line gives a weight count followed by hexadecimal code points. To obtain the counts, index each character
+     * followed by "-ä" in Access. Count the extra codes before the final accent (0x13), omitting single weights.
+     * Inline byte lengths alone cannot distinguish expansions from single multibyte weights.
+     */
+    static byte[] loadWeights(String fileName) {
+        byte[] weights = new byte[LAST_EXT_CHAR + 1];
+        Arrays.fill(weights, (byte) 1);
+        String path = DatabaseImpl.RESOURCE_PATH + fileName;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(DatabaseImpl.getResourceAsStream(path), StandardCharsets.US_ASCII))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split(" ");
+                byte count = Byte.parseByte(fields[0]);
+                for (int i = 1; i < fields.length; i++) {
+                    weights[Integer.parseInt(fields[i], 16)] = count;
+                }
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException("failed loading index weights from " + path, ex);
+        }
+        return weights;
     }
 
     /**
@@ -642,6 +671,7 @@ public class GeneralLegacyIndexCodes {
         ByteStream unprintableCodes = null; // NOPMD CloseResource - in-memory ByteStream subclass, close() is a no-op (no real resource)
         ByteStream crazyCodes = null; // NOPMD CloseResource - in-memory ByteStream subclass, close() is a no-op (no real resource)
         int charOffset = 0;
+        int unprintableOffset = 0;
         for (int i = 0; i < str.length(); ++i) {
 
             char c = str.charAt(i);
@@ -653,8 +683,13 @@ public class GeneralLegacyIndexCodes {
                 // write the "inline" codes immediately
                 bout.write(bytes);
 
-                // only increment the charOffset for chars with inline codes
-                charOffset++;
+                int weights = getWeightCount(c);
+                charOffset += weights;
+                unprintableOffset += weights;
+                // General CJK codes prefixed by FD FF occupy one accent position but two unprintable positions.
+                if (bytes.length == 4 && bytes[0] == (byte) 0xfd && bytes[1] == (byte) 0xff) {
+                    unprintableOffset++;
+                }
             }
 
             if (ch.getType() == Type.SIMPLE) {
@@ -680,7 +715,7 @@ public class GeneralLegacyIndexCodes {
                 }
 
                 // keep track of the unprintable codes for later
-                writeUnprintableCodes(curCharOffset, bytes, unprintableCodes, extraCodes);
+                writeUnprintableCodes(unprintableOffset, bytes, unprintableCodes);
             }
 
             byte crazyFlag = ch.getCrazyFlag();
@@ -796,7 +831,7 @@ public class GeneralLegacyIndexCodes {
 
             // write the actual extra codes and update the number of chars
             extraCodes.write(bytes);
-            extraCodes.incrementNumChars(1);
+            extraCodes.incrementNumChars(bytes.length);
 
         } else {
 
@@ -812,10 +847,8 @@ public class GeneralLegacyIndexCodes {
 
             } else {
 
-                // there is no previous extra code, add a new code (but keep track of
-                // this "unprintable code" prefix)
+                // A leading modifier does not occupy a weight position.
                 extraCodes.write(extraCodeModifier);
-                extraCodes.setUnprintablePrefixLen(1);
             }
         }
     }
@@ -838,21 +871,8 @@ public class GeneralLegacyIndexCodes {
     /**
      * Encodes the given unprintable char codes in the given stream.
      */
-    private static void writeUnprintableCodes(int charOffset, byte[] bytes, ByteStream unprintableCodes, ExtraCodesStream extraCodes) {
-        // the offset seems to be calculated based on the number of bytes in the
-        // "extra codes" part of the entry (even if there are no extra codes bytes
-        // actually written in the final entry).
-        int unprintCharOffset = charOffset;
-        if (extraCodes != null) {
-            // we need to account for some extra codes which have not been written
-            // yet. additionally, any unprintable bytes added to the beginning of
-            // the extra codes are ignored.
-            unprintCharOffset = extraCodes.getLength() + charOffset - extraCodes.getNumChars() - extraCodes.getUnprintablePrefixLen();
-        }
-
-        // we write a whacky combo of bytes for each unprintable char which
-        // includes a funky offset and extra char itself
-        int offset = UNPRINTABLE_COUNT_START + UNPRINTABLE_COUNT_MULTIPLIER * unprintCharOffset | UNPRINTABLE_OFFSET_FLAGS;
+    private static void writeUnprintableCodes(int charOffset, byte[] bytes, ByteStream unprintableCodes) {
+        int offset = UNPRINTABLE_COUNT_START + UNPRINTABLE_COUNT_MULTIPLIER * charOffset | UNPRINTABLE_OFFSET_FLAGS;
 
         // write offset as big-endian short
         unprintableCodes.write(offset >> 8 & 0xFF);
@@ -924,12 +944,10 @@ public class GeneralLegacyIndexCodes {
     }
 
     /**
-     * Extension of ByteStream which keeps track of an additional char count and the length of any "unprintable" code
-     * prefix.
+     * Tracks how many weight positions already have extra codes.
      */
     private static final class ExtraCodesStream extends ByteStream {
         private int numChars;
-        private int unprintablePrefixLen;
 
         private ExtraCodesStream(int length) {
             super(length);
@@ -941,14 +959,6 @@ public class GeneralLegacyIndexCodes {
 
         public void incrementNumChars(int inc) {
             numChars += inc;
-        }
-
-        public int getUnprintablePrefixLen() {
-            return unprintablePrefixLen;
-        }
-
-        public void setUnprintablePrefixLen(int len) {
-            unprintablePrefixLen = len;
         }
     }
 

@@ -101,7 +101,8 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
         /**
          * handlers for the first 256 chars. use nested class to lazy load the handlers
          */
-        private static final CharHandler[] VALUES = loadCodes(CODES_FILE, FIRST_CHAR, LAST_CHAR);
+        private static final CharHandler[] VALUES  = loadCodes(CODES_FILE, FIRST_CHAR, LAST_CHAR);
+        private static final byte[]        WEIGHTS = loadWeights("index_weights_gen.txt");
     }
 
     private static final class ExtCodes {
@@ -134,6 +135,11 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
             return IGNORED_CHAR_HANDLER;
         }
         return HIGH_SURROGATE_HIGH_PLANES_CHAR_HANDLER;
+    }
+
+    @Override
+    int getWeightCount(char c) {
+        return Codes.WEIGHTS[c];
     }
 
     /**
