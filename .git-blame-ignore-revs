@@ -4,3 +4,6 @@
 
 # drop underscore prefix in parameter names
 ee5add646e8369a2bc7d2be5e90da3e74b887c35
+
+# format sources with the Eclipse formatter
+bf505a8cb45dd6f4f12a88fbe228383a8b6bba40
