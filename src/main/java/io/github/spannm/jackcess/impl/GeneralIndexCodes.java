@@ -137,6 +137,9 @@ public class GeneralIndexCodes extends GeneralLegacyIndexCodes {
         return HIGH_SURROGATE_HIGH_PLANES_CHAR_HANDLER;
     }
 
+    /**
+     * Returns the number of weight positions the given character occupies in a General index entry.
+     */
     @Override
     int getWeightCount(char c) {
         return Codes.WEIGHTS[c];
