@@ -855,9 +855,15 @@ final class DefaultFunctionsTest extends AbstractBaseTest {
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
     @MethodSource("getDateFuncsData")
     void dateFuncs(String exprStr, Object expected) {
-        Object actual = eval(exprStr);
-        Object expectedValue = expected instanceof Supplier ? ((Supplier<?>) expected).get() : expected;
-        assertThat(actual).isEqualTo(expectedValue);
+        if (expected instanceof Supplier) {
+            // the clock may move on to the next second or day during the evaluation
+            Object before = ((Supplier<?>) expected).get();
+            Object actual = eval(exprStr);
+            Object after = ((Supplier<?>) expected).get();
+            assertThat(actual).isIn(before, after);
+        } else {
+            assertThat(eval(exprStr)).isEqualTo(expected);
+        }
     }
 
     @ParameterizedTest(name = "[{index}] {0} --> {1}")
