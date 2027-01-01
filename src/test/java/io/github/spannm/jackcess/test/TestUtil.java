@@ -413,7 +413,7 @@ public final class TestUtil {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
-        getLogger().log(Level.INFO, "Created temp file {0}", tempFile);
+        getLogger().log(Level.FINE, "Created temp file {0}", tempFile);
         if (!keep) {
             tempFile.deleteOnExit();
         }
