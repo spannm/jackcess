@@ -351,6 +351,37 @@ final class TableUpdaterTest extends AbstractBaseTest {
     }
 
     /**
+     * Access swaps the numbers of the two new indexes, but accepts either order.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @FileFormatSource(exclude = "GENERIC_JET4")
+    void createRelationship_selfReferencingWithGaps_usesLowestFreeNumbers(FileFormat fileFormat) throws Exception {
+        File file = TestUtil.createTempFile(getShortTestMethodName(), fileFormat.getFileExtension(), false);
+        try (Database db = DatabaseBuilder.create(fileFormat, file)) {
+            Table t = newTable("Customers")
+                .addColumn(newColumn("id", DataType.LONG))
+                .addColumn(newColumn("a", DataType.LONG))
+                .addColumn(newColumn("b", DataType.LONG))
+                .addColumn(newColumn("c", DataType.LONG))
+                .addColumn(newColumn("d", DataType.LONG))
+                .addIndex(new FixedNumberIndexBuilder("pk", 0).withColumns("id").withPrimaryKey())
+                .addIndex(new FixedNumberIndexBuilder("byB", 2).withColumns("b"))
+                .addIndex(new FixedNumberIndexBuilder("byC", 4).withColumns("c"))
+                .addIndex(new FixedNumberIndexBuilder("byD", 6).withColumns("d"))
+                .toTable(db);
+            newRelationship(t, t).addColumns("id", "a").withReferentialIntegrity().toRelationship(db);
+        }
+        try (Database db = DatabaseBuilder.open(file)) {
+            Table t = db.getTable("Customers");
+            assertThat(getIndexNumbers(t))
+                .contains(entry("pk", 0), entry("byB", 2), entry("byC", 4), entry("byD", 6))
+                .hasSize(6)
+                .containsValues(1, 3);
+            assertForeignKeysReferToEachOther(t, 2);
+        }
+    }
+
+    /**
      * Creates a table with the index numbers 0, 2 and 3, as Access leaves them after dropping the second index.
      */
     private static Table createTableWithIndexNumberGap(Database db) throws IOException {
