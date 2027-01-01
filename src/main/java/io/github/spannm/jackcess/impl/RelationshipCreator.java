@@ -53,6 +53,8 @@ public class RelationshipCreator extends DBMutator {
     private List<ColumnImpl>    secondaryCols;
     private int                 flags;
     private String              name;
+    private int                 primaryIndexNumber;
+    private int                 secondaryIndexNumber;
 
     /**
      * Creates an instance for a single relationship in the given database.
@@ -126,6 +128,7 @@ public class RelationshipCreator extends DBMutator {
             RelationshipImpl newRel = getDatabase().writeRelationship(this);
 
             if (hasReferentialIntegrity()) {
+                initIndexNumbers();
                 addPrimaryIndex();
                 addSecondaryIndex();
             }
@@ -135,6 +138,16 @@ public class RelationshipCreator extends DBMutator {
         } finally {
             getPageChannel().finishWrite();
         }
+    }
+
+    /**
+     * Determines the numbers the new indexes will get, as each index refers to the other one by number.
+     */
+    private void initIndexNumbers() {
+        primaryIndexNumber = primaryTable.getUnusedIndexNumber(0);
+        // the primary index is added first, so in a self-referencing relationship its number is taken
+        boolean isSelfReferencing = primaryTable.getTableDefPageNumber() == secondaryTable.getTableDefPageNumber();
+        secondaryIndexNumber = secondaryTable.getUnusedIndexNumber(isSelfReferencing ? primaryIndexNumber + 1 : 0);
     }
 
     /**
@@ -169,15 +182,11 @@ public class RelationshipCreator extends DBMutator {
         if (isPrimary) {
             tableType = IndexImpl.FK_PRIMARY_TABLE_TYPE;
             otherTableNum = secondaryTable.getTableDefPageNumber();
-            // we create the primary index first, so the secondary index does not
-            // exist yet
-            otherIdxNum = secondaryTable.getLogicalIndexCount();
+            otherIdxNum = secondaryIndexNumber;
         } else {
             tableType = IndexImpl.FK_SECONDARY_TABLE_TYPE;
             otherTableNum = primaryTable.getTableDefPageNumber();
-            // at this point, we've already created the primary index, it's the last
-            // one on the primary table
-            otherIdxNum = primaryTable.getLogicalIndexCount() - 1;
+            otherIdxNum = primaryIndexNumber;
         }
         boolean cascadeUpdates = (flags & RelationshipImpl.CASCADE_UPDATES_FLAG) != 0;
         boolean cascadeDeletes = (flags & RelationshipImpl.CASCADE_DELETES_FLAG) != 0;

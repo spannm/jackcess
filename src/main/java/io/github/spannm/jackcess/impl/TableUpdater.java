@@ -229,8 +229,8 @@ public class TableUpdater extends TableMutator {
             validateAddIndex();
         }
 
-        // assign index number and do some assorted index bookkeeping
-        int indexNumber = table.getLogicalIndexCount();
+        // fill a gap left by a dropped index, like Access does
+        int indexNumber = table.getUnusedIndexNumber(0);
         this.index.setIndexNumber(indexNumber);
 
         // initialize backing index state

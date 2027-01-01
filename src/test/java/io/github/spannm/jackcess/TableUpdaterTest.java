@@ -25,11 +25,14 @@ import static io.github.spannm.jackcess.test.Basename.DEL_COL;
 import io.github.spannm.jackcess.Database.FileFormat;
 import io.github.spannm.jackcess.impl.ColumnImpl;
 import io.github.spannm.jackcess.impl.DatabaseImpl;
+import io.github.spannm.jackcess.impl.IndexImpl;
 import io.github.spannm.jackcess.impl.TableImpl;
 import io.github.spannm.jackcess.test.AbstractBaseTest;
 import io.github.spannm.jackcess.test.TestDb;
+import io.github.spannm.jackcess.test.TestUtil;
 import io.github.spannm.jackcess.test.source.FileFormatSource;
 import io.github.spannm.jackcess.test.source.TestDbSource;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 
 import java.io.File;
@@ -46,6 +49,11 @@ import java.util.Set;
 
 @SuppressWarnings({"checkstyle:MethodName", "PMD.LinguisticNaming"})
 final class TableUpdaterTest extends AbstractBaseTest {
+
+    /**
+     * Created by Access. The second of four indexes was dropped in both tables, which leaves the numbers 0, 2 and 3.
+     */
+    private static final File INDEX_NUMBER_GAP_DB = new File(DIR_TEST_DATA, "other/indexNumberGap.accdb");
 
     @ParameterizedTest(name = "[{index}] {0}")
     @FileFormatSource
@@ -266,6 +274,125 @@ final class TableUpdaterTest extends AbstractBaseTest {
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
+    @FileFormatSource(exclude = "GENERIC_JET4")
+    void addIndex_gapInIndexNumbers_usesFreeNumber(FileFormat fileFormat) throws Exception {
+        File file = TestUtil.createTempFile(getShortTestMethodName(), fileFormat.getFileExtension(), false);
+        try (Database db = DatabaseBuilder.create(fileFormat, file)) {
+            Table t = createTableWithIndexNumberGap(db);
+            new IndexBuilder("byA").withColumns("a").addToTable(t);
+            new IndexBuilder("byA2").withColumns("a").addToTable(t);
+            assertThat(getIndexNumbers(t)).containsExactly(entry("pk", 0), entry("byA", 1), entry("byB", 2), entry("byC", 3), entry("byA2", 4));
+        }
+        try (Database db = DatabaseBuilder.open(file)) {
+            assertThat(getIndexNumbers(db.getTable("Customers")))
+                .containsExactly(entry("pk", 0), entry("byA", 1), entry("byB", 2), entry("byC", 3), entry("byA2", 4));
+        }
+    }
+
+    /**
+     * Access gives the new index the number 1 in this database, too.
+     */
+    @Test
+    void addIndex_gapLeftByAccess_usesFreeNumber() throws Exception {
+        try (Database db = TestUtil.openCopy(FileFormat.V2007, INDEX_NUMBER_GAP_DB)) {
+            Table t = db.getTable("Customers");
+            assertThat(getIndexNumbers(t)).containsExactly(entry("pk", 0), entry("byB", 2), entry("byC", 3));
+            new IndexBuilder("ByAge").withColumns("Age").addToTable(t);
+            assertThat(getIndexNumbers(t)).containsExactly(entry("pk", 0), entry("ByAge", 1), entry("byB", 2), entry("byC", 3));
+        }
+    }
+
+    /**
+     * Access gives both indexes of the relationship the number 1 in this database, too.
+     */
+    @Test
+    void createRelationship_gapLeftByAccess_indexesReferToEachOther() throws Exception {
+        try (Database db = TestUtil.openCopy(FileFormat.V2007, INDEX_NUMBER_GAP_DB)) {
+            Table customers = db.getTable("Customers");
+            Table orders = db.getTable("Orders");
+            newRelationship(customers, orders).addColumns("ID", "Buyer").withReferentialIntegrity().withName("fkBuyer").toRelationship(db);
+            assertThat(getIndexNumbers(customers).values()).containsExactly(0, 1, 2, 3);
+            assertThat(getIndexNumbers(orders)).containsExactly(entry("pk", 0), entry("fkBuyer", 1), entry("byY", 2), entry("byZ", 3));
+            assertForeignKeysReferToEachOther(customers, 1);
+            assertForeignKeysReferToEachOther(orders, 1);
+        }
+    }
+
+    /**
+     * Both indexes of a relationship refer to each other by number, so the gap must be considered on either side.
+     */
+    @ParameterizedTest(name = "[{index}] {0}")
+    @FileFormatSource(exclude = "GENERIC_JET4")
+    void createRelationship_gapInIndexNumbers_indexesReferToEachOther(FileFormat fileFormat) throws Exception {
+        File file = TestUtil.createTempFile(getShortTestMethodName(), fileFormat.getFileExtension(), false);
+        try (Database db = DatabaseBuilder.create(fileFormat, file)) {
+            Table customers = createTableWithIndexNumberGap(db);
+            Table orders = newTable("Orders").addColumn(newColumn("id", DataType.LONG)).addColumn(newColumn("buyer", DataType.LONG)).withPrimaryKey("id").toTable(db);
+            newRelationship(customers, orders).addColumns("id", "buyer").withReferentialIntegrity().toRelationship(db);
+            newRelationship(orders, customers).addColumns("id", "a").withReferentialIntegrity().toRelationship(db);
+        }
+        try (Database db = DatabaseBuilder.open(file)) {
+            assertForeignKeysReferToEachOther(db.getTable("Customers"), 2);
+            assertForeignKeysReferToEachOther(db.getTable("Orders"), 2);
+        }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @FileFormatSource(exclude = "GENERIC_JET4")
+    void createRelationship_selfReferencing_indexesReferToEachOther(FileFormat fileFormat) throws Exception {
+        File file = TestUtil.createTempFile(getShortTestMethodName(), fileFormat.getFileExtension(), false);
+        try (Database db = DatabaseBuilder.create(fileFormat, file)) {
+            Table t = newTable("Customers").addColumn(newColumn("id", DataType.LONG)).addColumn(newColumn("a", DataType.LONG)).withPrimaryKey("id").toTable(db);
+            newRelationship(t, t).addColumns("id", "a").withReferentialIntegrity().toRelationship(db);
+        }
+        try (Database db = DatabaseBuilder.open(file)) {
+            assertForeignKeysReferToEachOther(db.getTable("Customers"), 2);
+        }
+    }
+
+    /**
+     * Creates a table with the index numbers 0, 2 and 3, as Access leaves them after dropping the second index.
+     */
+    private static Table createTableWithIndexNumberGap(Database db) throws IOException {
+        return newTable("Customers")
+            .addColumn(newColumn("id", DataType.LONG))
+            .addColumn(newColumn("a", DataType.LONG))
+            .addColumn(newColumn("b", DataType.LONG))
+            .addColumn(newColumn("c", DataType.LONG))
+            .addIndex(new FixedNumberIndexBuilder("pk", 0).withColumns("id").withPrimaryKey())
+            .addIndex(new FixedNumberIndexBuilder("byB", 2).withColumns("b"))
+            .addIndex(new FixedNumberIndexBuilder("byC", 3).withColumns("c"))
+            .toTable(db);
+    }
+
+    /**
+     * Returns the index numbers by index name, in the order of the table's indexes.
+     */
+    private static Map<String, Integer> getIndexNumbers(Table t) {
+        Map<String, Integer> numbers = new LinkedHashMap<>();
+        for (Index idx : t.getIndexes()) {
+            numbers.put(idx.getName(), ((IndexImpl) idx).getIndexNumber());
+        }
+        return numbers;
+    }
+
+    /**
+     * Asserts that index numbers are distinct and every foreign key index leads to its counterpart and back.
+     */
+    private static void assertForeignKeysReferToEachOther(Table t, int expectedCount) throws IOException {
+        assertThat(getIndexNumbers(t).values()).doesNotHaveDuplicates();
+        int count = 0;
+        for (Index idx : t.getIndexes()) {
+            if (((IndexImpl) idx).getReference() != null) {
+                assertThat(idx.getReferencedIndex()).isNotSameAs(idx);
+                assertThat(idx.getReferencedIndex().getReferencedIndex()).isSameAs(idx);
+                count++;
+            }
+        }
+        assertThat(count).isEqualTo(expectedCount);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
     @FileFormatSource
     void updateLargeTableDef(FileFormat fileFormat) throws Exception {
         try (Database db = createDbMem(fileFormat)) {
@@ -414,5 +541,22 @@ final class TableUpdaterTest extends AbstractBaseTest {
         Field f = ColumnImpl.class.getDeclaredField(fieldName);
         f.setAccessible(true);
         f.setInt(t.getColumn(colName), value);
+    }
+
+    /**
+     * Index builder which keeps its index number when the table is created.
+     */
+    private static final class FixedNumberIndexBuilder extends IndexBuilder {
+        private final int fixedNumber;
+
+        private FixedNumberIndexBuilder(String name, int fixedNumber) {
+            super(name);
+            this.fixedNumber = fixedNumber;
+        }
+
+        @Override
+        public int getIndexNumber() {
+            return fixedNumber;
+        }
     }
 }
