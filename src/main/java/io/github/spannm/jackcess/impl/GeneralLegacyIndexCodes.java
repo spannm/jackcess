@@ -526,6 +526,10 @@ public class GeneralLegacyIndexCodes {
     GeneralLegacyIndexCodes() {
     }
 
+    /**
+     * Returns the number of weight positions the given character occupies in an index entry, which is greater than 1 for
+     * characters that sort as several letters (e.g. {@code ß} as {@code ss}).
+     */
     int getWeightCount(char c) {
         return Codes.WEIGHTS[c];
     }
