@@ -49,6 +49,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -563,6 +564,25 @@ public class TableImpl implements Table, PropertyMaps.Owner {
      */
     int getIndexCount() {
         return indexCount;
+    }
+
+    /**
+     * Returns the smallest index number which is not used by any index of this table. Access leaves gaps in the numbers
+     * when an index is dropped and fills them again, so the number of indexes is not necessarily free.
+     *
+     * @param minNumber smallest number to consider
+     * @return smallest unused index number, at least {@code minNumber}
+     */
+    int getUnusedIndexNumber(int minNumber) {
+        Set<Integer> usedNumbers = new HashSet<>();
+        for (IndexImpl index : indexes) {
+            usedNumbers.add(index.getIndexNumber());
+        }
+        int number = minNumber;
+        while (usedNumbers.contains(number)) {
+            number++;
+        }
+        return number;
     }
 
     /**
@@ -1464,6 +1484,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         // the definition is on disk, now update this instance
         ++logicalIndexCount;
         indexes.add(newIdx);
+        // same order as after reading the table, the new index may have filled a gap in the numbers
+        Collections.sort(indexes);
 
         completeTableMutation(tableBuffer);
 
