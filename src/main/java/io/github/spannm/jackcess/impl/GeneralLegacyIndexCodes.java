@@ -60,17 +60,18 @@ import java.util.Map;
  * {@link DatabaseImpl#RESOURCE_PATH}.
  *
  * <h2>Relevance for non-General sort orders</h2>
- * Any sort order other than the three General variants (LCID 1033) currently lacks a corresponding
+ * The Russian sort order (LCID 1049) uses the same codes. The Turkish (LCID 1055) and Ukrainian (LCID 1058)
+ * ones differ in a few letters, see {@link LocalizedIndexCodes}. Any other sort order lacks an
  * implementation in Jackcess.  Attempting to write an index on a text column with, for example,
- * Turkish sort order (LCID 1055) will cause {@link IndexData#setUnsupportedReason} to be called and
- * the index to become read-only.  Adding support for a new locale requires reverse-engineering the
- * MS Access byte tables for that locale and providing a new {@code *IndexCodes} class plus a
- * corresponding {@link IndexData.ColumnDescriptor} subclass — <em>not</em> using
+ * Icelandic sort order (LCID 1039) will cause {@link IndexData#setUnsupportedReason} to be called and
+ * the index to become read-only.  Adding support for a new locale requires reading the codes from
+ * indexes written by MS Access — <em>not</em> using
  * {@link java.text.Collator#getCollationKey}, whose byte format is JVM-internal and incompatible with
  * the MS Access format.
  *
  * @see GeneralIndexCodes
  * @see General97IndexCodes
+ * @see LocalizedIndexCodes
  * @see IndexData#newColumnDescriptor
  */
 @SuppressWarnings("PMD.FieldDeclarationsShouldBeAtStartOfClass")

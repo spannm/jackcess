@@ -1151,10 +1151,10 @@ public class DatabaseImpl implements Database, DateTimeContext {
      * <ol>
      *   <li>Loads {@code MSysObjects} from its well-known page number.</li>
      *   <li>Attempts to create an index-backed cursor on the {@code (ParentId, Name)} compound index for fast
-     *       object lookup. If the index is absent or unsupported (e.g. because the database uses a non-General
-     *       sort order such as Turkish / LCID 1055 and the index is therefore marked read-only by
-     *       {@link IndexData#setUnsupportedReason}), it falls back to a full table scan via
-     *       {@link FallbackTableFinder}.</li>
+     *       object lookup. It falls back to a full table scan via {@link FallbackTableFinder} if the index is absent,
+     *       unsupported (e.g. Icelandic sort order / LCID 1039, see {@link IndexData#setUnsupportedReason}) or if it may
+     *       contain wrong codes written by earlier Jackcess versions (e.g. Turkish sort order / LCID 1055, see
+     *       {@link IndexData#canContainLegacyCodes}).</li>
      *   <li>Resolves {@link #mtableParentId} – the catalog row ID of the virtual "Tables" container object.
      *       This ID is used by all subsequent table lookups and must not be {@code null}.</li>
      * </ol>
@@ -1170,19 +1170,19 @@ public class DatabaseImpl implements Database, DateTimeContext {
 
         boolean forceScan = ignoreSystemCatalogIndex;
         if (!forceScan) {
-            // Proactively check whether the (ParentId, Name) compound index on MSysObjects is
-            // read-only due to an unsupported collating sort order (e.g. Turkish / LCID 1055).
-            // If so, skip the index cursor and fall back to a table scan immediately, avoiding
-            // a misleading IllegalArgumentException at cursor-creation time
+            // Proactively check whether the (ParentId, Name) compound index on MSysObjects can be used for
+            // lookups. With an unsupported sort order, creating the cursor would fail with a misleading
+            // IllegalArgumentException. In Turkish and Ukrainian databases, names written by earlier Jackcess
+            // versions might not be found. In both cases use a table scan
             for (IndexImpl idx : msystemCatalog.getIndexes()) {
                 List<ColumnDescriptor> cols = idx.getColumns();
                 if (cols.size() == 2
                     && CAT_COL_PARENT_ID.equals(cols.get(0).getName())
                     && CAT_COL_NAME.equals(cols.get(1).getName())
-                    && !idx.getIndexData().isValid()) {
+                    && (!idx.getIndexData().isValid() || idx.getIndexData().canContainLegacyCodes())) {
                     forceScan = true;
-                    LOGGER.log(Level.FINE, () -> withErrorContext(
-                        "System catalog index unsupported (" + idx.getIndexData().getUnsupportedReason() + "), forcing table scan"));
+                    String reason = Optional.ofNullable(idx.getIndexData().getUnsupportedReason()).orElse("may contain codes of another sort order");
+                    LOGGER.log(Level.FINE, () -> withErrorContext(String.format("System catalog index not usable for lookups (%s), forcing table scan", reason)));
                     break;
                 }
             }

@@ -51,6 +51,7 @@ import io.github.spannm.jackcess.test.source.TestDbReadOnlySource;
 import io.github.spannm.jackcess.test.source.TestDbSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -74,7 +75,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("deprecation")
+@SuppressWarnings({"deprecation", "checkstyle:MethodName", "PMD.LinguisticNaming"})
 final class DatabaseTest extends AbstractBaseTest {
 
     private static Map<String, Object> mapOf(Object... kv) {
@@ -1003,6 +1004,46 @@ final class DatabaseTest extends AbstractBaseTest {
             assertThat(added).isNotNull();
         } finally {
             System.clearProperty(Database.WRITE_BROKEN_INDEX_PROPERTY);
+        }
+    }
+
+    /**
+     * Created by Access with the Turkish sort order (LCID 1055), where the letters I, \u0130, i and \u0131 have other
+     * index codes than in the General sort order.
+     */
+    private static final File TURKISH_SORT_ORDER_DB = new File(DIR_TEST_DATA, "other/turkishSortOrder.accdb");
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"Invoices", "\u0130ller", "items", "\u0131lgaz", "Orders", "ORDERS"})
+    void getTable_turkishSortOrder_findsTable(String tableName) throws Exception {
+        try (Database db = openCopy(FileFormat.V2007, TURKISH_SORT_ORDER_DB)) {
+            Table t = db.getTable(tableName);
+            assertThat(t).isNotNull();
+            assertThat(t.getName()).isEqualToIgnoringCase(tableName);
+            assertThat(db.getTableMetaData(tableName)).isNotNull();
+            verifyFinderType(db, "FallbackTableFinder");
+        }
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"Izmir", "\u0130zmir", "Hatay", "Jena"})
+    void findFirstRowByEntry_turkishSortOrder_findsRow(String city) throws Exception {
+        try (Database db = openCopy(FileFormat.V2007, TURKISH_SORT_ORDER_DB)) {
+            IndexCursor cursor = CursorBuilder.createCursor(db.getTable("Invoices").getIndex("byCity"));
+            assertThat(cursor.findFirstRowByEntry(city)).isTrue();
+        }
+    }
+
+    @Test
+    void addTable_turkishSortOrder_findsNewAndExistingTable() throws Exception {
+        try (Database db = openCopy(FileFormat.V2007, TURKISH_SORT_ORDER_DB)) {
+            DatabaseBuilder.newTable("Images").addColumn(DatabaseBuilder.newColumn("Title", DataType.TEXT)).toTable(db).addRow("I");
+            db.flush();
+            try (Database reopened = DatabaseBuilder.open(db.getFile())) {
+                assertThat(reopened.getTableNames()).contains("Images", "Invoices");
+                assertThat(reopened.getTable("Images").getRowCount()).isEqualTo(1);
+                assertThat(reopened.getTable("Invoices").getRowCount()).isEqualTo(6);
+            }
         }
     }
 

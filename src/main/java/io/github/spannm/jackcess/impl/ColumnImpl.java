@@ -193,9 +193,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     /**
      * Sort order used by MS Access databases configured with the Russian/Cyrillic collation (LCID 1049, version 0).
      * <p>
-     * Index entries for this sort order are encoded by {@code IndexData.RussianTextColumnDescriptor}, which
-     * currently delegates to {@link GeneralLegacyIndexCodes} as a structurally compatible interim solution
-     * until the proprietary Russian byte tables are reverse-engineered.
+     * Index entries for this order are the same as in {@link #GENERAL_LEGACY_SORT_ORDER}.
      *
      * @see IndexData
      */
@@ -204,9 +202,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     /**
      * Sort order used by MS Access databases configured with the Turkish collation (LCID 1055, version 0).
      * <p>
-     * Index entries for this sort order are encoded by {@code IndexData.TurkishTextColumnDescriptor}, which
-     * currently delegates to {@link GeneralLegacyIndexCodes} as a structurally compatible interim solution
-     * until the proprietary Turkish byte tables are reverse-engineered.
+     * Index entries for this order are encoded by {@link LocalizedIndexCodes}.
      *
      * @see IndexData
      */
@@ -215,9 +211,7 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
     /**
      * Sort order used by MS Access databases configured with the Ukrainian/Cyrillic collation (LCID 1058, version 0).
      * <p>
-     * Index entries for this sort order are encoded by {@code IndexData.UkrainianTextColumnDescriptor}, which
-     * currently delegates to {@link GeneralLegacyIndexCodes} as a structurally compatible interim solution
-     * until the proprietary Ukrainian byte tables are reverse-engineered.
+     * Index entries for this order are encoded by {@link LocalizedIndexCodes}.
      *
      * @see IndexData
      */
@@ -2502,21 +2496,18 @@ public class ColumnImpl implements Column, Comparable<ColumnImpl>, DateTimeConte
      *       version is used.</li>
      * </ul>
      * <p>
-     * The three sort orders that Jackcess can fully encode for text indexes are:
+     * The sort orders that Jackcess can fully encode for text indexes are:
      * <table border="1">
      *   <caption>Known Sort Order Constants</caption>
      *   <tr><th>Constant</th><th>LCID (value)</th><th>version</th><th>Access releases</th></tr>
      *   <tr><td>{@link #GENERAL_97_SORT_ORDER}</td><td>1033</td><td>−1</td><td>Access 97</td></tr>
      *   <tr><td>{@link #GENERAL_LEGACY_SORT_ORDER}</td><td>1033</td><td>0</td><td>Access 2000–2007</td></tr>
      *   <tr><td>{@link #GENERAL_SORT_ORDER}</td><td>1033</td><td>1</td><td>Access 2010+</td></tr>
-     *   <tr><td>{@link #RUSSIAN_SORT_ORDER}</td><td>1049</td><td>0</td><td>Russian (interim)</td></tr>
-     *   <tr><td>{@link #TURKISH_SORT_ORDER}</td><td>1055</td><td>0</td><td>Turkish (interim)</td></tr>
-     *   <tr><td>{@link #UKRAINIAN_SORT_ORDER}</td><td>1058</td><td>0</td><td>Ukrainian (interim)</td></tr>
+     *   <tr><td>{@link #RUSSIAN_SORT_ORDER}</td><td>1049</td><td>0</td><td>Russian</td></tr>
+     *   <tr><td>{@link #TURKISH_SORT_ORDER}</td><td>1055</td><td>0</td><td>Turkish</td></tr>
+     *   <tr><td>{@link #UKRAINIAN_SORT_ORDER}</td><td>1058</td><td>0</td><td>Ukrainian</td></tr>
      * </table>
-     * For the Russian, Turkish, and Ukrainian sort orders, the backing {@link IndexData} encodes text using a
-     * structurally compatible but semantically approximate format (via GeneralLegacyIndexCodes) until the
-     * proprietary byte tables are reverse-engineered; see {@link IndexData#setUnsupportedReason} and the
-     * respective descriptor Javadoc. Any other (unrecognized) {@code SortOrder} causes the backing
+     * Any other (unrecognized) {@code SortOrder} causes the backing
      * {@link IndexData} to become read-only for write operations; see {@link IndexData#setUnsupportedReason}.
      * <p>
      * Sort orders are read via {@link ColumnImpl#readSortOrder} and written via
