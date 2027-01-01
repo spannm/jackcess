@@ -112,6 +112,36 @@ final class IndexCodesTest extends AbstractBaseTest {
     }
 
     /**
+     * Tests the sort orders which differ from General Legacy in a few letters or, like Russian, not at all. The expected keys were read from indexes built
+     * by Access.
+     */
+    @ParameterizedTest(name = "[{index}] {0} {1}")
+    @CsvSource({
+        "1055, Ii, 7f5806590100",
+        "1055, ıİ, 7f5806590100",
+        "1055, I', 7f580601010101800b068000",
+        "1055, ö-, 7f650201010101800b068200",
+        "1055, Ğü, 7f560270030100",
+        "1055, şç, 7f6c074e030100",
+        "1055, ьі, 7f7959793c0100",
+        "1058, ьі, 7f795d793c0100",
+        "1058, Ь-, 7f795d01010101800b068200",
+        "1058, ıİ, 7f595901031000",
+        "1049, ьі, 7f7959793c0100",
+        "1049, ёъ, 7f79367957011300",
+        "1049, şç, 7f6b4d011c1c00"
+    })
+    void writeValue_localizedSortOrder_matchesAccess(short lcid, String value, String expected) throws Exception {
+        try (Database db = createDbMem(FileFormat.V2007, true)) {
+            ColumnBuilder column = new ColumnBuilder("data", DataType.TEXT);
+            column.setTextSortOrder(new ColumnImpl.SortOrder(lcid, 0));
+            Table t = new TableBuilder("test").addColumn(column).addIndex(new IndexBuilder("dataidx").withColumns("data")).toTable(db);
+            IndexImpl idx = (IndexImpl) t.getIndex("dataidx");
+            assertIndexKey(expected, idx.getIndexData().getColumns().get(0), value);
+        }
+    }
+
+    /**
      * Tests the "international ext" characters, whose codes end with a suffix whose length grows with the number of characters which took that path. The
      * expected keys were read back out of the index pages Access built for U+3041 (crazy flag set) and U+3042 (crazy flag clear).
      */

@@ -68,7 +68,7 @@ import java.util.logging.Logger;
  *       Any other sort order causes the index to be marked <em>read-only</em> via {@link #setUnsupportedReason}; write operations
  *       will throw {@link UnsupportedOperationException}. This is the root cause of
  *       <a href="https://github.com/spannm/ucanaccess/issues/35">UCanAccess issue #35</a> for databases with unsupported collations
- *       (e.g. Russian LCID 1049, Turkish LCID 1055, Ukrainian LCID 1058).
+ *       (e.g. Icelandic LCID 1039).
  *   </li>
  * </ul>
  *
@@ -242,6 +242,8 @@ public final class IndexData {
     private IndexStatus                  status       = IndexStatus.VALID;
     /** if non-null, the reason why this index has a non-{@link IndexStatus#VALID} status */
     private String                       unsupportedReason;
+    /** whether earlier Jackcess versions wrote text entries with codes which differ from those of Access */
+    private boolean                      mayContainLegacyCodes;
     /** Cache which manages the index pages */
     private final IndexPageCache         pageCache;
 
@@ -410,7 +412,7 @@ public final class IndexData {
      * <p>
      * Current cases that trigger this method:
      * <ul>
-     *   <li>A text column with an unrecognised collating sort order (e.g. Turkish / LCID 1055) – see
+     *   <li>A text column with an unrecognised collating sort order (e.g. Icelandic / LCID 1039) – see
      *       {@link #newColumnDescriptor} and {@link ColumnImpl.SortOrder}.</li>
      *   <li>A column whose data type has no supported index encoding (e.g. OLE, ATTACHMENT).</li>
      * </ul>
@@ -452,6 +454,14 @@ public final class IndexData {
      */
     boolean isValid() {
         return status == IndexStatus.VALID;
+    }
+
+    /**
+     * Returns {@code true} if a text column of this index has a sort order for which Jackcess 5.1.3 to 5.3.0 wrote
+     * General Legacy codes. Looking up an entry written by these versions may miss it.
+     */
+    boolean canContainLegacyCodes() {
+        return mayContainLegacyCodes;
     }
 
     /**
@@ -1517,11 +1527,11 @@ public final class IndexData {
      *   <tr><td>{@link ColumnImpl#GENERAL_97_SORT_ORDER}</td><td>1033</td><td>-1</td>
      *       <td>{@link Gen97TextColumnDescriptor}</td><td>Access 97</td></tr>
      *   <tr><td>{@link ColumnImpl#RUSSIAN_SORT_ORDER}</td><td>1049</td><td>0</td>
-     *       <td>{@link RussianTextColumnDescriptor}</td><td>any (Russian/Cyrillic collation)</td></tr>
+     *       <td>{@link GenLegTextColumnDescriptor}</td><td>any (Russian/Cyrillic collation)</td></tr>
      *   <tr><td>{@link ColumnImpl#TURKISH_SORT_ORDER}</td><td>1055</td><td>0</td>
-     *       <td>{@link TurkishTextColumnDescriptor}</td><td>any (Turkish collation)</td></tr>
+     *       <td>{@link LocalizedTextColumnDescriptor}</td><td>any (Turkish collation)</td></tr>
      *   <tr><td>{@link ColumnImpl#UKRAINIAN_SORT_ORDER}</td><td>1058</td><td>0</td>
-     *       <td>{@link UkrainianTextColumnDescriptor}</td><td>any (Ukrainian/Cyrillic collation)</td></tr>
+     *       <td>{@link LocalizedTextColumnDescriptor}</td><td>any (Ukrainian/Cyrillic collation)</td></tr>
      *   <tr><td>any other (e.g. Arabic 1025, Greek 1032)</td><td>–</td><td>–</td>
      *       <td>{@link ReadOnlyColumnDescriptor}</td><td>index write-disabled</td></tr>
      * </table>
@@ -1530,11 +1540,12 @@ public final class IndexData {
      * {@link ReadOnlyColumnDescriptor} is returned; the index becomes read-only for the lifetime of this
      * {@code IndexData} instance.
      * <p>
-     * To add support for a new sort order (e.g. Turkish / LCID 1055):
+     * To add support for a new sort order (e.g. Icelandic / LCID 1039):
      * <ol>
-     *   <li>Add a public constant to {@link ColumnImpl} (e.g. {@code TURKISH_SORT_ORDER}).</li>
-     *   <li>Implement a new {@link ColumnDescriptor} subclass that encodes text values using MS Access's
-     *       proprietary byte format for that locale (see {@link GeneralLegacyIndexCodes} as a reference).</li>
+     *   <li>Add a public constant to {@link ColumnImpl} (e.g. {@code ICELANDIC_SORT_ORDER}).</li>
+     *   <li>Compare the index entries Access writes for that locale with those of {@link GeneralLegacyIndexCodes}. If
+     *       only some letters differ, add an instance to {@link LocalizedIndexCodes}, otherwise implement a new
+     *       {@link ColumnDescriptor} subclass.</li>
      *   <li>Add a corresponding {@code else if} branch in this method.</li>
      * </ol>
      *
@@ -1549,16 +1560,17 @@ public final class IndexData {
                 ColumnImpl.SortOrder sortOrder = col.getTextSortOrder();
                 if (ColumnImpl.GENERAL_SORT_ORDER.equals(sortOrder)) {
                     return new GenTextColumnDescriptor(col, flags);
-                } else if (ColumnImpl.GENERAL_LEGACY_SORT_ORDER.equals(sortOrder)) {
+                } else if (ColumnImpl.GENERAL_LEGACY_SORT_ORDER.equals(sortOrder) || ColumnImpl.RUSSIAN_SORT_ORDER.equals(sortOrder)) {
+                    // Access uses the same codes for both
                     return new GenLegTextColumnDescriptor(col, flags);
                 } else if (ColumnImpl.GENERAL_97_SORT_ORDER.equals(sortOrder)) {
                     return new Gen97TextColumnDescriptor(col, flags);
-                } else if (ColumnImpl.RUSSIAN_SORT_ORDER.equals(sortOrder)) {
-                    return new RussianTextColumnDescriptor(col, flags);
                 } else if (ColumnImpl.TURKISH_SORT_ORDER.equals(sortOrder)) {
-                    return new TurkishTextColumnDescriptor(col, flags);
+                    mayContainLegacyCodes = true;
+                    return new LocalizedTextColumnDescriptor(col, flags, LocalizedIndexCodes.TURKISH_INSTANCE);
                 } else if (ColumnImpl.UKRAINIAN_SORT_ORDER.equals(sortOrder)) {
-                    return new UkrainianTextColumnDescriptor(col, flags);
+                    mayContainLegacyCodes = true;
+                    return new LocalizedTextColumnDescriptor(col, flags, LocalizedIndexCodes.UKRAINIAN_INSTANCE);
                 }
                 // unsupported sort order
                 if (col.getTable().getDatabase().isWriteBrokenIndex()) {
@@ -1954,133 +1966,21 @@ public final class IndexData {
     }
 
     /**
-     * {@link ColumnDescriptor} for text columns using the Turkish sort order (LCID 1055, version 0).
-     * <p>
-     * <strong>Implementation note – structural compatibility over semantic accuracy:</strong><br>
-     * MS Access stores index entries in a proprietary, order-preserving byte format that is specific to each
-     * collation. The exact byte tables for the Turkish collation have not yet been reverse-engineered.
-     * Using a standard JVM {@link java.text.Collator} key ({@code CollationKey.toByteArray()}) is
-     * <em>not</em> an option: the ICU/CLDR sort-key format is fundamentally different from the MS Access
-     * format, and index pages written with JVM keys would be unreadable by MS Access (corrupted index).
-     * <p>
-     * As a pragmatic interim solution this descriptor delegates to
-     * {@link GeneralLegacyIndexCodes#GEN_LEG_INSTANCE}, which produces structurally valid MS Access index
-     * bytes. The trade-off:
-     * <ul>
-     *   <li><b>Pro:</b> index pages are structurally correct and can be read by MS Access without errors.
-     *       A subsequent "Compact &amp; Repair" in MS Access will rebuild the index with proper Turkish
-     *       collation weights.</li>
-     *   <li><b>Con:</b> Turkish-specific collation rules (e.g. the dotted/dotless-i distinction:
-     *       {@code i} / {@code ı}, {@code İ} / {@code I}) are not honoured in the written index.
-     *       Index-based ORDER BY and range queries on Turkish text may therefore return results in
-     *       General-Legacy rather than Turkish order.</li>
-     * </ul>
-     * <p>
-     * Once the Turkish byte tables are available, this class should be replaced by a dedicated
-     * {@code TurkishIndexCodes} implementation that encodes entries with full Turkish collation semantics,
-     * analogous to {@link GeneralLegacyIndexCodes} for the General sort order.
+     * {@link ColumnDescriptor} for text columns using a sort order which differs from General Legacy in a few letters.
      *
-     * @see ColumnImpl#TURKISH_SORT_ORDER
-     * @see GeneralLegacyIndexCodes
-     * @see <a href="https://github.com/spannm/ucanaccess/issues/35">UCanAccess issue #35</a>
+     * @see LocalizedIndexCodes
      */
-    private static final class TurkishTextColumnDescriptor extends ColumnDescriptor {
-        private TurkishTextColumnDescriptor(ColumnImpl column, byte flags) {
+    private static final class LocalizedTextColumnDescriptor extends ColumnDescriptor {
+        private final LocalizedIndexCodes indexCodes;
+
+        private LocalizedTextColumnDescriptor(ColumnImpl column, byte flags, LocalizedIndexCodes codes) {
             super(column, flags);
+            indexCodes = codes;
         }
 
         @Override
         protected void writeNonNullValue(Object value, ByteStream bout) throws IOException {
-            // Delegate to General-Legacy encoding to produce structurally valid MS Access index bytes.
-            // Turkish-specific collation weights (dotted/dotless-i etc.) are not yet supported.
-            // See class-level Javadoc for details and the path to a full implementation.
-            GeneralLegacyIndexCodes.GEN_LEG_INSTANCE.writeNonNullIndexTextValue(value, bout, isAscending());
-        }
-    }
-
-    /**
-     * {@link ColumnDescriptor} for text columns using the Russian/Cyrillic sort order (LCID 1049, version 0).
-     * <p>
-     * <strong>Implementation note – structural compatibility over semantic accuracy:</strong><br>
-     * MS Access stores index entries in a proprietary, order-preserving byte format that is specific to each
-     * collation. The exact byte tables for the Russian collation have not yet been reverse-engineered.
-     * Using a standard JVM {@link java.text.Collator} key ({@code CollationKey.toByteArray()}) is
-     * <em>not</em> an option: the ICU/CLDR sort-key format is fundamentally different from the MS Access
-     * format, and index pages written with JVM keys would be unreadable by MS Access (corrupted index).
-     * <p>
-     * As a pragmatic interim solution this descriptor delegates to
-     * {@link GeneralLegacyIndexCodes#GEN_LEG_INSTANCE}, which produces structurally valid MS Access index
-     * bytes. The trade-off:
-     * <ul>
-     *   <li><b>Pro:</b> index pages are structurally correct and can be read by MS Access without errors.
-     *       A subsequent "Compact &amp; Repair" in MS Access will rebuild the index with proper Russian
-     *       collation weights.</li>
-     *   <li><b>Con:</b> Russian/Cyrillic-specific collation rules are not honoured in the written index.
-     *       Index-based ORDER BY and range queries on Russian text may therefore return results in
-     *       General-Legacy rather than Russian order.</li>
-     * </ul>
-     * <p>
-     * Once the Russian byte tables are available, this class should be replaced by a dedicated
-     * {@code RussianIndexCodes} implementation that encodes entries with full Russian collation semantics,
-     * analogous to {@link GeneralLegacyIndexCodes} for the General sort order.
-     *
-     * @see ColumnImpl#RUSSIAN_SORT_ORDER
-     * @see GeneralLegacyIndexCodes
-     */
-    private static final class RussianTextColumnDescriptor extends ColumnDescriptor {
-        private RussianTextColumnDescriptor(ColumnImpl column, byte flags) {
-            super(column, flags);
-        }
-
-        @Override
-        protected void writeNonNullValue(Object value, ByteStream bout) throws IOException {
-            // Delegate to General-Legacy encoding to produce structurally valid MS Access index bytes.
-            // Russian/Cyrillic-specific collation weights are not yet supported.
-            // See class-level Javadoc for details and the path to a full implementation.
-            GeneralLegacyIndexCodes.GEN_LEG_INSTANCE.writeNonNullIndexTextValue(value, bout, isAscending());
-        }
-    }
-
-    /**
-     * {@link ColumnDescriptor} for text columns using the Ukrainian/Cyrillic sort order (LCID 1058, version 0).
-     * <p>
-     * <strong>Implementation note – structural compatibility over semantic accuracy:</strong><br>
-     * MS Access stores index entries in a proprietary, order-preserving byte format that is specific to each
-     * collation. The exact byte tables for the Ukrainian collation have not yet been reverse-engineered.
-     * Using a standard JVM {@link java.text.Collator} key ({@code CollationKey.toByteArray()}) is
-     * <em>not</em> an option: the ICU/CLDR sort-key format is fundamentally different from the MS Access
-     * format, and index pages written with JVM keys would be unreadable by MS Access (corrupted index).
-     * <p>
-     * As a pragmatic interim solution this descriptor delegates to
-     * {@link GeneralLegacyIndexCodes#GEN_LEG_INSTANCE}, which produces structurally valid MS Access index
-     * bytes. The trade-off:
-     * <ul>
-     *   <li><b>Pro:</b> index pages are structurally correct and can be read by MS Access without errors.
-     *       A subsequent "Compact &amp; Repair" in MS Access will rebuild the index with proper Ukrainian
-     *       collation weights.</li>
-     *   <li><b>Con:</b> Ukrainian/Cyrillic-specific collation rules are not honoured in the written index.
-     *       Index-based ORDER BY and range queries on Ukrainian text may therefore return results in
-     *       General-Legacy rather than Ukrainian order.</li>
-     * </ul>
-     * <p>
-     * Once the Ukrainian byte tables are available, this class should be replaced by a dedicated
-     * {@code UkrainianIndexCodes} implementation that encodes entries with full Ukrainian collation semantics,
-     * analogous to {@link GeneralLegacyIndexCodes} for the General sort order.
-     *
-     * @see ColumnImpl#UKRAINIAN_SORT_ORDER
-     * @see GeneralLegacyIndexCodes
-     */
-    private static final class UkrainianTextColumnDescriptor extends ColumnDescriptor {
-        private UkrainianTextColumnDescriptor(ColumnImpl column, byte flags) {
-            super(column, flags);
-        }
-
-        @Override
-        protected void writeNonNullValue(Object value, ByteStream bout) throws IOException {
-            // Delegate to General-Legacy encoding to produce structurally valid MS Access index bytes.
-            // Ukrainian/Cyrillic-specific collation weights are not yet supported.
-            // See class-level Javadoc for details and the path to a full implementation.
-            GeneralLegacyIndexCodes.GEN_LEG_INSTANCE.writeNonNullIndexTextValue(value, bout, isAscending());
+            indexCodes.writeNonNullIndexTextValue(value, bout, isAscending());
         }
     }
 
@@ -2152,7 +2052,7 @@ public final class IndexData {
      * Sentinel {@link ColumnDescriptor} used when Jackcess cannot encode values for a particular column in an index.
      * <p>
      * An instance of this class is installed by {@link #newColumnDescriptor} whenever a TEXT/MEMO column has an
-     * unrecognised collating sort order (e.g. Turkish / LCID 1055) or when a data type has no supported index
+     * unrecognised collating sort order (e.g. Icelandic / LCID 1039) or when a data type has no supported index
      * encoding.  Reading the index continues to work normally; any attempt to <em>write</em> throws
      * {@link UnsupportedOperationException}.
      * <p>
