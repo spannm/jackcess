@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Helper class used to maintain state during relationship creation.
+ * Creates a relationship between two tables and keeps the state needed while doing so.
  */
 public class RelationshipCreator extends DBMutator {
     private static final int CASCADE_FLAGS = RelationshipImpl.CASCADE_DELETES_FLAG | RelationshipImpl.CASCADE_UPDATES_FLAG | RelationshipImpl.CASCADE_NULL_FLAG;
@@ -54,33 +54,59 @@ public class RelationshipCreator extends DBMutator {
     private int                 flags;
     private String              name;
 
+    /**
+     * Creates an instance for a single relationship in the given database.
+     */
     public RelationshipCreator(DatabaseImpl database) {
         super(database);
     }
 
+    /**
+     * Returns the name of the relationship, {@code null} if it was not given and has not been generated yet.
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Returns the table which is referenced, i.e. the "from" table of the relationship.
+     */
     public TableImpl getPrimaryTable() {
         return primaryTable;
     }
 
+    /**
+     * Returns the table which holds the foreign key, i.e. the "to" table of the relationship.
+     */
     public TableImpl getSecondaryTable() {
         return secondaryTable;
     }
 
+    /**
+     * Returns {@code true} if the database must enforce the relationship.
+     */
     public boolean hasReferentialIntegrity() {
         return relationship.hasReferentialIntegrity();
     }
 
+    /**
+     * Creates the relationship object from the current state. Nothing is written to the database.
+     *
+     * @param relName final name of the relationship, also used for the index on the secondary table
+     * @return the new relationship
+     */
     public RelationshipImpl createRelationshipImpl(String relName) {
         name = relName;
         return new RelationshipImpl(relName, primaryTable, secondaryTable, flags, primaryCols, secondaryCols);
     }
 
     /**
-     * Creates the relationship in the database.
+     * Creates the relationship in the database. With referential integrity, both tables also get a foreign key index.
+     *
+     * @param relBuilder definition of the relationship
+     * @return the new relationship
+     * @throws IllegalArgumentException     if the definition is not valid
+     * @throws ConstraintViolationException if existing rows violate the relationship
      */
     public RelationshipImpl createRelationship(RelationshipBuilder relBuilder) throws IOException {
         relationship = relBuilder;
@@ -89,7 +115,7 @@ public class RelationshipCreator extends DBMutator {
         validate();
 
         flags = relationship.getFlags();
-        // need to determine the one-to-one flag on our own
+        // the builder does not know the indexes, so determine the one-to-one flag here
         if (isOneToOne()) {
             flags |= RelationshipImpl.ONE_TO_ONE_FLAG;
         }
@@ -111,18 +137,31 @@ public class RelationshipCreator extends DBMutator {
         }
     }
 
+    /**
+     * Adds the foreign key index to the primary table. Must be called before {@link #addSecondaryIndex}.
+     */
     private void addPrimaryIndex() throws IOException {
         TableUpdater updater = new TableUpdater(primaryTable);
         updater.setForeignKey(createFKReference(true));
         updater.addIndex(createPrimaryIndex(), true, IGNORED_PRIMARY_INDEX_FLAGS, (byte) 0);
     }
 
+    /**
+     * Adds the foreign key index to the secondary table.
+     */
     private void addSecondaryIndex() throws IOException {
         TableUpdater updater = new TableUpdater(secondaryTable);
         updater.setForeignKey(createFKReference(false));
         updater.addIndex(createSecondaryIndex(), true, IGNORED_SECONDARY_INDEX_FLAGS, (byte) 0);
     }
 
+    /**
+     * Creates the reference which one foreign key index holds to its counterpart on the other table.
+     *
+     * @param isPrimary {@code true} for the index on the primary table, {@code false} for the one on the secondary
+     *                  table
+     * @return reference to the index on the other table
+     */
     private IndexImpl.ForeignKeyReference createFKReference(boolean isPrimary) {
         byte tableType;
         int otherTableNum;
@@ -147,6 +186,13 @@ public class RelationshipCreator extends DBMutator {
         return new IndexImpl.ForeignKeyReference(tableType, otherIdxNum, otherTableNum, cascadeUpdates, cascadeDeletes, cascadeNull);
     }
 
+    /**
+     * Looks up the tables and columns of the relationship and checks that it can be created. With referential integrity
+     * this includes reading all rows of the secondary table.
+     *
+     * @throws IllegalArgumentException     if the definition of the relationship is not valid
+     * @throws ConstraintViolationException if a row of the secondary table has no matching row in the primary table
+     */
     private void validate() throws IOException {
 
         primaryTable = getDatabase().getTable(relationship.getFromTable());
@@ -186,26 +232,26 @@ public class RelationshipCreator extends DBMutator {
             return;
         }
 
-        // for now, we will require the unique index on the primary table (just
-        // like access does). we could just create it auto-magically...
+        // like Access, require an existing unique index on the primary table instead of
+        // creating one
         IndexImpl primaryIdx = getUniqueIndex(primaryTable, primaryCols);
         if (primaryIdx == null) {
             throw new IllegalArgumentException(withErrorContext("Missing unique index on primary table required to enforce integrity"));
         }
 
-        // while relationships can have "dupe" columns, indexes (and therefore
+        // while relationships can have duplicate columns, indexes (and therefore
         // integrity enforced relationships) cannot
         if (new HashSet<>(getColumnNames(primaryCols)).size() != primaryCols.size() || new HashSet<>(getColumnNames(secondaryCols)).size() != secondaryCols.size()) {
             throw new IllegalArgumentException(withErrorContext("Cannot have duplicate columns in an integrity enforced relationship"));
         }
 
-        // cascading updates/deletes are executed transitively by the access
+        // cascading updates/deletes are executed transitively by the Access
         // engine, so a chain of cascading relationships which loops back to the
         // primary table would cause an infinite cascade; reject such cycles
         // up front (this includes a table cascading to itself)
         checkForCascadeCycle();
 
-        // check referential integrity
+        // check that the existing rows satisfy the new relationship
         IndexCursor primaryCursor = primaryIdx.newCursor().toIndexCursor();
         Object[] entryValues = new Object[secondaryCols.size()];
         for (Row row : secondaryTable.newCursor().toCursor().newIterable().addColumns(secondaryCols)) {
@@ -217,7 +263,7 @@ public class RelationshipCreator extends DBMutator {
             }
 
             if (!hasValues) {
-                // we can ignore null entries
+                // rows without any foreign key value do not refer to the primary table
                 continue;
             }
 
@@ -230,10 +276,10 @@ public class RelationshipCreator extends DBMutator {
     }
 
     /**
-     * Verifies that enabling cascading updates/deletes for the relationship currently being created would not
-     * introduce a cascade cycle, i.e. a chain of cascading relationships (including this new one) that loops back
-     * to the primary table. Following such a cycle would cause an infinite cascade when the relationship is
-     * enforced.
+     * Verifies that the new relationship does not close a cycle of cascading relationships, which would cascade
+     * endlessly once it is enforced. A table which cascades to itself is such a cycle too.
+     *
+     * @throws IllegalArgumentException if the relationship would create a cycle
      */
     private void checkForCascadeCycle() throws IOException {
         // note, the "flags" field is not populated until after validate() completes, so we must consult the
@@ -279,16 +325,25 @@ public class RelationshipCreator extends DBMutator {
         }
     }
 
+    /**
+     * Creates the definition of the unique foreign key index on the primary table.
+     */
     private IndexBuilder createPrimaryIndex() {
         String idxName = createPrimaryIndexName();
         return createIndex(idxName, primaryCols).withUnique().withType(IndexImpl.FOREIGN_KEY_INDEX_TYPE);
     }
 
+    /**
+     * Creates the definition of the foreign key index on the secondary table.
+     */
     private IndexBuilder createSecondaryIndex() {
         // secondary index uses relationship name
         return createIndex(name, secondaryCols).withType(IndexImpl.FOREIGN_KEY_INDEX_TYPE);
     }
 
+    /**
+     * Creates an index definition with the given name and columns.
+     */
     private static IndexBuilder createIndex(String name, List<ColumnImpl> cols) {
         IndexBuilder idx = new IndexBuilder(name);
         for (ColumnImpl col : cols) {
@@ -297,10 +352,14 @@ public class RelationshipCreator extends DBMutator {
         return idx;
     }
 
+    /**
+     * Creates an unused name for the index on the primary table. The names are {@code .rB} to {@code .rZ}, then
+     * {@code .ra} and so on.
+     */
     private String createPrimaryIndexName() {
         Set<String> idxNames = TableUpdater.getIndexNames(primaryTable, null);
 
-        // primary naming scheme: ".rB", .rC", ".rD", "rE" ...
+        // naming scheme used by Access: ".rB", ".rC", ".rD", ...
         String baseName = ".r";
         String suffix = "B";
 
@@ -312,12 +371,16 @@ public class RelationshipCreator extends DBMutator {
 
             char c = (char) (suffix.charAt(0) + 1);
             if (c == '[') {
+                // '[' follows 'Z', continue with lower case letters
                 c = 'a';
             }
             suffix = "" + c;
         }
     }
 
+    /**
+     * Returns the columns with the given names, in the same order.
+     */
     private static List<ColumnImpl> getColumns(TableImpl table, List<String> colNames) {
         List<ColumnImpl> cols = new ArrayList<>();
         for (String colName : colNames) {
@@ -326,6 +389,9 @@ public class RelationshipCreator extends DBMutator {
         return cols;
     }
 
+    /**
+     * Returns the names of the given columns, in the same order.
+     */
     private static List<String> getColumnNames(List<ColumnImpl> cols) {
         List<String> colNames = new ArrayList<>();
         for (ColumnImpl col : cols) {
@@ -334,6 +400,9 @@ public class RelationshipCreator extends DBMutator {
         return colNames;
     }
 
+    /**
+     * Checks whether the columns on both sides of the relationship have a unique index.
+     */
     private boolean isOneToOne() {
         // a relationship is one to one if the two sides of the relationship have
         // unique indexes on the relevant columns
@@ -344,10 +413,17 @@ public class RelationshipCreator extends DBMutator {
         return idx != null;
     }
 
+    /**
+     * Returns the unique index on exactly the given columns, {@code null} if there is none.
+     */
     private static IndexImpl getUniqueIndex(TableImpl table, List<ColumnImpl> cols) {
         return table.findIndexForColumns(getColumnNames(cols), TableImpl.IndexFeature.EXACT_UNIQUE_ONLY);
     }
 
+    /**
+     * Describes one side of the relationship for error messages. Uses the given names as long as the table and columns
+     * have not been looked up.
+     */
     private static String getTableErrorContext(TableImpl table, List<ColumnImpl> cols, String tableName, Collection<String> colNames) {
         if (table != null) {
             tableName = table.getName();
@@ -359,6 +435,9 @@ public class RelationshipCreator extends DBMutator {
         return ToStringBuilder.valueBuilder(tableName).append(null, colNames).toString();
     }
 
+    /**
+     * Appends both sides of the relationship to the given message.
+     */
     private String withErrorContext(String msg) {
         return msg
             + "(Rel="

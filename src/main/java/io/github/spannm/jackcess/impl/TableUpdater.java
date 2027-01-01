@@ -29,7 +29,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Helper class used to maintain state during table mutation.
+ * Adds a column or an index to an existing table and keeps the state needed while doing so. New tables are written by
+ * {@link TableCreator}.
  */
 public class TableUpdater extends TableMutator {
     private final TableImpl table;
@@ -43,15 +44,24 @@ public class TableUpdater extends TableMutator {
     private IndexDataState                idxDataState;
     private IndexImpl.ForeignKeyReference fkReference;
 
+    /**
+     * Creates an updater for the given table. Each instance adds a single column or index.
+     */
     public TableUpdater(TableImpl table) {
         super(table.getDatabase());
         this.table = table;
     }
 
+    /**
+     * Returns the column being added, {@code null} if an index is being added.
+     */
     public ColumnBuilder getColumn() {
         return column;
     }
 
+    /**
+     * Returns the index being added, {@code null} if a column is being added.
+     */
     public IndexBuilder getIndex() {
         return index;
     }
@@ -95,6 +105,9 @@ public class TableUpdater extends TableMutator {
         return idx == index ? idxDataState : null; // NOPMD CompareObjectsWithEquals - intentional identity lookup for the exact builder instance
     }
 
+    /**
+     * Sets the reference to the other table. Required before adding an index of type foreign key.
+     */
     void setForeignKey(IndexImpl.ForeignKeyReference newFkReference) {
         fkReference = newFkReference;
     }
@@ -104,39 +117,65 @@ public class TableUpdater extends TableMutator {
         return idx == index ? fkReference : null; // NOPMD CompareObjectsWithEquals - intentional identity lookup for the exact builder instance
     }
 
+    /**
+     * Returns the number of bytes by which the table definition grows.
+     */
     int getAddedTdefLen() {
         return addedTdefLen;
     }
 
+    /**
+     * Adds to the number of bytes by which the table definition grows.
+     */
     void addTdefLen(int add) {
         addedTdefLen += add;
     }
 
+    /**
+     * Sets the length of the table definition before the update, in bytes.
+     */
     void setOrigTdefLen(int len) {
         origTdefLen = len;
     }
 
+    /**
+     * Returns the numbers of the pages which hold the table definition after its first page. The list is modifiable: it
+     * is filled when the definition is loaded, and the pages are taken from it again when the definition is written
+     * back.
+     */
     List<Integer> getNextPages() {
         return nextPages;
     }
 
+    /**
+     * Clears the recorded lengths and pages of the table definition, so that it can be modified a second time by the
+     * same updater.
+     */
     void resetTdefInfo() {
         addedTdefLen = 0;
         origTdefLen = 0;
         nextPages.clear();
     }
 
+    /**
+     * Adds a column to the table and writes the changed table definition.
+     *
+     * @param newColumn definition of the new column, its number and id are assigned here
+     * @return the new column
+     * @throws IllegalArgumentException if the column is not valid for this table
+     */
     public ColumnImpl addColumn(ColumnBuilder newColumn) throws IOException {
 
         column = newColumn;
 
         validateAddColumn();
 
-        // assign column number and do some assorted column bookkeeping
+        // deleted columns keep their number, so continue after the highest number ever used
         short columnNumber = (short) table.getMaxColumnCount();
         this.column.setColumnNumber(columnNumber);
         this.column.setColumnId(getNextColumnId());
         if (this.column.getType().isLongValue()) {
+            // long value columns have their own usage maps
             colState = new ColumnState();
         }
 
@@ -151,20 +190,38 @@ public class TableUpdater extends TableMutator {
     }
 
     /**
-     * Access assigns each column an id which it never reuses and never renumbers, so a table which has had a column
-     * deleted has gaps in its ids and its highest id can be past the last column number.
-     *
-     * @return an id which no column of this table holds
+     * Returns the id for a new column, which is one past the highest id in use.
+     * <p>
+     * Access never reuses or renumbers column ids. If a column was deleted, the ids have a gap and the highest id can
+     * be larger than the last column number.
      */
     private short getNextColumnId() {
         int maxId = table.getColumns().stream().mapToInt(ColumnImpl::getColumnId).max().orElse(-1);
         return (short) (maxId + 1);
     }
 
+    /**
+     * Adds an index to the table and fills it with the existing rows.
+     *
+     * @param newIndex definition of the new index, its number is assigned here
+     * @return the new index
+     * @throws IllegalArgumentException if the index is not valid for this table
+     */
     public IndexImpl addIndex(IndexBuilder newIndex) throws IOException {
         return addIndex(newIndex, false, (byte) 0, (byte) 0);
     }
 
+    /**
+     * Adds an index to the table. If the table already has index data with the same columns and flags, the new index
+     * shares it, otherwise new index data is created and filled with the existing rows.
+     *
+     * @param newIndex       definition of the new index, its number is assigned here
+     * @param isInternal     {@code true} if this is part of a larger operation which already holds the exclusive write
+     *                       lock. The index is not validated in this case.
+     * @param ignoreIdxFlags index flags to ignore when looking for index data to share
+     * @param ignoreColFlags column flags to ignore when looking for index data to share
+     * @return the new index
+     */
     IndexImpl addIndex(IndexBuilder newIndex, boolean isInternal, byte ignoreIdxFlags, byte ignoreColFlags) throws IOException {
         index = newIndex;
 
@@ -189,10 +246,10 @@ public class TableUpdater extends TableMutator {
         try {
 
             if (idxDataState.getIndexDataNumber() == table.getIndexCount()) {
-                // we need a new backing index data
+                // no existing index data matched, so create it first
                 table.mutateAddIndexData(this);
 
-                // we need to modify the table def again when adding the Index, so reset
+                // the index itself is a second change to the table def, so start over
                 resetTdefInfo();
             }
 
@@ -203,11 +260,19 @@ public class TableUpdater extends TableMutator {
         }
     }
 
+    /**
+     * Checks whether the updated table definition has the expected length.
+     *
+     * @param tableBuffer buffer with the updated table definition
+     * @return {@code true} if the limit of the buffer is the original length plus the added length
+     */
     boolean validateUpdatedTdef(ByteBuffer tableBuffer) {
-        // sanity check the updates
         return origTdefLen + addedTdefLen == tableBuffer.limit();
     }
 
+    /**
+     * Validates the new column against the columns the table already has.
+     */
     private void validateAddColumn() {
 
         if (column == null) {
@@ -222,7 +287,7 @@ public class TableUpdater extends TableMutator {
         validateColumn(colNames, column);
 
         if (column.isAutoNumber()) {
-            // for most autonumber types, we can only have one of each type
+            // most autonumber types are only allowed once per table
             Set<DataType> autoTypes = EnumSet.noneOf(DataType.class);
             for (ColumnImpl autoCol : table.getAutoNumberColumns()) {
                 autoTypes.add(autoCol.getType());
@@ -232,6 +297,9 @@ public class TableUpdater extends TableMutator {
         }
     }
 
+    /**
+     * Validates the new index against the columns and indexes the table already has.
+     */
     private void validateAddIndex() {
 
         if (index == null) {
@@ -247,6 +315,9 @@ public class TableUpdater extends TableMutator {
         validateIndex(getColumnNames(), idxNames, foundPk, index);
     }
 
+    /**
+     * Returns the names of all columns of the table, converted by {@link DatabaseImpl#toLookupName}.
+     */
     private Set<String> getColumnNames() {
         Set<String> colNames = new HashSet<>();
         for (ColumnImpl col : table.getColumns()) {
@@ -255,6 +326,13 @@ public class TableUpdater extends TableMutator {
         return colNames;
     }
 
+    /**
+     * Returns the names of all indexes of the given table, converted by {@link DatabaseImpl#toLookupName}.
+     *
+     * @param table   table to get the index names from
+     * @param foundPk if not {@code null}, the first element is set to {@code true} if the table has a primary key
+     * @return modifiable set of index names
+     */
     static Set<String> getIndexNames(TableImpl table, boolean[] foundPk) {
         Set<String> idxNames = new HashSet<>();
         for (IndexImpl index : table.getIndexes()) {
@@ -266,13 +344,16 @@ public class TableUpdater extends TableMutator {
         return idxNames;
     }
 
+    /**
+     * Chooses the index data for the new index: existing data if it matches, otherwise the next free data number.
+     */
     private void initIndexDataState(byte ignoreIdxFlags, byte ignoreColFlags) {
 
         idxDataState = new IndexDataState();
         idxDataState.addIndex(index);
 
-        // search for an existing index which matches the given index (in terms of
-        // the backing data)
+        // Access stores the entries of equivalent indexes only once, so look for existing
+        // index data first
         IndexData idxData = findIndexData(index, table, ignoreIdxFlags, ignoreColFlags);
 
         int idxDataNumber = idxData != null ? idxData.getIndexDataNumber() : table.getIndexCount();
@@ -280,6 +361,15 @@ public class TableUpdater extends TableMutator {
         idxDataState.setIndexDataNumber(idxDataNumber);
     }
 
+    /**
+     * Searches the table for index data which the given index could share.
+     *
+     * @param idx            index to find data for
+     * @param table          table to search
+     * @param ignoreIdxFlags index flags to ignore in the comparison
+     * @param ignoreColFlags column flags to ignore in the comparison
+     * @return the first matching index data, {@code null} if there is none
+     */
     static IndexData findIndexData(IndexBuilder idx, TableImpl table, byte ignoreIdxFlags, byte ignoreColFlags) {
         for (IndexData idxData : table.getIndexDatas()) {
             if (sameIndexData(idx, idxData, ignoreIdxFlags, ignoreColFlags)) {
@@ -289,9 +379,12 @@ public class TableUpdater extends TableMutator {
         return null;
     }
 
+    /**
+     * Checks whether the index and the index data have the same flags and the same columns in the same order, apart
+     * from the ignored flags.
+     */
     private static boolean sameIndexData(IndexBuilder idx1, IndexData idx2, byte ignoreIdxFlags, byte ignoreColFlags) {
-        // index data can be combined if flags match and columns (and col flags)
-        // match
+        // setting the ignored flags on both sides removes them from the comparison
         if (((idx1.getFlags() | ignoreIdxFlags) != (idx2.getIndexFlags() | ignoreIdxFlags)) || (idx1.getColumns().size() != idx2.getColumnCount())) {
             return false;
         }
@@ -308,6 +401,9 @@ public class TableUpdater extends TableMutator {
         return true;
     }
 
+    /**
+     * Checks whether both index columns have the same name and flags, apart from the ignored flags.
+     */
     private static boolean sameIndexData(IndexBuilder.Column col1, IndexData.ColumnDescriptor col2, int ignoreColFlags) {
         return col1.getName().equals(col2.getName()) && (col1.getFlags() | ignoreColFlags) == (col2.getFlags() | ignoreColFlags);
     }

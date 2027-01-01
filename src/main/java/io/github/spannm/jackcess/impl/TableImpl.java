@@ -59,23 +59,24 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A single database table
- * <p>
- * Is not thread-safe.
+ * A single database table. Instances are not thread-safe.
  *
  * @author Tim McCune
  */
 public class TableImpl implements Table, PropertyMaps.Owner {
     private static final Logger LOGGER = Logger.getLogger(TableImpl.class.getName());
 
+    // an entry of the row offset table holds the row start in the lower 13 bits and the row flags in the upper bits
     private static final short OFFSET_MASK = (short) 0x1FFF;
 
     private static final short DELETED_ROW_MASK = (short) 0x8000;
 
     private static final short OVERFLOW_ROW_MASK = (short) 0x4000;
 
+    // constant of unknown meaning which Access writes to table and index definitions
     static final int MAGIC_TABLE_NUMBER = 1625;
 
+    // number of values a single byte can hold, i.e. the distance covered by one jump in a jump table
     private static final int MAX_BYTE = 256;
 
     /**
@@ -87,6 +88,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
      */
     public static final byte TYPE_USER   = 0x4e;
 
+    /**
+     * Determines which indexes {@link #findIndexForColumns} accepts.
+     */
     public enum IndexFeature {
         EXACT_MATCH,
         EXACT_UNIQUE_ONLY,
@@ -105,7 +109,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     private final DatabaseImpl      database;
     /** additional table flags from the catalog entry */
     private final int               flags;
-    /** Type of the table (either TYPE_SYSTEM or TYPE_USER) */
+    /** Type of the table (either {@link #TYPE_SYSTEM} or {@link #TYPE_USER}) */
     private final byte              tableType;
     /** Number of actual indexes on the table */
     private int                     indexCount;
@@ -153,7 +157,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     private final TempPageHolder    addRowBufferH    = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
     /** page buffer used to update the table def page */
     private final TempPageHolder    tableDefBufferH  = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
-    /** buffer used to writing rows of data */
+    /** buffer used for writing rows of data */
     private final TempBufferHolder  writeRowBufferH  = TempBufferHolder.newHolder(TempBufferHolder.Type.SOFT, true);
     /** page buffer used to write out-of-row "long value" data */
     private final TempPageHolder    longValueBufferH = TempPageHolder.newHolder(TempBufferHolder.Type.SOFT);
@@ -183,7 +187,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     private CursorImpl defaultCursor;
 
     /**
-     * Only used by unit tests
+     * Creates a table without a database. Only used by unit tests.
+     *
+     * @param testing must be {@code true}
+     * @param columns columns of the table
      */
     protected TableImpl(boolean testing, List<ColumnImpl> columns) {
         if (!testing) {
@@ -213,10 +220,13 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * @param database database which owns this table
-     * @param tableBuffer Buffer to read the table with
-     * @param pageNumber Page number of the table definition
-     * @param name Table name
+     * Reads a table from its definition.
+     *
+     * @param database    database which owns this table
+     * @param tableBuffer buffer with the first page of the table definition
+     * @param pageNumber  page number of the table definition
+     * @param name        table name
+     * @param flags       additional table flags from the catalog entry
      */
     @SuppressWarnings("this-escape")
     protected TableImpl(DatabaseImpl database, ByteBuffer tableBuffer, int pageNumber, String name, int flags) throws IOException {
@@ -285,6 +295,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Sets up the row validator from the validation rule in the table properties. There is no validator if the table
+     * has no rule or if expression evaluation is disabled.
+     */
     private void reloadRowValidator() throws IOException {
 
         // reset table row validator before proceeding
@@ -320,6 +334,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return tableType != TYPE_USER;
     }
 
+    /**
+     * Returns the number of columns this table has ever had, including deleted ones.
+     */
     public int getMaxColumnCount() {
         return maxColumnCount;
     }
@@ -334,10 +351,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return database;
     }
 
+    /**
+     * Returns the file format of the owning database.
+     */
     public JetFormat getFormat() {
         return getDatabase().getFormat();
     }
 
+    /**
+     * Returns the page channel of the owning database.
+     */
     public PageChannel getPageChannel() {
         return getDatabase().getPageChannel();
     }
@@ -352,6 +375,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         tableErrorHandler = newErrorHandler;
     }
 
+    /**
+     * Returns the number of the first page of the table definition.
+     */
     public int getTableDefPageNumber() {
         return tableDefPageNumber;
     }
@@ -366,22 +392,26 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         allowAutoNumInsert = newAllowAutoNumInsert;
     }
 
+    /**
+     * Creates the state needed to read rows of this table independently of other readers.
+     */
     public RowState createRowState() {
         return new RowState(TempBufferHolder.Type.HARD);
     }
 
+    /**
+     * Returns a new cursor over the data pages owned by this table.
+     */
     public UsageMap.PageCursor getOwnedPagesCursor() {
         return ownedPages.cursor();
     }
 
     /**
-     * Returns the <i>approximate</i> number of database pages owned by this table and all related indexes (this number
-     * does <i>not</i> take into account pages used for large OLE/MEMO fields).
+     * Returns the approximate number of database pages owned by this table and its indexes. Pages used for large
+     * OLE/MEMO fields are not included.
      * <p>
-     * To calculate the approximate number of bytes owned by a table: {@code
-     * int approxTableBytes = (table.getApproximateOwnedPageCount() *
-     *                         table.getFormat().PAGE_SIZE);
-     * }
+     * To calculate the approximate number of bytes owned by a table: {@code int approxTableBytes =
+     * table.getApproximateOwnedPageCount() * table.getFormat().PAGE_SIZE;}
      */
     public int getApproximateOwnedPageCount() {
 
@@ -402,6 +432,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return count;
     }
 
+    /**
+     * Returns the shared page buffer for writing long values which are stored outside of the row.
+     */
     protected TempPageHolder getLongValueBuffer() {
         return longValueBufferH;
     }
@@ -421,6 +454,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         throw new IllegalArgumentException(withErrorContext("Column with name " + colName + " does not exist in this table"));
     }
 
+    /**
+     * Checks whether this table has a column with the given name, ignoring case.
+     */
     public boolean hasColumn(String colName) {
         for (ColumnImpl column : columns) {
             if (column.getName().equalsIgnoreCase(colName)) {
@@ -449,9 +485,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns all PropertyMaps for this table (and columns).
-     *
-     * @return all PropertyMaps for this table (and columns)
+     * Returns the properties of this table and its columns. They are read on first use.
      */
     public PropertyMaps getPropertyMaps() throws IOException {
         if (propertyMaps == null) {
@@ -510,25 +544,36 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns all of the IndexData on this table (unmodifiable List).
-     *
-     * @return All of the IndexData on this table (unmodifiable List)
+     * Returns an unmodifiable list of the index datas of this table, i.e. the stored data behind the logical indexes.
      */
     public List<IndexData> getIndexDatas() {
         return Collections.unmodifiableList(indexDatas);
     }
 
     /**
-     * Only called by unit tests
+     * Returns the number of logical indexes. Several logical indexes can share the same index data, see
+     * {@link #getIndexDatas}.
      */
     public int getLogicalIndexCount() {
         return logicalIndexCount;
     }
 
+    /**
+     * Returns the number of index datas, which may be lower than the number of logical indexes.
+     */
     int getIndexCount() {
         return indexCount;
     }
 
+    /**
+     * Searches for an index which starts with the given columns in the given order. Column names are compared ignoring
+     * case.
+     *
+     * @param searchColumns names of the columns to find an index for
+     * @param feature       which indexes to accept
+     * @return the first index on exactly these columns. If there is none and {@link IndexFeature#ANY_MATCH} is given,
+     *         the index with the fewest additional columns. Otherwise {@code null}.
+     */
     public IndexImpl findIndexForColumns(Collection<String> searchColumns, IndexFeature feature) {
 
         IndexImpl partialIndex = null;
@@ -566,6 +611,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return partialIndex;
     }
 
+    /**
+     * Returns the autonumber columns of this table, ordered by column number.
+     */
     List<ColumnImpl> getAutoNumberColumns() {
         return autoNumColumns;
     }
@@ -595,10 +643,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Delete the row with the given id. Provided RowId must have previously been returned from this Table.
+     * Deletes the row with the given id, which must have been returned from this table.
      *
      * @return the given rowId
-     * @throws IllegalStateException if the given row is not valid
+     * @throws IllegalArgumentException if the given row is not valid
      */
     public RowId deleteRow(RowId rowId) throws IOException {
         deleteRow(getDefaultCursor().getRowState(), (RowIdImpl) rowId);
@@ -606,7 +654,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Delete the row for the given rowId.
+     * Deletes the row for the given rowId and removes it from all indexes. Foreign keys are enforced first, which may
+     * change or delete rows in other tables. Does nothing if the row is already deleted.
      */
     public void deleteRow(RowState rowState, RowIdImpl rowId) throws IOException {
         requireValidRowId(rowId);
@@ -649,7 +698,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 rowBuffer = rowState.positionAtRowHeader(rowId);
             }
 
-            // finally, pull the trigger
+            // mark the row as deleted, its data stays on the page
             int rowIndex = getRowStartOffset(rowNumber, getFormat());
             rowBuffer.putShort(rowIndex, (short) (rowBuffer.getShort(rowIndex) | DELETED_ROW_MASK | OVERFLOW_ROW_MASK));
             writeDataPage(rowBuffer, pageNumber);
@@ -730,17 +779,17 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             NullMask nullMask = rowState.getNullMask(rowBuffer);
             boolean isNull = nullMask.isNull(column);
             if (column.storeInNullMask()) {
-                // Boolean values are stored in the null mask. see note about
+                // boolean values are stored in the null mask. see note about
                 // caching below
                 return rowState.withRowCacheValue(column.getColumnIndex(), column.readFromNullMask(isNull));
             } else if (isNull) {
-                // well, that's easy! (no need to update cache w/ null)
+                // no need to cache null, it is the default in the cache
                 return null;
             }
 
             Object cachedValue = rowState.withRowCacheValue(column.getColumnIndex());
             if (cachedValue != null) {
-                // we already have it, use it
+                // already parsed for this row
                 return cachedValue;
             }
 
@@ -764,7 +813,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
                 if (format.SIZE_ROW_VAR_COL_OFFSET == 2) {
 
-                    // read simple var length value
+                    // the offsets are 2 byte values in reverse column order. they are followed by the
+                    // number of variable length columns (2 bytes) and the null mask. the end of the
+                    // value is the start of the next one
                     int varColumnOffsetPos = rowBuffer.limit() - nullMask.byteSize() - 4 - column.getVarLenTableIndex() * 2;
 
                     varDataStart = rowBuffer.getShort(varColumnOffsetPos);
@@ -822,6 +873,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Reads the offsets of the variable length columns from a row which uses a jump table. Offsets are stored as single
+     * bytes, and the jump table tells at which columns to add another 256. The result is cached in the row state.
+     *
+     * @return offsets relative to the row start, with one more entry than there are variable length columns
+     */
     private static short[] readJumpTableVarColOffsets(RowState rowState, ByteBuffer rowBuffer, int rowStart, NullMask nullMask) {
         short[] varColOffsets = rowState.getVarColOffsets();
         if (varColOffsets != null) {
@@ -838,7 +895,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         int numJumps = (rowLen - 1) / MAX_BYTE;
         int colOffset = rowEnd - nullMaskSize - numJumps - 1;
 
-        // If last jump is a dummy value, ignore it
+        // if the last jump is a dummy value, ignore it
         if ((colOffset - rowStart - numVarCols) / MAX_BYTE < numJumps) {
             numJumps--;
         }
@@ -846,6 +903,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         int jumpsUsed = 0;
         for (int i = 0; i < numVarCols + 1; i++) {
 
+            // each jump entry names the column from which on another 256 must be added
             while (jumpsUsed < numJumps && i == ByteUtil.getUnsignedByte(rowBuffer, rowEnd - nullMaskSize - jumpsUsed - 1)) {
                 jumpsUsed++;
             }
@@ -864,22 +922,21 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         // reset position to row start
         rowBuffer.reset();
 
-        // Number of columns in this row
+        // number of columns when the row was written, columns may have been added since
         int columnCount = ByteUtil.getUnsignedVarInt(rowBuffer, getFormat().SIZE_ROW_COLUMN_COUNT);
 
         // read null mask
         NullMask nullMask = new NullMask(columnCount);
-        rowBuffer.position(rowBuffer.limit() - nullMask.byteSize()); // Null mask at end
+        rowBuffer.position(rowBuffer.limit() - nullMask.byteSize()); // null mask is at the end of the row
         nullMask.read(rowBuffer);
 
         return nullMask;
     }
 
     /**
-     * Sets the position and limit in a new buffer using the given rowState according to the given row number and row
-     * end, following overflow row pointers as necessary.
+     * Moves the given state to the data of the given row, following overflow pointers as necessary.
      *
-     * @return a ByteBuffer narrowed to the actual row data, or null if row was invalid or deleted
+     * @return a buffer narrowed to the row data, {@code null} if the row is invalid or deleted
      */
     public static ByteBuffer positionAtRowData(RowState rowState, RowIdImpl rowId) throws IOException {
         rowState.positionAtRowHeader(rowId);
@@ -949,6 +1006,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         // than one page)
         JetFormat format = creator.getFormat();
         int idxDataLen = creator.getIndexCount() * (format.SIZE_INDEX_DEFINITION + format.SIZE_INDEX_COLUMN_BLOCK) + creator.getLogicalIndexCount() * format.SIZE_INDEX_INFO_BLOCK;
+        // column number (2 bytes) and references to two usage maps (4 bytes each)
         int colUmapLen = creator.getLongValueColumns().size() * 10;
         int totalTableDefSize = format.SIZE_TDEF_HEADER + format.SIZE_COLUMN_DEF_BLOCK * creator.getColumns().size() + idxDataLen + colUmapLen + format.SIZE_TDEF_TRAILER;
 
@@ -983,7 +1041,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         // column usage map references
         ColumnImpl.writeColUsageMapDefinitions(creator, buffer);
 
-        // End of tabledef
+        // the list of column usage maps ends with an invalid column number (0xffff)
         buffer.put((byte) 0xff);
         buffer.put((byte) 0xff);
         buffer.flip();
@@ -992,6 +1050,15 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         writeTableDefinitionBuffer(buffer, creator.getTdefPageNumber(), creator, Collections.emptyList());
     }
 
+    /**
+     * Writes a complete table definition to the database, split across several pages if necessary.
+     *
+     * @param buffer         buffer with the complete table definition
+     * @param tdefPageNumber number of the first page
+     * @param mutator        supplies the format and the page channel
+     * @param reservedPages  pages to use after the first one, used pages are removed from the list. New pages are
+     *                       allocated once the list is empty.
+     */
     @SuppressWarnings("ListRemoveAmbiguous") // reservedPages.remove(0) takes the first page by index
     private static void writeTableDefinitionBuffer(ByteBuffer buffer, int tdefPageNumber, TableMutator mutator, List<Integer> reservedPages) throws IOException {
         buffer.rewind();
@@ -1004,9 +1071,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             // easy case, fits on one page
 
-            // overwrite page free space
+            // overwrite page free space, which does not count the 8 byte page header
             buffer.putShort(format.OFFSET_FREE_SPACE, (short) Math.max(format.PAGE_SIZE - totalTableDefSize - 8, 0));
-            // Write the tdef page to disk.
+            // write the tdef page to disk
             buffer.clear();
             pageChannel.writePage(buffer, tdefPageNumber);
 
@@ -1062,7 +1129,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Writes a column defined by the given TableUpdater to this table.
+     * Adds the column defined by the given updater to this table and its stored definition.
      */
     protected ColumnImpl mutateAddColumn(TableUpdater mutator) throws IOException {
         ColumnBuilder column = mutator.getColumn();
@@ -1070,9 +1137,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         boolean isVarCol = column.isVariableLength();
         boolean isLongVal = column.getType().isLongValue();
 
-        ////
         // calculate how much more space we need in the table def
         if (isLongVal) {
+            // column number (2 bytes) and references to two usage maps (4 bytes each)
             mutator.addTdefLen(10);
         }
 
@@ -1081,7 +1148,6 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         int nameByteLen = DBMutator.calculateNameLength(column.getName());
         mutator.addTdefLen(nameByteLen);
 
-        ////
         // load current table definition and add space for new info
         ByteBuffer tableBuffer = loadCompleteTableDefinitionBufferForUpdate(mutator);
 
@@ -1090,8 +1156,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         boolean success = false;
         try {
 
-            ////
-            // update various bits of the table def
+            // the buffer is positioned after the tdef length, skip to the column counts and update them
             ByteUtil.forward(tableBuffer, 29);
             tableBuffer.putShort((short) (maxColumnCount + 1));
             short varColCount = (short) (maxVarColumnCount + (isVarCol ? 1 : 0));
@@ -1103,7 +1168,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             // figure out the data offsets for the new column
             int varOffset = 0;
-            // find the variable offset
+            // use the next index in the variable length offset table
             for (ColumnImpl col : varColumns) {
                 if (col.isVariableLength() && (col.getVarLenTableIndex() >= varOffset)) {
                     varOffset = col.getVarLenTableIndex() + 1;
@@ -1112,7 +1177,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             int fixedOffset = 0;
             if (!column.isVariableLength() && !column.storeInNullMask()) {
-                // find the fixed offset
+                // place the new column behind the last fixed length column
                 for (ColumnImpl col : columns) {
                     if (!col.isVariableLength() && (col.getFixedDataOffset() >= fixedOffset)) {
                         fixedOffset = col.getFixedDataOffset() + col.getFixedDataSize();
@@ -1147,7 +1212,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 ByteUtil.forward(tableBuffer, logicalIndexCount * format.SIZE_INDEX_INFO_BLOCK);
                 skipNames(tableBuffer, logicalIndexCount);
 
-                // skip existing usage maps
+                // skip existing column usage maps
                 while (tableBuffer.remaining() >= 2) {
                     if (tableBuffer.getShort() == IndexData.COLUMN_UNUSED) {
                         // found end of tdef, we want to insert before this
@@ -1155,9 +1220,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                         break;
                     }
 
+                    // skip the references to the two usage maps of this column
                     ByteUtil.forward(tableBuffer, 8);
-
-                    // keep reading ...
                 }
 
                 // write new column usage map info
@@ -1169,11 +1233,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // sanity check the updates
             validateTableDefUpdate(mutator, tableBuffer);
 
-            // before writing the new table def, create the column
+            // create the column before writing the new table def, which stays unchanged if this fails
             newCol = ColumnImpl.create(this, tableBuffer, colDefPos, column.getName(), columns.size());
             newCol.setColumnIndex(columns.size());
 
-            ////
             // write updated table def back to the database
             writeTableDefinitionBuffer(tableBuffer, tableDefPageNumber, mutator, mutator.getNextPages());
             success = true;
@@ -1185,9 +1248,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
-        ////
-        // now, update current TableImpl
-
+        // the definition is on disk, now update this instance
         columns.add(newCol);
         ++maxColumnCount;
         if (newCol.isVariableLength()) {
@@ -1228,17 +1289,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Writes a index defined by the given TableUpdater to this table.
+     * Adds the index data defined by the given updater to this table and its stored definition, and fills it with the
+     * existing rows.
      */
     protected IndexData mutateAddIndexData(TableUpdater mutator) throws IOException {
         IndexBuilder index = mutator.getIndex();
         JetFormat format = mutator.getFormat();
 
-        ////
         // calculate how much more space we need in the table def
         mutator.addTdefLen(format.SIZE_INDEX_DEFINITION + format.SIZE_INDEX_COLUMN_BLOCK);
 
-        ////
         // load current table definition and add space for new info
         ByteBuffer tableBuffer = loadCompleteTableDefinitionBufferForUpdate(mutator);
 
@@ -1246,8 +1306,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         boolean success = false;
         try {
 
-            ////
-            // update various bits of the table def
+            // the buffer is positioned after the tdef length, skip to the index data count and update it
             ByteUtil.forward(tableBuffer, 39);
             tableBuffer.putInt(indexCount + 1);
 
@@ -1281,13 +1340,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // sanity check the updates
             validateTableDefUpdate(mutator, tableBuffer);
 
-            // before writing the new table def, create the index data
+            // create the index data before writing the new table def, which stays unchanged if this fails
             tableBuffer.position(0);
             newIdxData = IndexData.create(this, tableBuffer, idxDataState.getIndexDataNumber(), format);
             tableBuffer.position(idxDataDefPos);
             newIdxData.read(tableBuffer, columns);
 
-            ////
             // write updated table def back to the database
             writeTableDefinitionBuffer(tableBuffer, tableDefPageNumber, mutator, mutator.getNextPages());
             success = true;
@@ -1299,9 +1357,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
-        ////
-        // now, update current TableImpl
-
+        // the definition is on disk, now update this instance
         for (IndexData.ColumnDescriptor iCol : newIdxData.getColumns()) {
             indexColumns.add(iCol.getColumn());
         }
@@ -1311,12 +1367,15 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
         completeTableMutation(tableBuffer);
 
-        // don't forget to populate the new index
+        // the new index is still empty, add the existing rows
         populateIndexData(newIdxData);
 
         return newIdxData;
     }
 
+    /**
+     * Adds all existing rows of this table to the given new index data.
+     */
     private void populateIndexData(IndexData idxData) throws IOException {
         // grab the columns involved in this index
         List<ColumnImpl> idxCols = new ArrayList<>();
@@ -1338,20 +1397,19 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Writes a index defined by the given TableUpdater to this table.
+     * Adds the logical index defined by the given updater to this table and its stored definition. The index data must
+     * already exist.
      */
     protected IndexImpl mutateAddIndex(TableUpdater mutator) throws IOException {
         IndexBuilder index = mutator.getIndex();
         JetFormat format = mutator.getFormat();
 
-        ////
         // calculate how much more space we need in the table def
         mutator.addTdefLen(format.SIZE_INDEX_INFO_BLOCK);
 
         int nameByteLen = DBMutator.calculateNameLength(index.getName());
         mutator.addTdefLen(nameByteLen);
 
-        ////
         // load current table definition and add space for new info
         ByteBuffer tableBuffer = loadCompleteTableDefinitionBufferForUpdate(mutator);
 
@@ -1359,8 +1417,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         boolean success = false;
         try {
 
-            ////
-            // update various bits of the table def
+            // the buffer is positioned after the tdef length, skip to the logical index count and update it
             ByteUtil.forward(tableBuffer, 35);
             tableBuffer.putInt(logicalIndexCount + 1);
 
@@ -1388,12 +1445,11 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // sanity check the updates
             validateTableDefUpdate(mutator, tableBuffer);
 
-            // before writing the new table def, create the index
+            // create the index before writing the new table def, which stays unchanged if this fails
             tableBuffer.position(idxDefPos);
             newIdx = new IndexImpl(tableBuffer, indexDatas, format);
             newIdx.setName(index.getName());
 
-            ////
             // write updated table def back to the database
             writeTableDefinitionBuffer(tableBuffer, tableDefPageNumber, mutator, mutator.getNextPages());
             success = true;
@@ -1405,9 +1461,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
-        ////
-        // now, update current TableImpl
-
+        // the definition is on disk, now update this instance
         ++logicalIndexCount;
         indexes.add(newIdx);
 
@@ -1416,14 +1470,23 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return newIdx;
     }
 
+    /**
+     * Checks the length of the updated table definition before it is written.
+     *
+     * @throws IllegalStateException if the length is not the expected one
+     */
     private void validateTableDefUpdate(TableUpdater mutator, ByteBuffer tableBuffer) {
         if (!mutator.validateUpdatedTdef(tableBuffer)) {
             throw new IllegalStateException(withErrorContext("Failed updating table definition (unexpected length)"));
         }
     }
 
+    /**
+     * Brings the in-memory state up to date after the table definition has changed: clears the cached definition page
+     * if necessary, resets the foreign key enforcer and makes active row states reload their data.
+     */
     private void completeTableMutation(ByteBuffer tableBuffer) {
-        // lastly, may need to clear table def buffer
+        // the cached definition page is outdated if the change was made in another buffer
         tableDefBufferH.possiblyInvalidate(tableDefPageNumber, tableBuffer);
 
         // update any foreign key enforcing
@@ -1443,6 +1506,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Loads the complete table definition with enough room for the data which the given updater is going to add. The
+     * new length is already written to the buffer, its limit is still the original length.
+     */
     private ByteBuffer loadCompleteTableDefinitionBufferForUpdate(TableUpdater mutator) throws IOException {
         // load complete table definition
         ByteBuffer tableBuffer = tableDefBufferH.withPage(getPageChannel(), tableDefPageNumber);
@@ -1460,7 +1527,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
         tableBuffer.limit(origTdefLen);
 
-        // set new tdef length
+        // set new tdef length, which follows the 8 byte page header
         tableBuffer.position(8);
         tableBuffer.putInt(newTdefLen);
 
@@ -1468,8 +1535,11 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Adds some usage maps for use with this table. This method is expected to be called with a small-ish number of
-     * requested usage maps.
+     * Adds usage maps for this table, all of them on the same page. The number of maps must be small enough for that.
+     *
+     * @param numMaps       number of usage maps to add
+     * @param firstUsedPage first page to record in each map, {@code null} to create empty maps
+     * @return page number of the usage maps and row number of the first one
      */
     private Map.Entry<Integer, Integer> addUsageMaps(int numMaps, Integer firstUsedPage) throws IOException {
         JetFormat format = getFormat();
@@ -1482,7 +1552,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
         // search currently known usage map buffers to find one with enough free
         // space (the numMaps should always be small enough to put them all on one
-        // page). pages will free space will probaby be newer pages (higher
+        // page). pages with free space will probably be newer pages (higher
         // numbers), so we sort in reverse order.
         Set<Integer> knownPages = new TreeSet<>(Collections.reverseOrder());
         collectUsageMapPages(knownPages);
@@ -1501,7 +1571,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
         if (umapPageNumber == PageChannel.INVALID_PAGE_NUMBER) {
 
-            // didn't find any existing pages, need to create a new one
+            // no existing page has enough free space, create a new one
             umapPageNumber = pageChannel.allocateNewPage();
             freeSpace = format.DATA_PAGE_INITIAL_FREE_SPACE;
             firstRowNum = 0;
@@ -1517,7 +1587,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             int dataOffset = rowStart + 1;
             if (firstUsedPage != null) {
-                // fill in the first used page of the usage map
+                // an inline map starts with its first page number, followed by one bit per page.
+                // set the bit of the first page
                 umapBuf.putInt(dataOffset, firstUsedPage);
                 dataOffset += 4;
                 umapBuf.put(dataOffset, (byte) 1);
@@ -1540,6 +1611,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return new AbstractMap.SimpleImmutableEntry<>(umapPageNumber, firstRowNum);
     }
 
+    /**
+     * Adds the numbers of all pages with usage maps of this table, its indexes and its columns to the given collection.
+     */
     void collectUsageMapPages(Collection<Integer> pages) {
         pages.add(ownedPages.getTablePageNumber());
         pages.add(freeSpacePages.getTablePageNumber());
@@ -1554,7 +1628,11 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * @param buffer Buffer to write to
+     * Writes the header of a new table definition.
+     *
+     * @param creator           describes the new table
+     * @param buffer            buffer to write to
+     * @param totalTableDefSize length of the whole table definition in bytes
      */
     private static void writeTableDefinitionHeader(TableCreator creator, ByteBuffer buffer, int totalTableDefSize) {
         List<ColumnBuilder> columns = creator.getColumns();
@@ -1582,9 +1660,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Writes the page header for a table definition page
-     *
-     * @param buffer Buffer to write to
+     * Writes the page header of a table definition page to the given buffer.
      */
     private static void writeTablePageHeader(ByteBuffer buffer) {
         buffer.put(PageTypes.TABLE_DEF); // Page type
@@ -1604,8 +1680,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Create the usage map definition page buffer. The "used pages" map is in row 0, the "pages with free space" map is
-     * in row 1. Index usage maps are in subsequent rows.
+     * Creates and writes the usage maps of a new table. The map of owned pages is in row 0 and the map of pages with
+     * free space in row 1, followed by the maps of the indexes.
      */
     private static void createUsageMapDefinitionBuffer(TableCreator creator) throws IOException {
         List<ColumnBuilder> lvalCols = creator.getLongValueColumns();
@@ -1689,8 +1765,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 umapBuf.put(rowStart, UsageMap.MAP_TYPE_INLINE);
 
                 if (umapType == 1 && umapPageNumber != colState.getUmapPageNumber()) {
-                    // we want to force both usage maps for a column to be on the same
-                    // data page, so just discard the previous one we wrote
+                    // both usage maps of a column must be on the same page, but the first one is still
+                    // on the previous page. write it again here and leave the old one unused
                     i--;
                     umapType = 0;
                 }
@@ -1719,6 +1795,11 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Creates the buffer for a new, empty page for usage maps.
+     *
+     * @param freeSpace free space to record in the page header, in bytes
+     */
     private static ByteBuffer createUsageMapDefPage(PageChannel pageChannel, int freeSpace) {
         ByteBuffer umapBuf = pageChannel.createPageBuffer();
         umapBuf.put(PageTypes.DATA);
@@ -1731,7 +1812,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns a single ByteBuffer which contains the entire table definition (which may span multiple database pages).
+     * Returns a single buffer with the entire table definition, which may span several pages.
+     *
+     * @param tableBuffer buffer with the first page
+     * @param pages       receives the numbers of the further pages, may be {@code null}
      */
     private ByteBuffer loadCompleteTableDefinitionBuffer(ByteBuffer tableBuffer, List<Integer> pages) throws IOException {
         int nextPage = tableBuffer.getInt(getFormat().OFFSET_NEXT_TABLE_DEF_PAGE);
@@ -1746,18 +1830,26 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             getPageChannel().readPage(nextPageBuffer, nextPage);
             nextPage = nextPageBuffer.getInt(getFormat().OFFSET_NEXT_TABLE_DEF_PAGE);
             tableBuffer = expandTableBuffer(tableBuffer);
+            // append the page without its 8 byte header
             tableBuffer.put(nextPageBuffer.array(), 8, getFormat().PAGE_SIZE - 8);
             tableBuffer.flip();
         }
         return tableBuffer;
     }
 
+    /**
+     * Copies the given buffer into a new one which has room for one more page of the table definition, without the 8
+     * byte page header.
+     */
     private ByteBuffer expandTableBuffer(ByteBuffer tableBuffer) {
         ByteBuffer newBuffer = PageChannel.createBuffer(tableBuffer.capacity() + getFormat().PAGE_SIZE - 8);
         newBuffer.put(tableBuffer);
         return newBuffer;
     }
 
+    /**
+     * Reads the columns from the table definition and initializes the column lists of this table.
+     */
     private void readColumnDefinitions(ByteBuffer tableBuffer, short columnCount) throws IOException {
         int colOffset = getFormat().OFFSET_INDEX_DEF_BLOCK + indexCount * getFormat().SIZE_INDEX_DEFINITION;
 
@@ -1772,8 +1864,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             ColumnImpl column = ColumnImpl.create(this, tableBuffer, colOffset + i * getFormat().SIZE_COLUMN_HEADER, colNames.get(i), dispIndex++);
             columns.add(column);
             if (column.isVariableLength()) {
-                // also shove it in the variable columns list, which is ordered
-                // differently from the columns list
+                // the list of variable length columns has its own order, see below
                 varColumns.add(column);
             }
         }
@@ -1782,7 +1873,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         initAutoNumberColumns();
         initCalculatedColumns();
 
-        // setup the data index for the columns
+        // the column index is the position of the value in a row array
         int colIdx = 0;
         for (ColumnImpl col : columns) {
             col.setColumnIndex(colIdx++);
@@ -1833,6 +1924,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         LOGGER.log(Level.WARNING, () -> withErrorContext(String.format("%s. Table is read-only", writeDefError)));
     }
 
+    /**
+     * Reads the index datas and logical indexes from the table definition. The indexes are sorted by number.
+     */
     private void readIndexDefinitions(ByteBuffer tableBuffer) throws IOException {
         // read index column information
         for (int i = 0; i < indexCount; i++) {
@@ -1857,6 +1951,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         Collections.sort(indexes);
     }
 
+    /**
+     * Reads the usage maps of a single column from the current position of the buffer. Invalid usage maps are logged
+     * and ignored.
+     *
+     * @return {@code false} if the end of the list was reached, {@code true} otherwise
+     */
     private boolean readColumnUsageMaps(ByteBuffer tableBuffer) throws IOException {
         short umapColNum = tableBuffer.getShort();
         if (umapColNum == IndexData.COLUMN_UNUSED) {
@@ -1870,7 +1970,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             colOwnedPages = UsageMap.read(getDatabase(), tableBuffer);
             colFreeSpacePages = UsageMap.read(getDatabase(), tableBuffer);
         } catch (IllegalStateException ex) {
-            // ignore invalid usage map info
+            // ignore invalid usage map info and continue after both references
             colOwnedPages = null;
             colFreeSpacePages = null;
             tableBuffer.position(pos + 8);
@@ -1888,7 +1988,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Writes the given page data to the given page number, clears any other relevant buffers.
+     * Writes a data page to disk. Clears the add row buffer if it holds an outdated copy of this page.
      */
     private void writeDataPage(ByteBuffer pageBuffer, int pageNumber) throws IOException {
         // write the page data
@@ -1967,9 +2067,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns the generated RowId added to a row of values created via {@link #asRowWithRowId}.
-     *
-     * @return the generated RowId added to a row of values created via {@link #asRowWithRowId}
+     * Returns the generated RowId from a row of values created via {@link #asRowWithRowId}.
      */
     public RowId getRowId(Object[] row) {
         return (RowId) row[columns.size()];
@@ -1996,10 +2094,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Add multiple rows to this table, only writing to disk after all rows have been written, and every time a data
-     * page is filled.
+     * Adds rows to this table. Data pages are written whenever one is full and after the last row.
      *
-     * @param rows List of Object[] row values
+     * @param rows         row values
+     * @param isBatchWrite {@code true} to report a failure as {@link BatchUpdateException} with the number of rows
+     *                     written before it, {@code false} to throw the original exception
+     * @return the given rows, or a copy if a row was too short or not an {@code Object[]}
      */
     protected List<? extends Object[]> addRows(List<? extends Object[]> rows, final boolean isBatchWrite) throws IOException {
         if (rows.isEmpty()) {
@@ -2038,7 +2138,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                         dupeRows.set(i, row);
                     }
 
-                    // handle various value massaging activities
+                    // fill in default values and validate the input
                     for (ColumnImpl column : columns) {
                         if (!column.isAutoNumber()) {
                             Object val = column.getRowValue(row);
@@ -2108,7 +2208,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                     addDataPageRow(dataPage, rowSize, getFormat(), 0);
                     dataPage.put(rowData);
 
-                    // return rowTd if desired
+                    // return rowId if desired
                     if (row.length > numCols && row[numCols] == ColumnImpl.RETURN_ROW_ID) {
                         row[numCols] = rowId;
                     }
@@ -2118,7 +2218,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
                 writeDataPage(dataPage, pageNumber);
 
-                // Update tdef page
+                // update tdef page
                 updateTableDefinition(rows.size());
 
             } catch (Exception ex2) {
@@ -2148,12 +2248,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
                 } else if (updateCount > 0) {
 
-                    // attempt to flush the rows already written to disk
+                    // the rows before the failed one are fine, attempt to write them to disk
                     try {
 
                         writeDataPage(dataPage, pageNumber);
 
-                        // Update tdef page
+                        // update tdef page
                         updateTableDefinition(updateCount);
 
                     } catch (Exception ex) {
@@ -2194,12 +2294,19 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return rows;
     }
 
+    /**
+     * Copies the values of the given columns from the array into the map.
+     */
     private static void returnRowValues(Map<String, Object> row, Object[] rowValues, List<ColumnImpl> cols) {
         for (ColumnImpl col : cols) {
             col.setRowValue(row, col.getRowValue(rowValues));
         }
     }
 
+    /**
+     * Checks whether writing to the file failed, i.e. whether the exception or one of its causes is an
+     * {@link IOException} other than {@link JackcessException}.
+     */
     private static boolean isWriteFailure(Throwable t) {
         while (t != null) {
             if (t instanceof IOException && !(t instanceof JackcessException)) {
@@ -2217,17 +2324,21 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Update the row with the given id. Provided RowId must have previously been returned from this Table.
+     * Updates the row with the given id, which must have been returned from this table.
      *
      * @return the given row, updated with the current row values
-     * @throws IllegalStateException if the given row is not valid, or deleted.
+     * @throws IllegalArgumentException if the given row is not valid
+     * @throws IllegalStateException    if the given row is deleted
      */
     public Object[] updateRow(RowId rowId, Object... row) throws IOException {
         return updateRow(getDefaultCursor().getRowState(), (RowIdImpl) rowId, row);
     }
 
     /**
-     * Update the row for the given rowId.
+     * Updates the row for the given rowId and all indexes. Foreign keys are enforced first, which may change rows in
+     * other tables. Columns set to {@link Column#KEEP_VALUE} keep their value.
+     *
+     * @return the row with the current values, a new array if the given one is too short or not an {@code Object[]}
      */
     public Object[] updateRow(RowState rowState, RowIdImpl rowId, Object... row) throws IOException {
         requireValidRowId(rowId);
@@ -2258,7 +2369,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             Map<ColumnImpl, byte[]> keepRawVarValues = Collections.emptyMap();
             boolean keepRawVarValuesInitialized = false;
 
-            // handle various value massaging activities
+            // determine the new value of each column and validate it if it has changed
             for (ColumnImpl column : columns) {
 
                 if (column.isAutoNumber()) {
@@ -2350,7 +2461,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             if (oldRowSize >= rowSize) {
 
-                // awesome, slap it in!
+                // the new data fits into the space of the old row
                 rowBuffer.put(newRowData);
 
                 // grab the page we just updated
@@ -2359,7 +2470,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             } else {
 
-                // bummer, need to find a new page for the data
+                // the row has grown, so its data must go to other free space
                 dataPage = findFreeRowSpace(rowSize, null, PageChannel.INVALID_PAGE_NUMBER);
                 pageNumber = addRowBufferH.getPageNumber();
 
@@ -2402,10 +2513,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Update the given column's value for the given row id. Provided RowId must have previously been returned from this
-     * Table.
+     * Updates a single column of the row with the given id, which must have been returned from this table.
      *
-     * @throws IllegalStateException if the given row is not valid, or deleted.
+     * @throws IllegalArgumentException if the given row is not valid
+     * @throws IllegalStateException    if the given row is deleted
      */
     public void updateValue(Column column, RowId rowId, Object value) throws IOException {
         Object[] row = new Object[columns.size()];
@@ -2415,12 +2526,27 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         updateRow(rowId, row);
     }
 
+    /**
+     * Updates the row for the given rowId with the values from the map. Columns missing in the map keep their value.
+     *
+     * @return the given map, updated with the current row values
+     */
     public <M extends Map<String, Object>> M updateRowFromMap(RowState rowState, RowIdImpl rowId, M row) throws IOException {
         Object[] rowValues = updateRow(rowState, rowId, asUpdateRow(row));
         returnRowValues(row, rowValues, columns);
         return row;
     }
 
+    /**
+     * Returns a data page with room for a row of the given size. Creates a new page if the given page, or the last page
+     * with free space, is too full.
+     *
+     * @param rowSize    size of the row in bytes
+     * @param dataPage   page which is currently being filled, {@code null} to look for one. It is written to disk if
+     *                   the row does not fit.
+     * @param pageNumber number of the given page
+     * @return page to add the row to, its number is available from the add row buffer
+     */
     private ByteBuffer findFreeRowSpace(int rowSize, ByteBuffer dataPage, int pageNumber) throws IOException {
         // assume incoming page is modified
         boolean modifiedPage = true;
@@ -2431,7 +2557,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             dataPage = findFreeRowSpace(ownedPages, freeSpacePages, addRowBufferH);
 
             if (dataPage == null) {
-                // No data pages exist (with free space). Create a new one.
+                // there is no data page with free space, create a new one
                 return newDataPage();
             }
 
@@ -2443,7 +2569,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
         if (!rowFitsOnDataPage(rowSize, dataPage, getFormat())) {
 
-            // Last data page is full. Write old one and create a new one.
+            // the page is too full for this row. write it if necessary and create a new one
             if (modifiedPage) {
                 writeDataPage(dataPage, pageNumber);
             }
@@ -2455,9 +2581,14 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return dataPage;
     }
 
+    /**
+     * Searches backwards for the last data page which is listed as having free space. Does not check how much space is
+     * left.
+     *
+     * @return the page, {@code null} if there is none
+     */
     static ByteBuffer findFreeRowSpace(UsageMap ownedPages, UsageMap freeSpacePages, TempPageHolder rowBufferH) throws IOException {
-        // find last data page (Not bothering to check other pages for free
-        // space.)
+        // take the last data page with free space, earlier pages are not considered
         UsageMap.PageCursor revPageCursor = ownedPages.cursor();
         revPageCursor.afterLast();
         while (true) {
@@ -2480,7 +2611,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Updates the table definition after rows are modified.
+     * Writes the row count, autonumbers and index changes to disk after rows were modified.
+     *
+     * @param rowCountInc number of rows added, negative if rows were deleted
      */
     private void updateTableDefinition(int rowCountInc) throws IOException {
         // load table definition
@@ -2509,9 +2642,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Create a new data page
+     * Creates an empty data page and adds it to the usage maps of this table.
      *
-     * @return Page number of the new page
+     * @return the new page, its number is available from the add row buffer
      */
     private ByteBuffer newDataPage() throws IOException {
         ByteBuffer dataPage = addRowBufferH.withNewPage(getPageChannel());
@@ -2528,19 +2661,21 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return dataPage;
     }
 
-    // exposed for unit tests
+    /**
+     * Serializes a row into a byte buffer. Exposed for unit tests.
+     */
     protected ByteBuffer createRow(Object[] rowArray, ByteBuffer buffer) throws IOException {
         return createRow(rowArray, buffer, 0, Collections.emptyMap());
     }
 
     /**
-     * Serialize a row of Objects into a byte buffer.
+     * Serializes a row into a byte buffer.
      *
-     * @param rowArray row data, expected to be correct length for this table
-     * @param buffer buffer to which to write the row data
-     * @param minRowSize min size for result row
-     * @param rawVarValues optional, pre-written values for var length columns (enables re-use of previously written
-     *            values).
+     * @param rowArray     row data, expected to have the correct length for this table
+     * @param buffer       buffer to write the row data to
+     * @param minRowSize   minimum size of the resulting row
+     * @param rawVarValues already serialized values of variable length columns, which are reused instead of writing
+     *                     them again
      * @return the given buffer, filled with the row data
      */
     private ByteBuffer createRow(Object[] rowArray, ByteBuffer buffer, int minRowSize, Map<ColumnImpl, byte[]> rawVarValues) throws IOException {
@@ -2552,7 +2687,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         buffer.putShort(maxColumnCount);
         NullMask nullMask = new NullMask(maxColumnCount);
 
-        // Fixed length column data comes first
+        // fixed length column data comes first
         int fixedDataStart = buffer.position();
         int fixedDataEnd = fixedDataStart;
         for (ColumnImpl col : columns) {
@@ -2565,6 +2700,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
 
             if (col.storeInNullMask()) {
 
+                // a boolean is stored as its null mask bit and has no data of its own
                 if (col.writeToNullMask(rowValue)) {
                     nullMask.markNotNull(col);
                 }
@@ -2582,7 +2718,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
 
             // always insert space for the entire fixed data column length
-            // (including null values), access expects the row to always be at least
+            // (including null values), Access expects the row to always be at least
             // big enough to hold all fixed values
             buffer.position(fixedDataStart + col.getFixedDataOffset() + col.getLength());
 
@@ -2604,7 +2740,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // figure out how much space remains for var length data. first,
             // account for already written space
             maxRowSize -= buffer.position();
-            // now, account for trailer space
+            // now, account for the trailer: end of data offset (2 bytes), one offset per
+            // variable length column, number of these columns (2 bytes) and null mask
             int trailerSize = nullMask.byteSize() + 4 + maxVarColumnCount * 2;
             maxRowSize -= trailerSize;
 
@@ -2617,7 +2754,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 }
             }
 
-            // Now write out variable length column data
+            // now write out variable length column data
             short[] varColumnOffsets = new short[maxVarColumnCount];
             int varColumnOffsetsIndex = 0;
             for (ColumnImpl varCol : varColumns) {
@@ -2680,15 +2817,14 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             // insert padding if necessary
             padRowBuffer(buffer, minRowSize, trailerSize);
 
-            buffer.putShort((short) eod); // EOD marker
+            buffer.putShort((short) eod); // end of data
 
             try {
-                // Now write out variable length offsets
-                // Offsets are stored in reverse order
+                // now write out the variable length offsets, in reverse order
                 for (int i = maxVarColumnCount - 1; i >= 0; i--) {
                     buffer.putShort(varColumnOffsets[i]);
                 }
-                buffer.putShort(maxVarColumnCount); // Number of var length columns
+                buffer.putShort(maxVarColumnCount); // number of variable length columns
             } catch (BufferOverflowException ex) {
                 // if the data is too big for the buffer, then we have gone over the max row size
                 throw new InvalidValueException(withErrorContext(String.format("Row size %s is too large", buffer.limit())));
@@ -2717,8 +2853,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         writeRowState.resetAutoNumber();
         for (ColumnImpl col : autoNumColumns) {
 
-            // ignore input row value, use original row value (unless explicitly
-            // enabled)
+            // ignore input row value, generate the next number (unless inserting is
+            // explicitly enabled)
             Object inRowValue = getInputAutoNumberRowValue(enableInsert, col, row);
 
             ColumnImpl.AutoNumberGenerator autoNumGen = col.getAutoNumberGenerator();
@@ -2751,7 +2887,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Optionally get the input autonumber row value for the given column from the given row if one was provided.
+     * Returns the value given for an autonumber column, {@code null} if none was given or if inserting autonumbers is
+     * not enabled.
      */
     private static Object getInputAutoNumberRowValue(boolean enableInsert, ColumnImpl col, Object[] row) {
         if (!enableInsert) {
@@ -2767,7 +2904,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Restores all autonumber column values from a failed add row.
+     * Takes back the autonumbers assigned to a row which could not be added, so that they are used again.
      */
     private void restoreAutoNumbersFromAdd(Object[] row) {
         if (autoNumColumns.isEmpty()) {
@@ -2780,6 +2917,13 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Fills the row with zeros up to the minimum size.
+     *
+     * @param buffer      buffer positioned after the row data written so far
+     * @param minRowSize  minimum size of the whole row in bytes
+     * @param trailerSize number of bytes which will still be written after the padding
+     */
     private static void padRowBuffer(ByteBuffer buffer, int minRowSize, int trailerSize) {
         int pos = buffer.position();
         if (pos + trailerSize < minRowSize) {
@@ -2795,45 +2939,67 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return rowCount;
     }
 
+    /**
+     * Increments the last long autonumber and returns the new value.
+     */
     int getNextLongAutoNumber() {
         // note, the saved value is the last one handed out, so pre-increment
         return ++lastLongAutoNumber;
     }
 
+    /**
+     * Returns the last long autonumber handed out, without changing it.
+     */
     int getLastLongAutoNumber() {
-        // gets the last used auto number (does not modify)
         return lastLongAutoNumber;
     }
 
+    /**
+     * Raises the last long autonumber to the given value if that is higher.
+     */
     void adjustLongAutoNumber(int inLongAutoNumber) {
         if (inLongAutoNumber > lastLongAutoNumber) {
             lastLongAutoNumber = inLongAutoNumber;
         }
     }
 
+    /**
+     * Takes back the given long autonumber, so that it is handed out again next.
+     */
     void restoreLastLongAutoNumber(int newLastLongAutoNumber) {
-        // restores the last used auto number
+        // the given number was handed out but not used, so the one before it is the last
         lastLongAutoNumber = newLastLongAutoNumber - 1;
     }
 
+    /**
+     * Increments the last complex type autonumber and returns the new value.
+     */
     int getNextComplexTypeAutoNumber() {
         // note, the saved value is the last one handed out, so pre-increment
         return ++lastComplexTypeAutoNumber;
     }
 
+    /**
+     * Returns the last complex type autonumber handed out, without changing it.
+     */
     int getLastComplexTypeAutoNumber() {
-        // gets the last used auto number (does not modify)
         return lastComplexTypeAutoNumber;
     }
 
+    /**
+     * Raises the last complex type autonumber to the given value if that is higher.
+     */
     void adjustComplexTypeAutoNumber(int inComplexTypeAutoNumber) {
         if (inComplexTypeAutoNumber > lastComplexTypeAutoNumber) {
             lastComplexTypeAutoNumber = inComplexTypeAutoNumber;
         }
     }
 
+    /**
+     * Takes back the given complex type autonumber, so that it is handed out again next.
+     */
     void restoreLastComplexTypeAutoNumber(int newLastComplexTypeAutoNumber) {
-        // restores the last used auto number
+        // the given number was handed out but not used, so the one before it is the last
         lastComplexTypeAutoNumber = newLastComplexTypeAutoNumber - 1;
     }
 
@@ -2845,19 +3011,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns a simple String representation of the entire table in tab-delimited format.
-     *
-     * @return A simple String representation of the entire table in tab-delimited format
+     * Returns all rows of this table as tab-delimited text with a header line.
      */
     public String display() throws IOException {
         return display(Long.MAX_VALUE);
     }
 
     /**
-     * Returns a simple String representation of the entire table in tab-delimited format.
+     * Returns all rows of this table as tab-delimited text with a header line.
      *
-     * @param limit Maximum number of rows to display
-     * @return A simple String representation of the entire table in tab-delimited format
+     * @param limit intended as the maximum number of rows, but currently ignored
      */
     public String display(long limit) throws IOException {
         reset();
@@ -2897,8 +3060,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Returns the row count for the current page. If the page is invalid ({@code null}) or the page is not a DATA page,
-     * 0 is returned.
+     * Returns the number of rows on the given page, 0 if it is {@code null} or not a data page.
      */
     static int getRowsOnDataPage(ByteBuffer rowBuffer, JetFormat format) {
         int rowsOnPage = 0;
@@ -2909,7 +3071,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * @throws IllegalStateException if the given rowId is invalid
+     * Checks that the given rowId is valid.
+     *
+     * @throws IllegalArgumentException if it is not
      */
     private void requireValidRowId(RowIdImpl rowId) {
         if (!rowId.isValid()) {
@@ -2918,7 +3082,10 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * @throws IllegalStateException if the given row is invalid or deleted
+     * Checks that the given row exists and is not deleted.
+     *
+     * @throws IllegalArgumentException if it is invalid
+     * @throws IllegalStateException    if it is deleted
      */
     private void requireNonDeletedRow(RowState rowState, RowIdImpl rowId) {
         if (!rowState.isValid()) {
@@ -2929,38 +3096,68 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Checks whether the deleted flag is set in the given row start, which must still contain its flags.
+     */
     public static boolean isDeletedRow(short rowStart) {
         return (rowStart & DELETED_ROW_MASK) != 0;
     }
 
+    /**
+     * Checks whether the overflow flag is set in the given row start, which must still contain its flags. The data of
+     * an overflow row is on another page.
+     */
     public static boolean isOverflowRow(short rowStart) {
         return (rowStart & OVERFLOW_ROW_MASK) != 0;
     }
 
+    /**
+     * Removes the flags from the given row start and returns the plain offset.
+     */
     public static short cleanRowStart(short rowStart) {
         return (short) (rowStart & OFFSET_MASK);
     }
 
+    /**
+     * Returns the offset at which the given row starts on the page, without flags.
+     */
     public static short findRowStart(ByteBuffer buffer, int rowNum, JetFormat format) {
         return cleanRowStart(buffer.getShort(getRowStartOffset(rowNum, format)));
     }
 
+    /**
+     * Returns the position on the page which holds the start of the given row.
+     */
     public static int getRowStartOffset(int rowNum, JetFormat format) {
         return format.OFFSET_ROW_START + format.SIZE_ROW_LOCATION * rowNum;
     }
 
+    /**
+     * Returns the offset at which the given row ends on the page (exclusive). Rows are stored from the end of the page
+     * backwards, so this is the start of the previous row, or the page size for the first row.
+     */
     public static short findRowEnd(ByteBuffer buffer, int rowNum, JetFormat format) {
         return (short) (rowNum == 0 ? format.PAGE_SIZE : cleanRowStart(buffer.getShort(getRowEndOffset(rowNum, format))));
     }
 
+    /**
+     * Returns the position on the page which holds the end of the given row, which is the start of the previous row.
+     * Not valid for row 0.
+     */
     public static int getRowEndOffset(int rowNum, JetFormat format) {
         return format.OFFSET_ROW_START + format.SIZE_ROW_LOCATION * (rowNum - 1);
     }
 
+    /**
+     * Returns the space a row of the given size takes up on a data page, including its entry in the row offset table.
+     */
     public static int getRowSpaceUsage(int rowSize, JetFormat format) {
         return rowSize + format.SIZE_ROW_LOCATION;
     }
 
+    /**
+     * Collects the autonumber columns of this table.
+     */
     private void initAutoNumberColumns() {
         for (ColumnImpl c : columns) {
             if (c.isAutoNumber()) {
@@ -2969,6 +3166,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Passes the calculated columns of this table to the evaluator.
+     */
     private void initCalculatedColumns() {
         for (ColumnImpl c : columns) {
             if (c.isCalculated()) {
@@ -2977,13 +3177,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         }
     }
 
+    /**
+     * Checks whether the identifier belongs to this table, which is also the case if it does not name a table.
+     */
     boolean isThisTable(Identifier identifier) {
         String collectionName = identifier.getCollectionName();
         return collectionName == null || collectionName.equalsIgnoreCase(getName());
     }
 
     /**
-     * Returns {@code true} if a row of the given size will fit on the given data page, {@code false} otherwise.
+     * Checks whether a row of the given size fits on the given data page.
      */
     public static boolean rowFitsOnDataPage(int rowLength, ByteBuffer dataPage, JetFormat format) {
         int rowSpaceUsage = getRowSpaceUsage(rowLength, format);
@@ -2993,7 +3196,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Duplicates and returns a row of data, optionally with a longer length filled with {@code null}.
+     * Copies a row into an array of the given length. Missing values are {@code null}.
      */
     static Object[] dupeRow(Object[] row, int newRowLength) {
         Object[] copy = new Object[newRowLength];
@@ -3001,11 +3204,17 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         return copy;
     }
 
+    /**
+     * Appends the names of the database and this table to the given message.
+     */
     String withErrorContext(String msg) {
         return msg + " (Db=" + getDatabase().getName() + "; Table=" + getName() + ")";
     }
 
-    /** various statuses for the row data */
+    /**
+     * What is known about a row. The order matters, because {@link RowState} compares ordinals: everything from
+     * {@code VALID} on is an existing row.
+     */
     private enum RowStatus {
         INIT,
         INVALID_PAGE,
@@ -3016,7 +3225,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         OVERFLOW
     }
 
-    /** the phases the RowState moves through as the data is parsed */
+    /**
+     * How far a row has been located, in this order.
+     */
     private enum RowStateStatus {
         INIT,
         AT_HEADER,
@@ -3024,26 +3235,37 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Maintains state for writing a new row of data.
+     * Maintains the state for writing a new row of data.
      */
     protected static class WriteRowState {
         private int complexAutoNumber = ColumnImpl.INVALID_AUTO_NUMBER;
 
+        /**
+         * Returns the autonumber shared by the complex columns of the row, {@link ColumnImpl#INVALID_AUTO_NUMBER} if
+         * none has been assigned yet.
+         */
         public int getComplexAutoNumber() {
             return complexAutoNumber;
         }
 
+        /**
+         * Sets the autonumber shared by the complex columns of the row.
+         */
         public void setComplexAutoNumber(int complexAutoNumber) {
             this.complexAutoNumber = complexAutoNumber;
         }
 
+        /**
+         * Clears the complex autonumber before the next row is written.
+         */
         public void resetAutoNumber() {
             complexAutoNumber = ColumnImpl.INVALID_AUTO_NUMBER;
         }
     }
 
     /**
-     * Maintains the state of reading/updating a row of data.
+     * Maintains the state of reading or updating a row of data. A row is known by its header row. If it has grown too
+     * large for its page, the header row only points to the final row with the data.
      */
     public final class RowState extends WriteRowState implements ErrorHandler.Location {
         /** Buffer used for reading the header row data pages */
@@ -3073,8 +3295,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         /** null mask for the last row */
         private NullMask             nullMask;
         /**
-         * last modification count seen on the table we track this so that the rowState can detect updates to the table
-         * and re-read any buffered data
+         * last modification count seen on the table, used to detect updates to the table and re-read any buffered data
          */
         private int                  lastModCount;
         /** optional error handler to use when row errors are encountered */
@@ -3082,6 +3303,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         /** cached variable column offsets for jump-table based rows */
         private short[]              varColOffsets;
 
+        /**
+         * Creates a row state, using the given type of buffer for the header page.
+         */
         private RowState(TempBufferHolder.Type headerType) {
             headerRowBufferH = TempPageHolder.newHolder(headerType);
             rowValues = new Object[getColumnCount()];
@@ -3093,14 +3317,23 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return TableImpl.this;
         }
 
+        /**
+         * Returns the error handler of this row state, or the one of the table if none was set.
+         */
         public ErrorHandler getErrorHandler() {
             return errorHandler != null ? errorHandler : getTable().getErrorHandler();
         }
 
+        /**
+         * Sets the error handler for this row state, {@code null} to use the one of the table.
+         */
         public void setErrorHandler(ErrorHandler newErrorHandler) {
             errorHandler = newErrorHandler;
         }
 
+        /**
+         * Discards everything known about the current row. The page buffers are kept.
+         */
         public void reset() {
             resetAutoNumber();
             finalRowId = null;
@@ -3116,10 +3349,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
+        /**
+         * Returns {@code true} if the table has not been modified since this state last looked at it.
+         */
         public boolean isUpToDate() {
             return modCount == lastModCount;
         }
 
+        /**
+         * Discards the current row and the page buffers if the table was modified in the meantime.
+         */
         private void checkForModification() {
             if (!isUpToDate()) {
                 reset();
@@ -3134,6 +3373,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
+        /**
+         * Returns the page with the row data, which is the header page unless the row has overflowed.
+         */
         private ByteBuffer getFinalPage() throws IOException {
             if (finalRowBuffer == null) {
                 // (re)load current page
@@ -3142,6 +3384,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return finalRowBuffer;
         }
 
+        /**
+         * Returns the id of the row with the actual data, which is the header row unless the row has overflowed.
+         */
         public RowIdImpl getFinalRowId() {
             if (finalRowId == null) {
                 finalRowId = getHeaderRowId();
@@ -3149,48 +3394,82 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return finalRowId;
         }
 
+        /**
+         * Sets what is known about the row itself.
+         */
         private void setRowStatus(RowStatus rowStatus) {
             this.rowStatus = rowStatus;
         }
 
+        /**
+         * Returns {@code true} if the row exists, even if it is deleted.
+         */
         public boolean isValid() {
             return rowStatus.ordinal() >= RowStatus.VALID.ordinal();
         }
 
+        /**
+         * Returns {@code true} if the row is deleted.
+         */
         public boolean isDeleted() {
             return rowStatus == RowStatus.DELETED;
         }
 
+        /**
+         * Returns {@code true} if the row data is on another page.
+         */
         public boolean isOverflow() {
             return rowStatus == RowStatus.OVERFLOW;
         }
 
+        /**
+         * Returns {@code true} if the page number of the row belongs to this table.
+         */
         public boolean isHeaderPageNumberValid() {
             return rowStatus.ordinal() > RowStatus.INVALID_PAGE.ordinal();
         }
 
+        /**
+         * Returns {@code true} if the row number exists on the page.
+         */
         public boolean isHeaderRowNumberValid() {
             return rowStatus.ordinal() > RowStatus.INVALID_ROW.ordinal();
         }
 
+        /**
+         * Sets how far the row has been located.
+         */
         private void setStatus(RowStateStatus status) {
             this.status = status;
         }
 
+        /**
+         * Returns {@code true} if the header row has been read.
+         */
         public boolean isAtHeaderRow() {
             return status.ordinal() >= RowStateStatus.AT_HEADER.ordinal();
         }
 
+        /**
+         * Returns {@code true} if all overflow pointers have been followed.
+         */
         public boolean isAtFinalRow() {
             return status.ordinal() >= RowStateStatus.AT_FINAL.ordinal();
         }
 
+        /**
+         * Caches the value of the column with the given index and returns it.
+         */
         private Object withRowCacheValue(int idx, Object value) {
             haveRowValues = true;
             rowValues[idx] = value;
             return value;
         }
 
+        /**
+         * Returns the cached value of the column with the given index. Mutable values may have been changed by the
+         * caller, so {@code null} is returned for them, as for values which are not cached.
+         */
         private Object withRowCacheValue(int idx) {
             Object value = rowValues[idx];
             // only return immutable values. mutable values could have been
@@ -3198,10 +3477,16 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return ColumnImpl.isImmutableValue(value) ? value : null;
         }
 
+        /**
+         * Returns a copy of the cached row values. Columns which have not been read yet are {@code null}.
+         */
         public Object[] getRowCacheValues() {
             return dupeRow(rowValues, rowValues.length);
         }
 
+        /**
+         * Returns the null mask of the current row and reads it from the given buffer the first time.
+         */
         public NullMask getNullMask(ByteBuffer rowBuffer) {
             if (nullMask == null) {
                 nullMask = getRowNullMask(rowBuffer);
@@ -3209,27 +3494,48 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return nullMask;
         }
 
+        /**
+         * Returns the cached offsets of the variable length columns, {@code null} if they have not been read yet.
+         */
         private short[] getVarColOffsets() {
             return varColOffsets;
         }
 
+        /**
+         * Caches the offsets of the variable length columns.
+         */
         private void setVarColOffsets(short[] varColOffsets) {
             this.varColOffsets = varColOffsets;
         }
 
+        /**
+         * Returns the id of the header row, which is the id by which the row is known outside of this class.
+         */
         public RowIdImpl getHeaderRowId() {
             return headerRowId;
         }
 
+        /**
+         * Returns the number of rows on the header page, including deleted ones.
+         */
         public int getRowsOnHeaderPage() {
             return rowsOnHeaderPage;
         }
 
+        /**
+         * Returns the header page, reloaded if the table was modified.
+         */
         private ByteBuffer getHeaderPage() throws IOException {
             checkForModification();
             return headerRowBufferH.getPage(getPageChannel());
         }
 
+        /**
+         * Moves to the page of the given row and checks that the page and row number exist. Does nothing if this state
+         * is already at that row.
+         *
+         * @return the header page, {@code null} if the page or row number is not valid
+         */
         private ByteBuffer withHeaderRow(RowIdImpl rowId) throws IOException {
             checkForModification();
 
@@ -3238,7 +3544,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                 return isValid() ? getHeaderPage() : null;
             }
 
-            // rejigger everything
+            // start over with the new row
             reset();
             headerRowId = rowId;
             finalRowId = rowId;
@@ -3262,6 +3568,12 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return finalRowBuffer;
         }
 
+        /**
+         * Moves to the page an overflow pointer refers to.
+         *
+         * @return the page with the given row
+         * @throws IllegalStateException if the table was modified or the current row has no overflow
+         */
         private ByteBuffer withOverflowRow(RowIdImpl rowId) throws IOException {
             // this should never see modifications because it only happens within
             // the positionAtRowData method
@@ -3276,15 +3588,17 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             return finalRowBuffer;
         }
 
+        /**
+         * Passes an error while reading a column to the error handler and returns the value to use for it.
+         */
         private Object handleRowError(ColumnImpl column, byte[] columnData, Exception error) throws IOException {
             return getErrorHandler().handleRowError(column, columnData, this, error);
         }
 
         /**
-         * Sets a new buffer to the correct row header page according to the given rowId. Deleted state is
-         * determined, but overflow row pointers are not followed.
+         * Moves to the header row with the given id and reads its flags. Overflow pointers are not followed.
          *
-         * @return a ByteBuffer of the relevant page, or null if row was invalid
+         * @return the page with the header row, {@code null} if the row is invalid
          */
         public ByteBuffer positionAtRowHeader(RowIdImpl rowId) throws IOException {
             ByteBuffer rowBuffer = withHeaderRow(rowId);
@@ -3324,7 +3638,8 @@ public class TableImpl implements Table, PropertyMaps.Owner {
     }
 
     /**
-     * Utility for managing calculated columns. Calculated columns need to be evaluated in dependency order.
+     * Evaluates the calculated columns of a table. A calculated column can use others, so they are evaluated in
+     * dependency order.
      */
     private final class CalcColEvaluator {
         /**
@@ -3333,6 +3648,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
         private final List<ColumnImpl> calcColumns = new ArrayList<>(1);
         private boolean                sorted;
 
+        /**
+         * Adds a calculated column. Ignored if expression evaluation is disabled.
+         */
         public void add(ColumnImpl col) {
             if (!getDatabase().isEvaluateExpressions()) {
                 return;
@@ -3342,11 +3660,17 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             sorted = false;
         }
 
+        /**
+         * Causes the columns to be sorted again before the next calculation.
+         */
         public void reSort() {
             // mark columns for re-sort on next use
             sorted = false;
         }
 
+        /**
+         * Evaluates all calculated columns and stores the results in the given row.
+         */
         public void calculate(Object[] row) throws IOException {
             if (!sorted) {
                 sortColumnsByDeps();
@@ -3359,6 +3683,9 @@ public class TableImpl implements Table, PropertyMaps.Owner {
             }
         }
 
+        /**
+         * Sorts the calculated columns so that each one comes after the calculated columns it uses.
+         */
         private void sortColumnsByDeps() {
 
             // a topological sort sorts nodes where A -> B such that A ends up in
