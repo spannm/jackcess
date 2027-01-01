@@ -375,7 +375,8 @@ public final class TestUtil {
     }
 
     /**
-     * Creates a subdirectory of the system's temp file directory.
+     * Creates a subdirectory of the system's temp file directory, unless it exists.
+     *
      * @param subdirs subdirectory names
      * @return temp directory
      * @throws UncheckedIOException If the subdirectory could not be created
@@ -385,8 +386,11 @@ public final class TestUtil {
         for (String dir : subdirs) {
             tempDir = new File(tempDir, dir);
         }
-        if (!tempDir.exists() && !tempDir.mkdirs()) {
-            throw new UncheckedIOException(new IOException("Could not create directory " + tempDir));
+        try {
+            // unlike mkdirs, this does not fail if another test JVM creates the directory at the same time
+            Files.createDirectories(tempDir.toPath());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(String.format("Could not create directory %s", tempDir), ex);
         }
         return tempDir;
     }
@@ -402,7 +406,10 @@ public final class TestUtil {
     public static File createTempFile(String prefix, String suffix, boolean keep) {
         File tempFile = createTempFileName(prefix, suffix);
         try {
-            tempFile.createNewFile();
+            // another test JVM may have chosen the same name
+            while (!tempFile.createNewFile()) {
+                tempFile = createTempFileName(prefix, suffix);
+            }
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
