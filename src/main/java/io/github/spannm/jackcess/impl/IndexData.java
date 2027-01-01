@@ -683,9 +683,7 @@ public final class IndexData {
             // nothing to do
             return change;
         }
-        if (nullCount > 0 && (isBackingPrimaryKey() || isRequired())) {
-            throw new ConstraintViolationException(withErrorContext("Null value found in row " + Arrays.toString(row) + " for primary key or required index"));
-        }
+        requireNoNullViolation(row, nullCount);
 
         // make sure we've parsed the entries
         initialize();
@@ -713,7 +711,7 @@ public final class IndexData {
             // defined by Access.
             boolean isDupeEntry = (nextPos != null && newEntry.equalsEntryBytes(nextPos.getEntry())) || (prevPos != null && newEntry.equalsEntryBytes(prevPos.getEntry()));
             if (isUnique() && !isNullEntry && isDupeEntry) {
-                throw new ConstraintViolationException(withErrorContext("New row " + Arrays.toString(row) + " violates uniqueness constraint for index"));
+                throw createUniqueViolation(row);
             }
 
             change.setAddRow(newEntry, dataPage, idx, isDupeEntry);
@@ -723,6 +721,53 @@ public final class IndexData {
             change.setOldRow(newEntry);
         }
         return change;
+    }
+
+    /**
+     * Checks whether the given row could be updated without violating a constraint of this index.
+     * Unlike {@link #prepareUpdateRow} this does not modify the index.
+     * <p>
+     * Forces index initialization.
+     *
+     * @param rowId  rowId of the row to be updated
+     * @param newRow Row to be added
+     * @throws ConstraintViolationException if the new row violates a constraint of this index
+     */
+    void validateUpdateRow(RowIdImpl rowId, Object[] newRow) throws IOException {
+        int nullCount = countNullValues(newRow);
+        boolean isNullEntry = nullCount == columns.size();
+        if (shouldIgnoreNulls() && isNullEntry) {
+            return;
+        }
+        requireNoNullViolation(newRow, nullCount);
+        if (!isUnique() || isNullEntry) {
+            return;
+        }
+
+        // the row being updated may keep its own entry, any other row with the same entry is a duplicate
+        EntryCursor cursor = cursor(newRow, true, newRow, true);
+        Entry endEntry = cursor.getLastEntry();
+        for (Entry entry = cursor.getNextEntry(); !endEntry.equals(entry); entry = cursor.getNextEntry()) {
+            if (!entry.getRowId().equals(rowId)) {
+                throw createUniqueViolation(newRow);
+            }
+        }
+    }
+
+    /**
+     * Throws if the given row has null values which this index does not allow.
+     */
+    private void requireNoNullViolation(Object[] row, int nullCount) throws ConstraintViolationException {
+        if (nullCount > 0 && (isBackingPrimaryKey() || isRequired())) {
+            throw new ConstraintViolationException(withErrorContext(String.format("Null value found in row %s for primary key or required index", Arrays.toString(row))));
+        }
+    }
+
+    /**
+     * Creates the exception for a row which duplicates an entry of this unique index.
+     */
+    private ConstraintViolationException createUniqueViolation(Object[] row) {
+        return new ConstraintViolationException(withErrorContext(String.format("New row %s violates uniqueness constraint for index", Arrays.toString(row))));
     }
 
     /**

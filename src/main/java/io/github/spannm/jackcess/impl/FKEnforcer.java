@@ -149,10 +149,11 @@ final class FKEnforcer {
     /**
      * Handles foregn-key constraints when updating a row.
      *
+     * @param rowId  id of the row being updated
      * @param oldRow old row in the Table's row format, including all values used in any foreign-key relationships
      * @param newRow new row in the Table's row format, including all values used in any foreign-key relationships
      */
-    public void updateRow(Object[] oldRow, Object[] newRow) throws IOException {
+    public void updateRow(RowIdImpl rowId, Object[] oldRow, Object[] newRow) throws IOException {
         if (!enforcing() || !anyUpdates(oldRow, newRow)) {
             // no changes were made to any relevant columns
             return;
@@ -186,8 +187,17 @@ final class FKEnforcer {
 
             // lastly, update the tables for which we are the primary table in the
             // relationship
+            boolean validated = false;
             for (Joiner joiner : primaryJoinersDoUp) {
                 if (anyUpdates(joiner, oldRow, newRow)) {
+                    if (!validated) {
+                        // cascaded changes are not rolled back, so make sure that our own indexes
+                        // accept the new row before touching any other table
+                        for (IndexData indexData : table.getIndexDatas()) {
+                            indexData.validateUpdateRow(rowId, newRow);
+                        }
+                        validated = true;
+                    }
                     updateSecondaryValues(joiner, oldRow, newRow);
                 }
             }

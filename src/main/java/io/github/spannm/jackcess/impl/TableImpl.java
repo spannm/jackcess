@@ -2325,7 +2325,7 @@ public class TableImpl implements Table, PropertyMaps.Owner {
                     Object[] oldRowValues = rowState.getRowCacheValues();
 
                     // check foreign keys before actually updating
-                    fkEnforcer.updateRow(oldRowValues, row);
+                    fkEnforcer.updateRow(rowId, oldRowValues, row);
 
                     // prepare index updates
                     for (IndexData indexData : indexDatas) {
